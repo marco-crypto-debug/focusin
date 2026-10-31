@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FocusIn — One screen. Every Mac.</title>
+  <meta name="description" content="Native zero-dependency macOS classroom broadcast and control system. Share your screen and system audio to every student Mac over local Wi-Fi with sub-30ms latency, zero accounts, and zero cloud services.">
+  <meta name="theme-color" content="#0a0b0e">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/assets/focusin-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/focusin-icon.svg">
+  <meta property="og:title" content="FocusIn — One screen. Every Mac.">
+  <meta property="og:description" content="Native zero-dependency macOS classroom broadcast and control system. Share one screen to every student Mac over local Wi-Fi.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://focusin.pages.dev">
+
+  <style>
+    
+    :root {
+      --bg-base: #07080b;
+      --bg-surface: #0e1017;
+      --bg-elevated: #161822;
+      --bg-subtle: #1f2330;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1aa;
+      --text-tertiary: #71717a;
+      --accent: #2997ff;
+      --accent-hover: #0077ed;
+      --accent-glow: rgba(41, 151, 255, 0.18);
+      --accent-tint: rgba(41, 151, 255, 0.08);
+      --success: #30d158;
+      --success-glow: rgba(48, 209, 88, 0.2);
+      --warning: #ffd60a;
+      --danger: #ff453a;
+      --danger-glow: rgba(255, 69, 58, 0.2);
+      --card-radius: 16px;
+      --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --mono-stack: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    
+    ::selection {
+      background: rgba(41, 151, 255, 0.35);
+      color: #ffffff;
+    }
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-subtle);
+      border-radius: 5px;
+      border: 2px solid var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-tertiary);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-stack);
+      font-size: 16px;
+      line-height: 1.5;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      scroll-behavior: smooth;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      scrollbar-color: var(--bg-subtle) var(--bg-base);
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      z-index: 10000;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+
+    
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(7, 8, 11, 0.78);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+    .version-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      color: var(--accent);
+      border: 1px solid rgba(41, 151, 255, 0.2);
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover,
+    .nav-links a.is-active {
+      color: var(--text-primary);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .lang-btn {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 6px;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn:hover {
+      color: var(--text-primary);
+    }
+    .lang-btn.is-active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-secondary:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .btn-icon {
+      padding: 8px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+    }
+
+    
+    .hero-section {
+      padding-top: 72px;
+      padding-bottom: 72px;
+      text-align: center;
+      position: relative;
+    }
+    .hero-announcement {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      transition: border-color 0.15s ease;
+    }
+    .hero-announcement:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+    .announcement-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 4.8rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+      margin-bottom: 24px;
+      text-wrap: balance;
+    }
+    .hero-subtitle {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 680px;
+      margin-left: auto;
+      margin-right: auto;
+      margin-bottom: 36px;
+      letter-spacing: -0.01em;
+    }
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .metric-card {
+      text-align: center;
+      padding: 12px 16px;
+    }
+    .metric-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .metric-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    
+    .section-wrap {
+      padding-top: 88px;
+      padding-bottom: 88px;
+      position: relative;
+    }
+    .section-head {
+      margin-bottom: 44px;
+      text-align: center;
+      max-width: 720px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .section-title {
+      font-size: clamp(2rem, 3.6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      text-wrap: balance;
+    }
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    
+    .simulator-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+    .simulator-topbar {
+      height: 48px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+    .window-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .window-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot-close { background: #ff5f56; }
+    .dot-min { background: #ffbd2e; }
+    .dot-zoom { background: #27c93f; }
+    .simulator-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: -0.01em;
+    }
+    .simulator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(48, 209, 88, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(48, 209, 88, 0.25);
+    }
+    .live-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse-ring 2s infinite ease-out;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.4); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+
+    .simulator-body {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 520px;
+    }
+    @media (max-width: 900px) {
+      .simulator-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    
+    .teacher-controls {
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border-subtle);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .control-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+    .status-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+    .status-row:last-child {
+      margin-bottom: 0;
+    }
+    .status-label {
+      color: var(--text-secondary);
+    }
+    .status-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: var(--mono-stack);
+    }
+
+    
+    .audio-eq-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 24px;
+      padding: 2px;
+    }
+    .eq-bar {
+      width: 4px;
+      border-radius: 2px;
+      background: var(--accent);
+      height: 4px;
+      transition: height 0.15s ease;
+    }
+
+    
+    .sim-btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-broadcast {
+      background: var(--success);
+      color: #000000;
+      font-weight: 700;
+      box-shadow: 0 4px 14px var(--success-glow);
+    }
+    .btn-broadcast.is-active {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--danger-glow);
+    }
+    .btn-lock-sim {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+    .btn-lock-sim.is-locked {
+      background: rgba(255, 69, 58, 0.14);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .quality-chips {
+      display: flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .quality-chip {
+      flex: 1;
+      padding: 5px 0;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .quality-chip.is-active {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    
+    .student-lab {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+    }
+    .lab-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .lab-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .lab-hint {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+    }
+
+    
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 640px) {
+      .student-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .student-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .student-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .student-card.is-excluded {
+      opacity: 0.45;
+      filter: grayscale(80%);
+    }
+    .student-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .student-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .student-latency {
+      font-size: 0.72rem;
+      font-family: var(--mono-stack);
+      color: var(--success);
+    }
+
+    
+    .student-screen {
+      flex: 1;
+      min-height: 100px;
+      background: #000000;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .screen-mirror-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 8px;
+      background: radial-gradient(circle at 50% 20%, #1a2238 0%, #080c14 100%);
+      transition: opacity 0.2s ease;
+    }
+    .lesson-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .lesson-title-mock {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+    .lesson-diagram-mock {
+      flex: 1;
+      margin-top: 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mock-shape {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--accent);
+      opacity: 0.7;
+    }
+
+    
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 11, 15, 0.94);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .student-card.is-locked .lock-overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lock-overlay-text {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--danger);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .student-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+    }
+
+    
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .bento-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      padding: 32px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .bento-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .bento-card.span-2 {
+      grid-column: span 2;
+    }
+    @media (max-width: 900px) {
+      .bento-card.span-2 {
+        grid-column: span 1;
+      }
+    }
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    
+    .comparison-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      overflow-x: auto;
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    .comp-table th, .comp-table td {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .comp-table th {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+    .comp-highlight {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .status-badge-good {
+      color: var(--success);
+      font-weight: 600;
+    }
+    .status-badge-bad {
+      color: var(--text-tertiary);
+    }
+
+    
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 48px;
+    }
+    @media (max-width: 900px) {
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pricing-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.2s ease;
+    }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 12px 36px rgba(41, 151, 255, 0.12);
+    }
+    .featured-tag {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .plan-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .plan-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      min-height: 42px;
+    }
+    .plan-price {
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .plan-unit {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 32px;
+      flex: 1;
+    }
+    .plan-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+    .plan-feature-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    
+    .license-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      padding: 36px;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .license-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .license-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+    }
+    .form-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+    .key-result-box {
+      margin-top: 20px;
+      padding: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid rgba(48, 209, 88, 0.3);
+      border-radius: 8px;
+      display: none;
+    }
+    .key-display {
+      font-family: var(--mono-stack);
+      font-size: 0.85rem;
+      color: var(--success);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    @media (max-width: 720px) {
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .download-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      padding: 36px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+    .download-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .dl-app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .dl-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .dl-meta {
+      font-size: 0.85rem;
+      color: var(--text-tertiary);
+      margin-bottom: 24px;
+    }
+    .brew-snippet {
+      max-width: 680px;
+      margin: 40px auto 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brew-code {
+      font-family: var(--mono-stack);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      padding: 20px 24px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .faq-chevron {
+      width: 18px;
+      height: 18px;
+      transition: transform 0.2s ease;
+      color: var(--text-tertiary);
+    }
+    .faq-item.is-open .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent);
+    }
+    .faq-a {
+      padding: 0 24px 20px 24px;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      display: none;
+    }
+    .faq-item.is-open .faq-a {
+      display: block;
+    }
+
+    
+    .site-footer {
+      margin-top: auto;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 48px 0;
+      font-size: 0.88rem;
+      color: var(--text-tertiary);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hover);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#mainContent">Skip to main content</a>
+
+  
+  <header class="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#" aria-label="FocusIn home">
+        <img src="/assets/focusin-icon.svg" alt="FocusIn Logo" class="brand-icon">
+        <span>FocusIn</span>
+        <span class="version-pill">Delta v1.5.9</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#simulator" data-i18n="nav.demo">Classroom Demo</a>
+        <a href="#features" data-i18n="nav.features">Architecture</a>
+        <a href="#comparison" data-i18n="nav.comparison">Comparison</a>
+        <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="#download" data-i18n="nav.download">Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-switcher" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh-Hant">繁</button>
+          <button type="button" class="lang-btn" data-lang="zh-Hans">简</button>
+        </div>
+
+        <a href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener" class="btn-icon" aria-label="FocusIn on GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+        </a>
+
+        <a href="#download" class="btn btn-primary btn-small" data-i18n="nav.get">Get FocusIn</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    
+    <section class="hero-section">
+      <div class="container">
+        <a href="#features" class="hero-announcement">
+          <span class="announcement-dot"></span>
+          <span data-i18n="hero.announcement">Delta v1.5.9 released: Hardware Multicast & Audio Broadcast</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+
+        <h1 class="hero-title" data-i18n="hero.title">One screen. Every Mac.</h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">
+          A native, zero-dependency classroom broadcast system for macOS. Stream your display and system audio to every student Mac with sub-30ms latency, lock the room on demand, and coordinate devices — 100% offline over local Wi-Fi, with zero cloud logins or dongles.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Delta-Teacher.dmg" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            <span data-i18n="hero.dlTeacher">Download Teacher App</span>
+          </a>
+
+          <a href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Delta-Student.dmg" class="btn btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+            </svg>
+            <span data-i18n="hero.dlStudent">Download Student App</span>
+          </a>
+
+          <a href="#simulator" class="btn btn-ghost" data-i18n="hero.tryDemo">Explore Live Demo ↓</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-card">
+            <div class="metric-value">&lt; 30 ms</div>
+            <div class="metric-label" data-i18n="metric.latency">Hardware Latency</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">50+ Macs</div>
+            <div class="metric-label" data-i18n="metric.capacity">Classroom Capacity</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">0 Cloud</div>
+            <div class="metric-label" data-i18n="metric.offline">Strictly Local LAN</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value">Native ARM64</div>
+            <div class="metric-label" data-i18n="metric.hardware">Apple Silicon Acceleration</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section-wrap" id="simulator">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="sim.title">Live interactive classroom simulation.</h2>
+          <p class="section-desc" data-i18n="sim.desc">
+            Interact with a functional replica of the Teacher controller and six student receiver Macs. Start broadcasting, trigger kiosk focus locks, and adjust quality in real time.
+          </p>
+        </div>
+
+        <div class="simulator-stage">
+          <div class="simulator-topbar">
+            <div class="window-controls">
+              <span class="window-dot dot-close"></span>
+              <span class="window-dot dot-min"></span>
+              <span class="window-dot dot-zoom"></span>
+            </div>
+            <div class="simulator-title" data-i18n="sim.windowTitle">FocusIn Teacher — Classroom Controller</div>
+            <div class="simulator-badge">
+              <span class="live-pulse"></span>
+              <span id="simStatusText" data-i18n="sim.ready">Bonjour Ready</span>
+            </div>
+          </div>
+
+          <div class="simulator-body">
+            
+            <div class="teacher-controls">
+              <div>
+                <div class="control-group-title" data-i18n="sim.telemetryTitle">Real-Time Telemetry</div>
+                <div class="status-panel">
+                  <div class="status-row">
+                    <span class="status-label" data-i18n="sim.statusLabel">Status</span>
+                    <span class="status-val" id="telemetryStatus" style="color: var(--success);">Broadcasting</span>
+                  </div>
+                  <div class="status-row">
+                    <span class="status-label" data-i18n="sim.latencyLabel">Latency</span>
+                    <span class="status-val" id="telemetryLatency">16 ms</span>
+                  </div>
+                  <div class="status-row">
+                    <span class="status-label" data-i18n="sim.bitrateLabel">Throughput</span>
+                    <span class="status-val" id="telemetryBitrate">18.4 Mbps</span>
+                  </div>
+                  <div class="status-row">
+                    <span class="status-label" data-i18n="sim.frameLabel">Framerate</span>
+                    <span class="status-val" id="telemetryFps">60 FPS</span>
+                  </div>
+                  <div class="status-row">
+                    <span class="status-label" data-i18n="sim.transportLabel">Transport</span>
+                    <span class="status-val">UDP 239.255.42.99</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="control-group-title" data-i18n="sim.audioTitle">Audio Stream (AVAudioEngine)</div>
+                <div class="status-panel" style="display: flex; align-items: center; justify-content: space-between;">
+                  <span class="status-label" data-i18n="sim.audioStereo">Stereo 48kHz</span>
+                  <div class="audio-eq-wrap" id="audioEq">
+                    <div class="eq-bar" style="height: 18px;"></div>
+                    <div class="eq-bar" style="height: 12px;"></div>
+                    <div class="eq-bar" style="height: 22px;"></div>
+                    <div class="eq-bar" style="height: 8px;"></div>
+                    <div class="eq-bar" style="height: 16px;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="control-group-title" data-i18n="sim.controlsTitle">Session Controls</div>
+                <div class="sim-btn-stack">
+                  <button type="button" class="btn btn-broadcast is-active" id="broadcastBtn" data-i18n="sim.stopBroadcast">
+                    Stop Broadcast
+                  </button>
+
+                  <button type="button" class="btn btn-lock-sim" id="lockSimBtn" data-i18n="sim.lockClassroom">
+                    Lock Classroom (⌘⇧U)
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="control-group-title" data-i18n="sim.qualityTitle">Compression Profile</div>
+                <div class="quality-chips">
+                  <div class="quality-chip" data-q="auto">Auto</div>
+                  <div class="quality-chip" data-q="720p">720p</div>
+                  <div class="quality-chip is-active" data-q="1080p">1080p</div>
+                  <div class="quality-chip" data-q="4k">Native</div>
+                </div>
+              </div>
+            </div>
+
+            
+            <div class="student-lab">
+              <div class="lab-head">
+                <div class="lab-title" data-i18n="sim.labTitle">Student Receivers (6 Connected)</div>
+                <div class="lab-hint" data-i18n="sim.labHint">Click any Mac to toggle reception</div>
+              </div>
+
+              <div class="student-grid" id="studentGrid">
+                
+                <div class="student-card" data-student="01">
+                  <div class="student-top">
+                    <span class="student-name">iMac 01 · Ava</span>
+                    <span class="student-latency">14 ms</span>
+                  </div>
+                  <div class="student-screen">
+                    <div class="screen-mirror-content">
+                      <span class="lesson-badge">Live Broadcast</span>
+                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
+                      <div class="lesson-diagram-mock">
+                        <div class="mock-shape"></div>
+                        <div class="mock-shape" style="background: var(--success);"></div>
+                      </div>
+                    </div>
+                    <div class="lock-overlay">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span class="lock-overlay-text">Screen Locked</span>
+                    </div>
+                  </div>
+                  <div class="student-bottom">
+                    <span>IGMP Multicast</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+
+                
+                <div class="student-card" data-student="02">
+                  <div class="student-top">
+                    <span class="student-name">iMac 02 · Leo</span>
+                    <span class="student-latency">16 ms</span>
+                  </div>
+                  <div class="student-screen">
+                    <div class="screen-mirror-content">
+                      <span class="lesson-badge">Live Broadcast</span>
+                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
+                      <div class="lesson-diagram-mock">
+                        <div class="mock-shape"></div>
+                        <div class="mock-shape" style="background: var(--success);"></div>
+                      </div>
+                    </div>
+                    <div class="lock-overlay">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span class="lock-overlay-text">Screen Locked</span>
+                    </div>
+                  </div>
+                  <div class="student-bottom">
+                    <span>IGMP Multicast</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+
+                
+                <div class="student-card" data-student="03">
+                  <div class="student-top">
+                    <span class="student-name">iMac 03 · Mia</span>
+                    <span class="student-latency">12 ms</span>
+                  </div>
+                  <div class="student-screen">
+                    <div class="screen-mirror-content">
+                      <span class="lesson-badge">Live Broadcast</span>
+                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
+                      <div class="lesson-diagram-mock">
+                        <div class="mock-shape"></div>
+                        <div class="mock-shape" style="background: var(--success);"></div>
+                      </div>
+                    </div>
+                    <div class="lock-overlay">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span class="lock-overlay-text">Screen Locked</span>
+                    </div>
+                  </div>
+                  <div class="student-bottom">
+                    <span>IGMP Multicast</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+
+                
+                <div class="student-card" data-student="04">
+                  <div class="student-top">
+                    <span class="student-name">iMac 04 · Noah</span>
+                    <span class="student-latency">19 ms</span>
+                  </div>
+                  <div class="student-screen">
+                    <div class="screen-mirror-content">
+                      <span class="lesson-badge">Live Broadcast</span>
+                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
+                      <div class="lesson-diagram-mock">
+                        <div class="mock-shape"></div>
+                        <div class="mock-shape" style="background: var(--success);"></div>
+                      </div>
+                    </div>
+                    <div class="lock-overlay">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span class="lock-overlay-text">Screen Locked</span>
+                    </div>
+                  </div>
+                  <div class="student-bottom">
+                    <span>IGMP Multicast</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+
+                
+                <div class="student-card" data-student="05">
+                  <div class="student-top">
+                    <span class="student-name">iMac 05 · Iris</span>
+                    <span class="student-latency">21 ms</span>
+                  </div>
+                  <div class="student-screen">
+                    <div class="screen-mirror-content">
+                      <span class="lesson-badge">Live Broadcast</span>
+                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
+                      <div class="lesson-diagram-mock">
+                        <div class="mock-shape"></div>
+                        <div class="mock-shape" style="background: var(--success);"></div>
+                      </div>
+                    </div>
+                    <div class="lock-overlay">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span class="lock-overlay-text">Screen Locked</span>
+                    </div>
+                  </div>
+                  <div class="student-bottom">
+                    <span>IGMP Multicast</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+
+                
+                <div class="student-card" data-student="06">
+                  <div class="student-top">
+                    <span class="student-name">iMac 06 · Kai</span>
+                    <span class="student-latency">15 ms</span>
+                  </div>
+                  <div class="student-screen">
+                    <div class="screen-mirror-content">
+                      <span class="lesson-badge">Live Broadcast</span>
+                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
+                      <div class="lesson-diagram-mock">
+                        <div class="mock-shape"></div>
+                        <div class="mock-shape" style="background: var(--success);"></div>
+                      </div>
+                    </div>
+                    <div class="lock-overlay">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      </svg>
+                      <span class="lock-overlay-text">Screen Locked</span>
+                    </div>
+                  </div>
+                  <div class="student-bottom">
+                    <span>IGMP Multicast</span>
+                    <span>Ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section-wrap" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="feat.title">Engineered natively for Apple Silicon.</h2>
+          <p class="section-desc" data-i18n="feat.desc">
+            Zero third-party dependencies. Built exclusively on Apple's core frameworks for maximum battery life, zero overhead, and uncompromising stability.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          
+          <div class="bento-card span-2">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="2" width="20" height="20" rx="4"/>
+                <path d="m10 9 5 3-5 3V9z"/>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="feat.vtbTitle">VideoToolbox Hardware Acceleration</h3>
+            <p class="card-desc" data-i18n="feat.vtbDesc">
+              TeacherApp encodes your display directly into Annex-B H.264 streams using dedicated Apple Silicon media engines, forcing 1-second IDR keyframes for instant student joins. StudentApp decodes frames hardware-accelerated with zero frame buffer exhaustion.
+            </p>
+          </div>
+
+          
+          <div class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="feat.audioTitle">System Audio Streaming</h3>
+            <p class="card-desc" data-i18n="feat.audioDesc">
+              ScreenCaptureKit captures system audio and re-interleaves planar channels into stereo PCM. StudentApp renders sound smoothly via AVAudioEngine using a 240ms jitter buffer.
+            </p>
+          </div>
+
+          
+          <div class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20M2 12h20"/>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="feat.mcastTitle">BSD UDP Multicast (239.255.42.99)</h3>
+            <p class="card-desc" data-i18n="feat.mcastDesc">
+              Send one video stream from the teacher to 50+ Macs at once without saturating Wi-Fi airtime or CPU cores. Automatic fallback to WebSocket unicast if multicast is blocked.
+            </p>
+          </div>
+
+          
+          <div class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="feat.kioskTitle">Focus Lock with ⌘⇧U Escape</h3>
+            <p class="card-desc" data-i18n="feat.kioskDesc">
+              Student displays lock instantly at .screenSaver level with CGEventTap input swallower. Emergency unlock shortcut ⌘⇧U opens a 60-second recovery window with SHA-256 salted credentials.
+            </p>
+          </div>
+
+          
+          <div class="bento-card">
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+              </svg>
+            </div>
+            <h3 class="card-title" data-i18n="feat.bonjourTitle">Zero-Config Bonjour Discovery</h3>
+            <p class="card-desc" data-i18n="feat.bonjourDesc">
+              Devices advertise and discover via _classroom-ctrl._tcp. mDNS. No static IP configuration, DHCP reservations, or DNS records required.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section-wrap" id="comparison">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="comp.title">Designed for classroom reality.</h2>
+          <p class="section-desc" data-i18n="comp.desc">
+            Why FocusIn outperforms cloud video conferencing and hardware wireless dongles in high-density Mac labs.
+          </p>
+        </div>
+
+        <div class="comparison-wrap">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th data-i18n="comp.colFeature">Capability</th>
+                <th class="comp-highlight">FocusIn Delta</th>
+                <th data-i18n="comp.colAirPlay">Apple AirPlay</th>
+                <th data-i18n="comp.colCloud">Cloud (Zoom / Meet)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Classroom Latency</strong></td>
+                <td class="comp-highlight status-badge-good">12–30 ms (Hardware direct)</td>
+                <td>40–90 ms</td>
+                <td class="status-badge-bad">200–600 ms (Cloud relay)</td>
+              </tr>
+              <tr>
+                <td><strong>Multiple Student Receivers</strong></td>
+                <td class="comp-highlight status-badge-good">1 to 50+ Macs simultaneously</td>
+                <td class="status-badge-bad">1 Mac / TV only</td>
+                <td>Limited by school internet bandwidth</td>
+              </tr>
+              <tr>
+                <td><strong>Internet Dependency</strong></td>
+                <td class="comp-highlight status-badge-good">100% Offline (Local Wi-Fi / LAN)</td>
+                <td>Offline supported</td>
+                <td class="status-badge-bad">Mandatory WAN connection</td>
+              </tr>
+              <tr>
+                <td><strong>Account / Login Required</strong></td>
+                <td class="comp-highlight status-badge-good">Zero accounts, zero logins</td>
+                <td>Apple ID required</td>
+                <td class="status-badge-bad">Mandatory student logins</td>
+              </tr>
+              <tr>
+                <td><strong>Kiosk Screen & Input Lock</strong></td>
+                <td class="comp-highlight status-badge-good">Native full-screen CGEventTap lock</td>
+                <td class="status-badge-bad">None</td>
+                <td class="status-badge-bad">None</td>
+              </tr>
+              <tr>
+                <td><strong>Network Footprint</strong></td>
+                <td class="comp-highlight status-badge-good">UDP Multicast (1 packet / all Macs)</td>
+                <td>Unicast</td>
+                <td class="status-badge-bad">Dozens of high-bitrate cloud streams</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section-wrap" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="pricing.title">Straightforward pricing. No cloud lock-in.</h2>
+          <p class="section-desc" data-i18n="pricing.desc">
+            Free forever for basic video broadcasting. Pro unlocks hardware multicast, low-latency audio, and priority feature access.
+          </p>
+        </div>
+
+        <div class="pricing-grid">
+          
+          <div class="pricing-card">
+            <h3 class="plan-name" data-i18n="plan.freeName">Free</h3>
+            <p class="plan-desc" data-i18n="plan.freeDesc">Essential classroom screen broadcasting for individual teachers.</p>
+            <div class="plan-price">$0 <span class="plan-unit">/ forever</span></div>
+            <ul class="plan-features">
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.f1">HD Unicast Screen Broadcast</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.f2">Up to 50 Student Macs</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.f3">Kiosk Focus Lock & Input Swallowing</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.f4">Secure File Purge Utility</span>
+              </li>
+            </ul>
+            <a href="#download" class="btn btn-secondary" data-i18n="plan.getFree">Download Free</a>
+          </div>
+
+          
+          <div class="pricing-card featured">
+            <div class="featured-tag" data-i18n="plan.popular">Recommended</div>
+            <h3 class="plan-name" data-i18n="plan.proName">Pro</h3>
+            <p class="plan-desc" data-i18n="plan.proDesc">Full hardware multicast and stereo audio streaming for media labs.</p>
+            <div class="plan-price">$12.99 <span class="plan-unit">/ month</span></div>
+            <ul class="plan-features">
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.p1">Everything in Free</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.p2">Hardware UDP Multicast Streaming</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.p3">AVAudioEngine Low-Latency Audio</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.p4">Cryptographic Ed25519 License Key</span>
+              </li>
+            </ul>
+            <a href="#licenseGen" class="btn btn-primary" data-i18n="plan.getPro">Generate Pro Key</a>
+          </div>
+
+          
+          <div class="pricing-card">
+            <h3 class="plan-name" data-i18n="plan.schoolName">School & Campus</h3>
+            <p class="plan-desc" data-i18n="plan.schoolDesc">Site-wide deployment with volume licensing and dedicated support.</p>
+            <div class="plan-price" data-i18n="plan.custom">Custom</div>
+            <ul class="plan-features">
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.s1">Unlimited teacher and student seats</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.s2">Multi-classroom VLAN configuration</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.s3">Custom MDM distribution packages</span>
+              </li>
+              <li class="plan-feature-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="plan.s4">Priority technical support</span>
+              </li>
+            </ul>
+            <a href="https://instagram.com/marco.tsk_smile" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="plan.contact">Contact for Campus</a>
+          </div>
+        </div>
+
+        
+        <div class="license-box" id="licenseGen">
+          <h3 class="license-title" data-i18n="license.title">Issue Pro License Key</h3>
+          <p class="license-desc" data-i18n="license.desc">
+            Instantly generate an Ed25519 cryptographic license key issued by our Cloudflare Worker backend. Paste it directly into FocusIn Teacher preferences.
+          </p>
+
+          <form id="licenseForm">
+            <div class="form-group">
+              <label class="form-label" for="licenseEmail" data-i18n="license.emailLabel">Teacher Email</label>
+              <input type="email" id="licenseEmail" class="form-input" placeholder="instructor@school.edu" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="licenseAdmin" data-i18n="license.adminLabel">Admin Authorization Key (Developer / Evaluation)</label>
+              <input type="password" id="licenseAdmin" class="form-input" placeholder="Enter authorization key" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="licenseMonths" data-i18n="license.durationLabel">Duration (Months)</label>
+              <select id="licenseMonths" class="form-input" style="background: var(--bg-elevated);">
+                <option value="1">1 Month</option>
+                <option value="3">3 Months</option>
+                <option value="6">6 Months</option>
+                <option value="12" selected>12 Months</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="genKeyBtn" style="width: 100%;" data-i18n="license.submitBtn">
+              Generate License Key
+            </button>
+            <div class="form-error" id="licenseError"></div>
+          </form>
+
+          <div class="key-result-box" id="keyResultBox">
+            <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;" data-i18n="license.resultHeader">Generated Pro License Key:</div>
+            <div class="key-display" id="keyDisplay"></div>
+            <button type="button" class="btn btn-secondary btn-small" id="copyKeyBtn" data-i18n="license.copyBtn">Copy Key</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section-wrap" id="download">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="dl.title">Ready when you are.</h2>
+          <p class="section-desc" data-i18n="dl.desc">
+            Direct DMG downloads. Compatible with macOS 13+ (Ventura, Sonoma, Sequoia) on Apple Silicon and Intel Macs.
+          </p>
+        </div>
+
+        <div class="download-grid">
+          
+          <div class="download-card">
+            <img src="/assets/focusin-icon.svg" alt="Teacher App Icon" class="dl-app-icon">
+            <h3 class="dl-title">FocusIn Teacher</h3>
+            <p class="dl-meta" data-i18n="dl.teacherMeta">Controller · ScreenCaptureKit · VideoToolbox</p>
+            <a href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Delta-Teacher.dmg" class="btn btn-primary" style="width: 100%; margin-bottom: 12px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+              <span data-i18n="dl.downloadTeacher">Download Teacher (.dmg)</span>
+            </a>
+            <span style="font-size: 0.78rem; color: var(--text-tertiary);" data-i18n="dl.teacherPerm">Requires Screen Recording permission</span>
+          </div>
+
+          
+          <div class="download-card">
+            <img src="/assets/focusin-icon.svg" alt="Student App Icon" class="dl-app-icon" style="filter: hue-rotate(45deg);">
+            <h3 class="dl-title">FocusIn Student</h3>
+            <p class="dl-meta" data-i18n="dl.studentMeta">Receiver · Kiosk Focus Lock · CGEventTap</p>
+            <a href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Delta-Student.dmg" class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+              </svg>
+              <span data-i18n="dl.downloadStudent">Download Student (.dmg)</span>
+            </a>
+            <span style="font-size: 0.78rem; color: var(--text-tertiary);" data-i18n="dl.studentPerm">Requires Accessibility permission</span>
+          </div>
+        </div>
+
+        <div class="brew-snippet">
+          <span class="brew-code" id="brewCmdText">brew install --cask marco-crypto-debug/focusin/focusin-teacher focusin-student</span>
+          <button type="button" class="btn btn-secondary btn-small" id="copyBrewBtn" data-i18n="dl.copyBrew">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="section-wrap" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="faq.title">Frequently asked questions.</h2>
+          <p class="section-desc" data-i18n="faq.desc">
+            Everything you need to know about network setup, school firewall configuration, and privacy.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="faq.q1">Does FocusIn require internet access or external cloud services?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a" data-i18n="faq.a1">
+              No. FocusIn functions completely offline. Devices discover each other through Bonjour mDNS and stream video directly over your local Wi-Fi or wired Ethernet LAN via UDP multicast or local WebSocket connections. No student data ever leaves the room.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="faq.q2">What network settings are needed for multicast video?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a" data-i18n="faq.a2">
+              FocusIn uses the standard IPv4 multicast address 239.255.42.99 (ports 7100 for video, 7200 for audio). School routers and Wi-Fi access points should have IGMP Snooping enabled for optimal wireless airtime efficiency. If multicast is restricted by school policy, FocusIn automatically falls back to point-to-point WebSocket streaming.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="faq.q3">How does student emergency unlock work during Focus Lock?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a" data-i18n="faq.a3">
+              Students or teachers can press ⌘⇧U (Command + Shift + U) on any locked Mac to bring up the emergency password prompt. Entering the classroom administrator password opens a 60-second unlock window before automatically re-locking. Passwords are encrypted with SHA-256 and salted.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span data-i18n="faq.q4">What macOS versions are supported?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-a" data-i18n="faq.a4">
+              FocusIn supports macOS 13.0 (Ventura), macOS 14.0 (Sonoma), and macOS 15.0 (Sequoia). Both Apple Silicon (M1/M2/M3/M4) and Intel Macs are supported, with hardware video encoding optimized natively for Apple Silicon media engines.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>FocusIn</strong> — Zero-dependency macOS classroom broadcasting.
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/marco-crypto-debug/focusin/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/marco-crypto-debug/focusin/issues" target="_blank" rel="noopener">Issue Tracker</a>
+        <a href="https://instagram.com/marco.tsk_smile" target="_blank" rel="noopener">Instagram</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toastMessage" role="status" aria-live="polite"></div>
+
+  
+  <script>
+    (() => {
+      'use strict';
+
+      const DICT = {
+        'zh-Hant': {
+          'nav.demo': '課堂模擬',
+          'nav.features': '架構設計',
+          'nav.comparison': '方案比較',
+          'nav.pricing': '方案定價',
+          'nav.download': '軟體下載',
+          'nav.get': '取得 FocusIn',
+          'hero.announcement': 'Delta v1.5.9 正式發布：硬體多播與音訊廣播',
+          'hero.title': '一個畫面。送達每部 Mac。',
+          'hero.subtitle': '原生、零依賴的 macOS 課堂即時廣播系統。以低於 30 毫秒極低延遲，將螢幕畫面與系統聲音廣播給所有學生機，隨時啟動全屏鎖定，100% 離線區域網路運作，無需任何雲端帳號或轉接硬體。',
+          'hero.dlTeacher': '下載教師端 App',
+          'hero.dlStudent': '下載學生端 App',
+          'hero.tryDemo': '體驗課堂模擬 ↓',
+          'metric.latency': '硬體直連延遲',
+          'metric.capacity': '支援課堂容量',
+          'metric.offline': '完全離線局域網',
+          'metric.hardware': 'Apple Silicon 硬體加速',
+          'sim.title': '即時課堂互動模擬體驗。',
+          'sim.desc': '可直接操作的教師控制台與 6 部學生接收機模擬環境。即時啟動廣播、鎖定屏幕與調整畫質。',
+          'sim.windowTitle': 'FocusIn 教師端 — 課堂主控台',
+          'sim.ready': 'Bonjour 廣播就緒',
+          'sim.telemetryTitle': '即時傳輸遙測',
+          'sim.statusLabel': '連線狀態',
+          'sim.latencyLabel': '平均延遲',
+          'sim.bitrateLabel': '傳輸碼率',
+          'sim.frameLabel': '畫面幀率',
+          'sim.transportLabel': '傳輸協定',
+          'sim.audioTitle': '音訊串流 (AVAudioEngine)',
+          'sim.audioStereo': '立體聲 48kHz',
+          'sim.controlsTitle': '課堂指令控制',
+          'sim.stopBroadcast': '停止課堂廣播',
+          'sim.startBroadcast': '開始課堂廣播',
+          'sim.lockClassroom': '全屏專注鎖定 (⌘⇧U)',
+          'sim.unlockClassroom': '解鎖學生屏幕',
+          'sim.qualityTitle': '壓縮編碼配置',
+          'sim.labTitle': '學生端接收機 (6 部已連線)',
+          'sim.labHint': '點擊任一 Mac 可切換接收狀態',
+          'feat.title': '為 Apple Silicon 專屬打造。',
+          'feat.desc': '零第三方套件依賴。完全基於 Apple 原生框架構建，實現極致能效比與毫秒級響應。',
+          'feat.vtbTitle': 'VideoToolbox 硬體硬編碼加速',
+          'feat.vtbDesc': '教師端調用專用媒體處理引擎直接生成 Annex-B H.264 串流，每秒強制 1 個 IDR 關鍵幀以支援學生端隨插即播。學生端硬解零記憶體洩漏。',
+          'feat.audioTitle': '系統級立體聲音訊串流',
+          'feat.audioDesc': 'ScreenCaptureKit 擷取系統聲音並重新交錯為雙聲道 PCM。學生端透過 AVAudioEngine 以 240ms 緩衝平滑輸出。',
+          'feat.mcastTitle': 'BSD UDP 局域網多播 (239.255.42.99)',
+          'feat.mcastDesc': '發送一份串流封包即可同步至 50+ 部學生機，絕不佔用 Wi-Fi 空中頻寬。若多播受阻自動降級為 WebSocket 單播。',
+          'feat.kioskTitle': '專注鎖定與 ⌘⇧U 緊急解鎖',
+          'feat.kioskDesc': '學生機在 .screenSaver 層級鎖定全屏，以 CGEventTap 攔截鍵盤滑鼠。輸入 ⌘⇧U 即可開啟 60 秒 SHA-256 密碼解鎖窗口。',
+          'feat.bonjourTitle': 'Bonjour 零配置自動發現',
+          'feat.bonjourDesc': '透過 _classroom-ctrl._tcp. mDNS 自動搜索，無需手動輸入 IP 或配置路由器 DNS。',
+          'comp.title': '為真實教學場景而生。',
+          'comp.desc': '相較於傳統會議軟體與無線投屏器，FocusIn 在高密度教室環境中的顯著優勢。',
+          'comp.colFeature': '核心特性',
+          'comp.colAirPlay': 'Apple AirPlay',
+          'comp.colCloud': '雲端會議 (Zoom / Meet)',
+          'pricing.title': '簡潔定價。永無雲端綁定。',
+          'pricing.desc': '基礎廣播功能永久免費。Pro 版解鎖硬體多播串流、立體聲音訊與優先更新。',
+          'plan.freeName': '免費版',
+          'plan.freeDesc': '適合個人教師的基本課堂螢幕廣播。',
+          'plan.popular': '推薦首選',
+          'plan.proName': 'Pro 專業版',
+          'plan.proDesc': '專為多媒體機房打造的硬體多播與音訊廣播。',
+          'plan.schoolName': '校園大量授權',
+          'plan.schoolDesc': '全校部署、大量授權金鑰與專屬技術支援。',
+          'plan.custom': '專案諮詢',
+          'plan.f1': '高畫質單播螢幕廣播',
+          'plan.f2': '支援最多 50 部學生機',
+          'plan.f3': '專注全屏鎖定與輸入攔截',
+          'plan.f4': '安全檔案清理工具 (DELETE 確認)',
+          'plan.p1': '包含免費版全部功能',
+          'plan.p2': '硬體 UDP 多播極速廣播',
+          'plan.p3': 'AVAudioEngine 低延遲立體聲',
+          'plan.p4': 'Ed25519 離線數位授權金鑰',
+          'plan.s1': '不限教師與學生端席位',
+          'plan.s2': '跨課室與跨 VLAN 網路支援',
+          'plan.s3': '提供 MDM 集中派送安裝包',
+          'plan.s4': '專屬原廠工程技術支援',
+          'plan.getFree': '免費下載',
+          'plan.getPro': '生成 Pro 金鑰',
+          'plan.contact': '聯繫校園授權',
+          'license.title': '核發 Pro 授權金鑰',
+          'license.desc': '透過 Cloudflare Worker 簽署核發離線 Ed25519 授權金鑰，直接貼入 FocusIn 教師端即可解鎖。',
+          'license.emailLabel': '教師信箱',
+          'license.adminLabel': '管理員授權 Key (開發者 / 評估)',
+          'license.durationLabel': '授權時效',
+          'license.submitBtn': '即時生成授權金鑰',
+          'license.resultHeader': '已核發之 Pro 授權金鑰：',
+          'license.copyBtn': '複製金鑰',
+          'dl.title': '即刻開始使用。',
+          'dl.desc': '直接下載 DMG 安裝檔。全面支援 macOS 13+ (Ventura, Sonoma, Sequoia) 之 Apple Silicon 與 Intel 機型。',
+          'dl.teacherMeta': '主控端 · ScreenCaptureKit · VideoToolbox',
+          'dl.downloadTeacher': '下載教師端 (.dmg)',
+          'dl.teacherPerm': '需要「螢幕錄製」系統權限',
+          'dl.studentMeta': '接收端 · 專注鎖定 · CGEventTap 攔截',
+          'dl.downloadStudent': '下載學生端 (.dmg)',
+          'dl.studentPerm': '需要「輔助使用」系統權限',
+          'dl.copyBrew': '複製指令',
+          'faq.title': '常見問題解答。',
+          'faq.desc': '了解網路架構、校園防火牆配置與離線隱私保障。',
+          'faq.q1': 'FocusIn 需要連接網際網路或雲端伺服器嗎？',
+          'faq.a1': '完全不需要。FocusIn 完全離線運作。設備透過 Bonjour mDNS 發現，視訊直接在校園 Wi-Fi 或有線區網傳輸，任何教學內容絕不傳出教室。',
+          'faq.q2': '啟用多播廣播需要哪些網路設定？',
+          'faq.a2': 'FocusIn 使用標準多播位址 239.255.42.99。學校路由器建議開啟 IGMP Snooping。若多播受限，軟體會自動平滑降級為 WebSocket 單播。',
+          'faq.q3': '專注鎖定時學生如何緊急解鎖？',
+          'faq.a3': '在鎖定的學生機上按下 ⌘⇧U (Command + Shift + U) 即可喚出密碼對話框，輸入管理員密碼後可解鎖 60 秒。密碼均經過 SHA-256 加鹽保護。',
+          'faq.q4': '支援哪些 macOS 版本？',
+          'faq.a4': '支援 macOS 13 (Ventura)、macOS 14 (Sonoma) 與 macOS 15 (Sequoia)，完美適配 Apple Silicon (M1–M4) 原生指令集。'
+        },
+        'zh-Hans': {
+          'nav.demo': '课堂模拟',
+          'nav.features': '架构设计',
+          'nav.comparison': '方案对比',
+          'nav.pricing': '方案定价',
+          'nav.download': '软件下载',
+          'nav.get': '获取 FocusIn',
+          'hero.announcement': 'Delta v1.5.9 正式发布：硬件组播与音频广播',
+          'hero.title': '一个屏幕。广播到每台 Mac。',
+          'hero.subtitle': '原生、零依赖的 macOS 课堂实时广播系统。以低于 30 毫秒超低延迟将屏幕与声音广播给所有学生机，一键全屏专注锁定，100% 局域网离线运行，无需任何云端账号或硬件发射器。',
+          'hero.dlTeacher': '下载教师端 App',
+          'hero.dlStudent': '下载学生端 App',
+          'hero.tryDemo': '体验课堂模拟 ↓',
+          'metric.latency': '硬件直连延迟',
+          'metric.capacity': '支持课堂容量',
+          'metric.offline': '完全离线局域网',
+          'metric.hardware': 'Apple Silicon 硬件加速',
+          'sim.title': '实时课堂互动模拟体验。',
+          'sim.desc': '可直接操作的教师控制台与 6 台学生接收机模拟环境。实时开启广播、全屏锁定与调节画质。',
+          'sim.windowTitle': 'FocusIn 教师端 — 课堂主控台',
+          'sim.ready': 'Bonjour 广播就绪',
+          'sim.telemetryTitle': '实时传输遥测',
+          'sim.statusLabel': '连接状态',
+          'sim.latencyLabel': '平均延迟',
+          'sim.bitrateLabel': '传输码率',
+          'sim.frameLabel': '画面帧率',
+          'sim.transportLabel': '传输协议',
+          'sim.audioTitle': '音频流 (AVAudioEngine)',
+          'sim.audioStereo': '立体声 48kHz',
+          'sim.controlsTitle': '课堂指令控制',
+          'sim.stopBroadcast': '停止课堂广播',
+          'sim.startBroadcast': '开启课堂广播',
+          'sim.lockClassroom': '全屏专注锁定 (⌘⇧U)',
+          'sim.unlockClassroom': '解锁学生屏幕',
+          'sim.qualityTitle': '压缩编码配置',
+          'sim.labTitle': '学生端接收机 (6 台已连接)',
+          'sim.labHint': '点击任意 Mac 可切换接收状态',
+          'feat.title': '为 Apple Silicon 专属打造。',
+          'feat.desc': '零第三方组件依赖。完全基于 Apple 原生框架构建，实现极致能效比与毫秒级响应。',
+          'feat.vtbTitle': 'VideoToolbox 硬件编码加速',
+          'feat.vtbDesc': '教师端调用专用媒体引擎直接生成 Annex-B H.264 视频流，每秒强制 1 个 IDR 关键帧支持学生端秒级接入。学生端硬解码零内存泄漏。',
+          'feat.audioTitle': '系统级立体声音频流',
+          'feat.audioDesc': 'ScreenCaptureKit 捕获系统声音并重新交错为双声道 PCM。学生端通过 AVAudioEngine 以 240ms 缓冲平滑输出。',
+          'feat.mcastTitle': 'BSD UDP 局域网组播 (239.255.42.99)',
+          'feat.mcastDesc': '发送一份数据流即可同步至 50+ 台学生机，绝不占用 Wi-Fi 空口频宽。若组播受阻自动降级为 WebSocket 单播。',
+          'feat.kioskTitle': '专注锁定与 ⌘⇧U 应急解锁',
+          'feat.kioskDesc': '学生机在 .screenSaver 层级锁定全屏，以 CGEventTap 拦截键鼠操作。输入 ⌘⇧U 即可开启 60 秒密码解锁窗口。',
+          'feat.bonjourTitle': 'Bonjour 零配置自动发现',
+          'feat.bonjourDesc': '通过 _classroom-ctrl._tcp. mDNS 自动发现设备，无需手动输入 IP 或配置路由器 DNS。',
+          'comp.title': '为真实教学场景而生。',
+          'comp.desc': '相较于传统视频会议与无线投屏器，FocusIn 在高密度教室环境中的显著优势。',
+          'comp.colFeature': '核心特性',
+          'comp.colAirPlay': 'Apple AirPlay',
+          'comp.colCloud': '云端会议 (Zoom / Meet)',
+          'pricing.title': '清晰定价。永无云端绑定。',
+          'pricing.desc': '基础广播功能永久免费。Pro 版解锁硬件组播流、立体声音频与优先支持。',
+          'plan.freeName': '免费版',
+          'plan.freeDesc': '适合个人教师的基本课堂屏幕广播。',
+          'plan.popular': '推荐首选',
+          'plan.proName': 'Pro 专业版',
+          'plan.proDesc': '专为多媒体机房打造的硬件组播与音频广播。',
+          'plan.schoolName': '校园批量授权',
+          'plan.schoolDesc': '全校部署、批量授权密钥与专属技术支持。',
+          'plan.custom': '定制方案',
+          'plan.f1': '高清单播屏幕广播',
+          'plan.f2': '支持最多 50 台学生机',
+          'plan.f3': '专注全屏锁定与输入拦截',
+          'plan.f4': '安全文件清理工具 (DELETE 确认)',
+          'plan.p1': '包含免费版全部功能',
+          'plan.p2': '硬件 UDP 组播高速广播',
+          'plan.p3': 'AVAudioEngine 低延迟立体声',
+          'plan.p4': 'Ed25519 离线数字授权密钥',
+          'plan.s1': '不限教师与学生端数量',
+          'plan.s2': '跨教室与跨 VLAN 网络支持',
+          'plan.s3': '提供 MDM 集中分发安装包',
+          'plan.s4': '专属原厂技术支持',
+          'plan.getFree': '免费下载',
+          'plan.getPro': '生成 Pro 密钥',
+          'plan.contact': '联系校园授权',
+          'license.title': '核发 Pro 授权密钥',
+          'license.desc': '通过 Cloudflare Worker 签署核发离线 Ed25519 授权密钥，直接粘贴到 FocusIn 教师端即可解锁。',
+          'license.emailLabel': '教师邮箱',
+          'license.adminLabel': '管理员授权 Key (开发者 / 评估)',
+          'license.durationLabel': '授权时长',
+          'license.submitBtn': '即时生成授权密钥',
+          'license.resultHeader': '已核发的 Pro 授权密钥：',
+          'license.copyBtn': '复制密钥',
+          'dl.title': '即刻开始使用。',
+          'dl.desc': '直接下载 DMG 安装包。全面支持 macOS 13+ (Ventura, Sonoma, Sequoia) 的 Apple Silicon 与 Intel 机型。',
+          'dl.teacherMeta': '主控端 · ScreenCaptureKit · VideoToolbox',
+          'dl.downloadTeacher': '下载教师端 (.dmg)',
+          'dl.teacherPerm': '需要「屏幕录制」系统权限',
+          'dl.studentMeta': '接收端 · 专注锁定 · CGEventTap 拦截',
+          'dl.downloadStudent': '下载学生端 (.dmg)',
+          'dl.studentPerm': '需要「辅助功能」系统权限',
+          'dl.copyBrew': '复制命令',
+          'faq.title': '常见问题解答。',
+          'faq.desc': '了解网络配置、校园防火墙要求与离线隐私保障。',
+          'faq.q1': 'FocusIn 需要连接外网或云端服务器吗？',
+          'faq.a1': '完全不需要。FocusIn 完全离线运行。设备通过 Bonjour mDNS 发现，视频直接在局域网内传输，教学数据绝不离开教室。',
+          'faq.q2': '开启组播广播需要哪些网络配置？',
+          'faq.a2': 'FocusIn 使用标准组播地址 239.255.42.99。学校路由器建议开启 IGMP Snooping。若组播受限会自动降级为 WebSocket 单播。',
+          'faq.q3': '专注锁定时学生如何应急解锁？',
+          'faq.a3': '在锁定的学生机上按下 ⌘⇧U 即可呼出密码框，输入管理员密码后可解锁 60 秒。密码经过 SHA-256 加盐保护。',
+          'faq.q4': '支持哪些 macOS 版本？',
+          'faq.a4': '支持 macOS 13 (Ventura)、macOS 14 (Sonoma) 和 macOS 15 (Sequoia)，完美适配 Apple Silicon 原生芯片。'
+        }
+      };
+
+      const defaultStrings = {};
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        defaultStrings[el.dataset.i18n] = el.innerHTML;
+      });
+
+      const toastEl = document.getElementById('toastMessage');
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        clearTimeout(toastTimer);
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2600);
+      }
+
+      function updateLanguage(lang) {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.lang === lang);
+        });
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (lang === 'en') {
+            if (defaultStrings[key]) el.innerHTML = defaultStrings[key];
+          } else if (DICT[lang] && DICT[lang][key]) {
+            el.innerHTML = DICT[lang][key];
+          }
+        });
+      }
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateLanguage(btn.dataset.lang));
+      });
+
+      const state = {
+        isBroadcasting: true,
+        isLocked: false,
+        quality: '1080p',
+        activeDevices: new Set(['01', '02', '03', '04', '05', '06'])
+      };
+
+      const broadcastBtn = document.getElementById('broadcastBtn');
+      const lockSimBtn = document.getElementById('lockSimBtn');
+      const simStatusText = document.getElementById('simStatusText');
+      const telemetryStatus = document.getElementById('telemetryStatus');
+      const telemetryLatency = document.getElementById('telemetryLatency');
+      const telemetryBitrate = document.getElementById('telemetryBitrate');
+      const audioEq = document.getElementById('audioEq');
+
+      function syncSimulatorUI() {
+        const lang = document.documentElement.lang || 'en';
+        const d = DICT[lang] || {};
+
+        if (state.isBroadcasting) {
+          broadcastBtn.classList.add('is-active');
+          broadcastBtn.textContent = d['sim.stopBroadcast'] || 'Stop Broadcast';
+          telemetryStatus.textContent = d['sim.statusLabel'] ? 'Broadcasting' : 'Broadcasting';
+          telemetryStatus.style.color = 'var(--success)';
+          simStatusText.textContent = 'Streaming Live';
+        } else {
+          broadcastBtn.classList.remove('is-active');
+          broadcastBtn.textContent = d['sim.startBroadcast'] || 'Start Broadcast';
+          telemetryStatus.textContent = 'Idle';
+          telemetryStatus.style.color = 'var(--text-tertiary)';
+          simStatusText.textContent = 'Standby';
+        }
+
+        if (state.isLocked) {
+          lockSimBtn.classList.add('is-locked');
+          lockSimBtn.textContent = d['sim.unlockClassroom'] || 'Unlock Classroom';
+        } else {
+          lockSimBtn.classList.remove('is-locked');
+          lockSimBtn.textContent = d['sim.lockClassroom'] || 'Lock Classroom (⌘⇧U)';
+        }
+
+        document.querySelectorAll('.student-card').forEach(card => {
+          const id = card.dataset.student;
+          card.classList.toggle('is-locked', state.isLocked);
+          card.classList.toggle('is-excluded', !state.activeDevices.has(id));
+        });
+      }
+
+      broadcastBtn?.addEventListener('click', () => {
+        state.isBroadcasting = !state.isBroadcasting;
+        syncSimulatorUI();
+        showToast(state.isBroadcasting ? 'Broadcasting to classroom Macs' : 'Broadcast stopped');
+      });
+
+      lockSimBtn?.addEventListener('click', () => {
+        state.isLocked = !state.isLocked;
+        syncSimulatorUI();
+        showToast(state.isLocked ? 'Classroom Focus Lock activated' : 'Classroom unlocked');
+      });
+
+      document.querySelectorAll('.student-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.student;
+          if (state.activeDevices.has(id)) {
+            state.activeDevices.delete(id);
+            showToast(`iMac ${id} removed from broadcast`);
+          } else {
+            state.activeDevices.add(id);
+            showToast(`iMac ${id} added to broadcast`);
+          }
+          syncSimulatorUI();
+        });
+      });
+
+      document.querySelectorAll('.quality-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.quality-chip').forEach(c => c.classList.remove('is-active'));
+          chip.classList.add('is-active');
+          state.quality = chip.dataset.q;
+          if (state.quality === '720p') {
+            telemetryBitrate.textContent = '8.2 Mbps';
+          } else if (state.quality === '1080p') {
+            telemetryBitrate.textContent = '18.4 Mbps';
+          } else if (state.quality === '4k') {
+            telemetryBitrate.textContent = '42.0 Mbps';
+          } else {
+            telemetryBitrate.textContent = 'Adaptive (Auto)';
+          }
+          showToast(`Compression profile set to ${chip.textContent}`);
+        });
+      });
+
+      setInterval(() => {
+        if (!state.isBroadcasting) {
+          audioEq?.querySelectorAll('.eq-bar').forEach(b => b.style.height = '3px');
+          return;
+        }
+        audioEq?.querySelectorAll('.eq-bar').forEach(bar => {
+          const h = Math.floor(Math.random() * 20) + 4;
+          bar.style.height = `${h}px`;
+        });
+      }, 160);
+
+      setInterval(() => {
+        if (!state.isBroadcasting) return;
+        const base = 14 + Math.floor(Math.random() * 6);
+        telemetryLatency.textContent = `${base} ms`;
+        document.querySelectorAll('.student-card').forEach(card => {
+          if (!state.activeDevices.has(card.dataset.student)) return;
+          const ping = base + Math.floor(Math.random() * 5) - 2;
+          const latEl = card.querySelector('.student-latency');
+          if (latEl) latEl.textContent = `${ping} ms`;
+        });
+      }, 1800);
+
+      document.getElementById('copyBrewBtn')?.addEventListener('click', () => {
+        const text = document.getElementById('brewCmdText')?.textContent || '';
+        navigator.clipboard?.writeText(text).then(() => {
+          showToast('Homebrew command copied to clipboard');
+        }).catch(() => {
+          showToast(`Command: ${text}`);
+        });
+      });
+
+      document.querySelectorAll('.faq-q').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const isCurrentlyOpen = item.classList.contains('is-open');
+          document.querySelectorAll('.faq-item').forEach(i => {
+            i.classList.remove('is-open');
+            i.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false');
+          });
+          if (!isCurrentlyOpen) {
+            item.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      const LICENSE_WORKER_URL = 'https://focusin-license.marcoattck.workers.dev';
+      const licenseForm = document.getElementById('licenseForm');
+      const genKeyBtn = document.getElementById('genKeyBtn');
+      const licenseError = document.getElementById('licenseError');
+      const keyResultBox = document.getElementById('keyResultBox');
+      const keyDisplay = document.getElementById('keyDisplay');
+
+      licenseForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('licenseEmail').value.trim();
+        const adminKey = document.getElementById('licenseAdmin').value.trim();
+        const months = parseInt(document.getElementById('licenseMonths').value, 10) || 12;
+
+        licenseError.style.display = 'none';
+        keyResultBox.style.display = 'none';
+
+        if (!email || !adminKey) {
+          licenseError.textContent = 'Please provide both email and administrator key.';
+          licenseError.style.display = 'block';
+          return;
+        }
+
+        const originalText = genKeyBtn.textContent;
+        genKeyBtn.disabled = true;
+        genKeyBtn.textContent = 'Generating Key...';
+
+        try {
+          const res = await fetch(`${LICENSE_WORKER_URL}/api/license/gen`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-admin-key': adminKey
+            },
+            body: JSON.stringify({ email, months })
+          });
+
+          const data = await res.json();
+          if (!res.ok || data.error) {
+            throw new Error(data.error || `HTTP ${res.status}`);
+          }
+
+          keyDisplay.textContent = data.key;
+          keyResultBox.style.display = 'block';
+          showToast('Pro license key generated successfully');
+          keyResultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (err) {
+          licenseError.textContent = `Key generation failed: ${err.message}`;
+          licenseError.style.display = 'block';
+        } finally {
+          genKeyBtn.disabled = false;
+          genKeyBtn.textContent = originalText;
+        }
+      });
+
+      document.getElementById('copyKeyBtn')?.addEventListener('click', () => {
+        const key = keyDisplay.textContent;
+        if (!key) return;
+        navigator.clipboard?.writeText(key).then(() => {
+          showToast('License key copied to clipboard');
+        }).catch(() => {
+          showToast(`License: ${key}`);
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>
