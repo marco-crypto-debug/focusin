@@ -402,12 +402,16 @@
     }
 
     
-    .simulator-stage {
+        .simulator-stage {
       background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--card-radius);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
       overflow: hidden;
+      transition: border-color 0.3s ease;
+    }
+    .simulator-stage.is-live {
+      border-color: rgba(41, 151, 255, 0.35);
     }
     .simulator-topbar {
       height: 48px;
@@ -430,8 +434,18 @@
     .dot-close { background: #ff5f56; }
     .dot-min { background: #ffbd2e; }
     .dot-zoom { background: #27c93f; }
+    .simulator-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sim-app-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
     .simulator-title {
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-secondary);
       letter-spacing: -0.01em;
@@ -463,112 +477,179 @@
 
     .simulator-body {
       display: grid;
-      grid-template-columns: 320px 1fr;
-      min-height: 520px;
+      grid-template-columns: 280px 1fr;
+      min-height: 560px;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .simulator-body {
         grid-template-columns: 1fr;
       }
     }
 
-    
-    .teacher-controls {
+    .sim-sidebar {
       background: var(--bg-elevated);
       border-right: 1px solid var(--border-subtle);
-      padding: 24px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
-    .control-group-title {
-      font-size: 0.75rem;
+    .sidebar-room-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .room-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .room-network {
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+    }
+    .online-chip {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .select-all-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+    }
+    .select-all-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .custom-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #ffffff;
+    }
+    .custom-check.is-checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .device-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .device-row-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-primary);
+    }
+    .device-row-btn:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-subtle);
+    }
+    .device-row-btn.is-excluded {
+      opacity: 0.45;
+    }
+    .device-row-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      min-width: 0;
+    }
+    .device-row-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .device-row-ping {
+      font-size: 0.72rem;
+      font-family: var(--mono-stack);
+      color: var(--success);
+      flex-shrink: 0;
+    }
+    .sidebar-bonjour-foot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-tertiary);
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .radar-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    .sim-main-stage {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: var(--bg-surface);
+    }
+    .sim-top-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .quality-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cluster-label {
+      font-size: 0.72rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--text-tertiary);
-      margin-bottom: 8px;
     }
-    .status-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .status-row {
+    .segmented-tabs {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.85rem;
-    }
-    .status-row:last-child {
-      margin-bottom: 0;
-    }
-    .status-label {
-      color: var(--text-secondary);
-    }
-    .status-val {
-      font-weight: 600;
-      color: var(--text-primary);
-      font-family: var(--mono-stack);
-    }
-
-    
-    .audio-eq-wrap {
-      display: flex;
-      align-items: flex-end;
-      gap: 3px;
-      height: 24px;
-      padding: 2px;
-    }
-    .eq-bar {
-      width: 4px;
-      border-radius: 2px;
-      background: var(--accent);
-      height: 4px;
-      transition: height 0.15s ease;
-    }
-
-    
-    .sim-btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .btn-broadcast {
-      background: var(--success);
-      color: #000000;
-      font-weight: 700;
-      box-shadow: 0 4px 14px var(--success-glow);
-    }
-    .btn-broadcast.is-active {
-      background: var(--danger);
-      color: #ffffff;
-      box-shadow: 0 4px 14px var(--danger-glow);
-    }
-    .btn-lock-sim {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-primary);
-    }
-    .btn-lock-sim.is-locked {
-      background: rgba(255, 69, 58, 0.14);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .quality-chips {
-      display: flex;
-      background: var(--bg-surface);
+      background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: 8px;
-      padding: 3px;
+      padding: 2px;
     }
-    .quality-chip {
-      flex: 1;
-      padding: 5px 0;
-      text-align: center;
+    .seg-tab-btn {
+      padding: 4px 10px;
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-secondary);
@@ -576,174 +657,682 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .quality-chip.is-active {
+    .seg-tab-btn.is-active {
       background: var(--bg-subtle);
       color: var(--text-primary);
     }
-
-    
-    .student-lab {
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-surface);
-    }
-    .lab-head {
+    .telemetry-cluster {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
+      gap: 16px;
     }
-    .lab-title {
-      font-size: 0.95rem;
+    .telem-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .telem-item-label {
+      font-size: 0.68rem;
       font-weight: 700;
-      color: var(--text-primary);
-    }
-    .lab-hint {
-      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--text-tertiary);
     }
-
-    
-    .student-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      flex: 1;
+    .telem-item-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: var(--mono-stack);
+      color: var(--text-primary);
     }
-    @media (max-width: 640px) {
-      .student-grid {
-        grid-template-columns: repeat(2, 1fr);
+
+    .sim-split-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 840px) {
+      .sim-split-grid {
+        grid-template-columns: 1fr;
       }
     }
-    .student-card {
+
+    .preview-theater-card {
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      cursor: pointer;
-      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-      overflow: hidden;
+      gap: 12px;
     }
-    .student-card:hover {
-      border-color: var(--border-hover);
-      transform: translateY(-2px);
-    }
-    .student-card.is-excluded {
-      opacity: 0.45;
-      filter: grayscale(80%);
-    }
-    .student-top {
+    .preview-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
     }
-    .student-name {
+    .preview-meta-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
       font-size: 0.82rem;
       font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .preview-pill-timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-live-stream {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 69, 58, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(255, 69, 58, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-live-stream.is-idle {
+      background: var(--bg-subtle);
+      color: var(--text-tertiary);
+      border-color: var(--border-subtle);
+    }
+    .badge-live-stream-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .stream-timer-val {
+      font-family: var(--mono-stack);
+      font-size: 0.82rem;
       color: var(--text-primary);
     }
-    .student-latency {
-      font-size: 0.72rem;
-      font-family: var(--mono-stack);
-      color: var(--success);
-    }
 
-    
-    .student-screen {
-      flex: 1;
-      min-height: 100px;
-      background: #000000;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .preview-screen {
       position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
       overflow: hidden;
-    }
-    .screen-mirror-content {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      padding: 8px;
-      background: radial-gradient(circle at 50% 20%, #1a2238 0%, #080c14 100%);
-      transition: opacity 0.2s ease;
-    }
-    .lesson-badge {
-      font-size: 0.62rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .lesson-title-mock {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin-top: 4px;
-    }
-    .lesson-diagram-mock {
-      flex: 1;
-      margin-top: 6px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.04);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .mock-shape {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      background: var(--accent);
-      opacity: 0.7;
+      background: #080a0f;
+      container-type: inline-size;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    
-    .lock-overlay {
+    .slide {
       position: absolute;
       inset: 0;
-      background: rgba(10, 11, 15, 0.94);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+      overflow: hidden;
+      color: #ffffff;
+      background:
+        radial-gradient(120% 90% at 88% 8%, rgba(255, 176, 112, 0.28), transparent 52%),
+        radial-gradient(90% 80% at 10% 90%, rgba(41, 190, 160, 0.2), transparent 55%),
+        linear-gradient(160deg, #15162c 0%, #1b2050 44%, #142d3c 100%);
     }
-    .student-card.is-locked .lock-overlay {
-      opacity: 1;
-      pointer-events: auto;
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 0.7px, transparent 0.7px);
+      background-size: 3.4% 6%;
+      opacity: 0.35;
     }
-    .lock-overlay-text {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--danger);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
-
-    .student-bottom {
+    .slide-top {
+      position: absolute;
+      top: 5.5%;
+      left: 6%;
+      right: 6%;
+      z-index: 4;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 8px;
-      font-size: 0.72rem;
+      font-size: 1.7cqw;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .slide-clock {
+      font-family: var(--mono-stack);
+      letter-spacing: 0;
+      font-size: 1.6cqw;
+    }
+    .slide-art { position: absolute; inset: 0; }
+    .sun {
+      position: absolute;
+      top: 12%;
+      right: 14%;
+      width: 13cqw;
+      height: 13cqw;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, #ffe3a6, #ffb06a 55%, #ff7a5c 100%);
+      box-shadow: 0 0 9cqw rgba(255, 160, 95, 0.45);
+      animation: sunGlow 5s ease-in-out infinite alternate;
+      animation-play-state: paused;
+    }
+    .cloud {
+      position: absolute;
+      height: 4.4cqw;
+      width: 17cqw;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      filter: blur(0.35cqw);
+      animation: cloudDrift 20s linear infinite;
+      animation-play-state: paused;
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      bottom: 20%;
+      border-radius: 50%;
+      background: inherit;
+    }
+    .cloud::before { left: 14%; width: 7cqw; height: 7cqw; }
+    .cloud::after { right: 16%; width: 5.2cqw; height: 5.2cqw; }
+    .cloud-a { top: 24%; left: 12%; }
+    .cloud-b { top: 38%; left: 50%; transform: scale(0.68); opacity: 0.6; animation-duration: 26s; animation-direction: reverse; }
+    .rain {
+      position: absolute;
+      top: 30%;
+      right: 17%;
+      display: flex;
+      gap: 1.4cqw;
+      animation: rainFade 3s ease-in-out infinite alternate;
+      animation-play-state: paused;
+    }
+    .rain i {
+      width: 0.35cqw;
+      height: 5.5cqw;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(160, 220, 255, 0), rgba(160, 220, 255, 0.5));
+      animation: rainFall 1.4s linear infinite;
+      animation-play-state: paused;
+    }
+    .rain i:nth-child(2) { animation-delay: -0.2s; }
+    .rain i:nth-child(3) { animation-delay: -0.5s; }
+    .rain i:nth-child(4) { animation-delay: -0.8s; }
+    .rain i:nth-child(5) { animation-delay: -1.05s; }
+    .rain i:nth-child(6) { animation-delay: -0.35s; }
+    .hill {
+      position: absolute;
+      bottom: -13%;
+      height: 38%;
+      border-radius: 50% 50% 0 0;
+    }
+    .hill-a {
+      left: -12%;
+      width: 68%;
+      background: linear-gradient(180deg, #1d7d72, #0b4949);
+    }
+    .hill-b {
+      right: -16%;
+      width: 72%;
+      background: linear-gradient(180deg, #2b9c8a, #125b5b);
+      opacity: 0.82;
+    }
+    .slide-copy {
+      position: absolute;
+      left: 6%;
+      bottom: 12%;
+      z-index: 4;
+      max-width: 66%;
+    }
+    .slide-label {
+      display: block;
+      margin-bottom: 1.1cqw;
+      font-size: 1.55cqw;
+      font-weight: 650;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #9fe3d8;
+    }
+    .slide-copy h3 {
+      font-size: 6.4cqw;
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    .slide-copy p {
+      margin-top: 1.4cqw;
+      font-size: 1.75cqw;
+      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .slide-progress {
+      width: 26cqw;
+      height: 0.45cqw;
+      margin-top: 2.2cqw;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .slide-progress span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffd6a0, var(--accent));
+      transform: scaleX(0.28);
+      transform-origin: left center;
+      animation: slideProgress 14s linear infinite;
+      animation-play-state: paused;
+    }
+    .slide-eq {
+      position: absolute;
+      right: 6%;
+      bottom: 8%;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.35cqw;
+      height: 5.6cqw;
+    }
+    .slide-eq i {
+      width: 0.55cqw;
+      height: 40%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.6);
+      animation: eqBar 1.1s ease-in-out infinite alternate;
+      animation-play-state: paused;
+    }
+    .slide-eq i:nth-child(2) { animation-delay: -0.2s; height: 72%; }
+    .slide-eq i:nth-child(3) { animation-delay: -0.45s; height: 52%; }
+    .slide-eq i:nth-child(4) { animation-delay: -0.1s; height: 90%; }
+    .slide-eq i:nth-child(5) { animation-delay: -0.6s; height: 64%; }
+    .slide-eq i:nth-child(6) { animation-delay: -0.3s; height: 44%; }
+    .slide-eq i:nth-child(7) { animation-delay: -0.75s; height: 78%; }
+
+    .preview-cursor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      z-index: 10;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='white' stroke='%2307080b' stroke-width='2'%3E%3Cpath d='M3 3l7 18 3-7 7-3L3 3z'/%3E%3C/svg%3E");
+      background-size: contain;
+      animation: cursorMove 12s ease-in-out infinite;
+      animation-play-state: paused;
+    }
+    .preview-scanline {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.22) 51%);
+      background-size: 100% 4px;
+      opacity: 0.4;
+    }
+
+    .simulator-stage.is-live .sun,
+    .simulator-stage.is-live .cloud,
+    .simulator-stage.is-live .rain,
+    .simulator-stage.is-live .rain i,
+    .simulator-stage.is-live .slide-progress span,
+    .simulator-stage.is-live .slide-eq i,
+    .simulator-stage.is-live .preview-cursor {
+      animation-play-state: running;
+    }
+
+    @keyframes sunGlow {
+      from { transform: scale(1); box-shadow: 0 0 7cqw rgba(255, 160, 95, 0.35); }
+      to { transform: scale(1.06); box-shadow: 0 0 12cqw rgba(255, 160, 95, 0.55); }
+    }
+    @keyframes cloudDrift {
+      from { transform: translateX(-3%); }
+      to { transform: translateX(3%); }
+    }
+    @keyframes rainFall {
+      from { transform: translateY(-8%); opacity: 0; }
+      30% { opacity: 1; }
+      to { transform: translateY(28%); opacity: 0; }
+    }
+    @keyframes rainFade {
+      from { opacity: 0.55; }
+      to { opacity: 0.95; }
+    }
+    @keyframes slideProgress {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes eqBar {
+      from { transform: scaleY(0.35); }
+      to { transform: scaleY(1); }
+    }
+    @keyframes cursorMove {
+      0% { transform: translate(62cqw, 52cqw); opacity: 0; }
+      8% { opacity: 1; }
+      22% { transform: translate(44cqw, 44cqw); }
+      40% { transform: translate(58cqw, 38cqw); }
+      58% { transform: translate(38cqw, 56cqw); }
+      76% { transform: translate(52cqw, 48cqw); }
+      92% { opacity: 1; }
+      100% { transform: translate(62cqw, 52cqw); opacity: 0; }
+    }
+    @keyframes pingWave {
+      0% { box-shadow: 0 0 0 0 rgba(41, 151, 255, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(41, 151, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(41, 151, 255, 0); }
+    }
+
+    .preview-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-sim-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-sim-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+    .btn-sim-primary:hover {
+      background: var(--accent-hover);
+    }
+    .btn-sim-primary.is-active {
+      background: rgba(255, 69, 58, 0.18);
+      color: var(--danger);
+      border: 1px solid rgba(255, 69, 58, 0.35);
+      box-shadow: none;
+    }
+    .btn-sim-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-sim-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-hover);
+    }
+    .btn-sim-secondary.is-active {
+      background: rgba(255, 69, 58, 0.14);
+      color: var(--danger);
+      border-color: rgba(255, 69, 58, 0.3);
+    }
+    .sim-hint-text {
+      margin-left: auto;
+      font-size: 0.78rem;
       color: var(--text-tertiary);
     }
 
-    
-    .bento-grid {
+    .sparkline-stats-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sparkline-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .sparkline-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .sparkline-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+    }
+    .sparkline-readout {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: var(--mono-stack);
+      color: var(--text-primary);
+    }
+    .sparkline-graph {
+      width: 100%;
+      height: 38px;
+      margin-top: 6px;
+      overflow: visible;
+    }
+    .stream-spec-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-secondary);
+    }
+    .spec-row-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-family: var(--mono-stack);
+    }
+
+    .student-grid-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .student-grid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .student-grid-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+    }
+    .student-grid-hint {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+    .student-tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .student-tiles-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .student-tile-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .student-tile-box:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+    }
+    .student-tile-box.is-excluded {
+      opacity: 0.4;
+      filter: grayscale(80%);
+    }
+    .student-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+    }
+    .tile-machine-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tile-ping-badge {
+      font-family: var(--mono-stack);
+      color: var(--success);
+      font-size: 0.65rem;
+    }
+    .tile-screen {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 10;
+      border-radius: 5px;
+      overflow: hidden;
+      background: radial-gradient(80% 70% at 80% 10%, rgba(41, 151, 255, 0.15), transparent 60%), linear-gradient(150deg, #15151a, #0d0d11);
+      container-type: inline-size;
+    }
+    .tile-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.1) 0.5px, transparent 0.5px);
+      background-size: 12px 12px;
+      opacity: 0.3;
+    }
+    .tile-mirror {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .simulator-stage.is-live .student-tile-box:not(.is-excluded) .tile-mirror {
+      opacity: 1;
+      transform: none;
+    }
+    .tile-mirror .slide-top,
+    .tile-mirror .slide-eq,
+    .tile-mirror .slide-copy p,
+    .tile-mirror .slide-label,
+    .tile-mirror .slide-progress {
+      display: none;
+    }
+    .tile-mirror .slide-copy {
+      left: 8%;
+      bottom: 10%;
+      max-width: 84%;
+    }
+    .tile-mirror .slide-copy h3 {
+      font-size: 9cqw;
+      letter-spacing: -0.03em;
+    }
+    .tile-mirror .sun { width: 18cqw; height: 18cqw; top: 12%; right: 12%; }
+    .tile-mirror .hill { height: 32%; }
+    .tile-mirror .cloud { display: none; }
+    .simulator-stage.is-live .student-tile-box:not(.is-excluded) .tile-mirror .sun {
+      animation-play-state: running;
+    }
+    .tile-lock-curtain {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 8, 11, 0.85);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 5;
+    }
+    .student-tile-box.is-locked .tile-lock-curtain {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .lock-text-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--danger);
+    }
+    .tile-foot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.65rem;
+      color: var(--text-tertiary);
+    }
+
+    .activity-console {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .activity-console-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+    .activity-log-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 64px;
+      overflow-y: auto;
+      font-family: var(--mono-stack);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+    .activity-log-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .activity-log-time {
+      color: var(--text-tertiary);
+    }
+    .activity-log-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .reset-demo-btn {
+      cursor: pointer;
+      color: var(--text-tertiary);
+      transition: color 0.15s ease;
+      font-size: 0.72rem;
+    }
+    .reset-demo-btn:hover {
+      color: var(--text-primary);
+    }
+.bento-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
@@ -1261,281 +1850,406 @@
         <div class="section-head">
           <h2 class="section-title" data-i18n="sim.title">Live interactive classroom simulation.</h2>
           <p class="section-desc" data-i18n="sim.desc">
-            Interact with a functional replica of the Teacher controller and six student receiver Macs. Start broadcasting, trigger kiosk focus locks, and adjust quality in real time.
+            Experience a functional replication of FocusIn Teacher broadcasting to six student iMac receivers. Start broadcasting, trigger kiosk focus locks, and adjust compression profiles in real time.
           </p>
         </div>
 
-        <div class="simulator-stage">
+        <div class="simulator-stage is-live" id="demoApp">
           <div class="simulator-topbar">
             <div class="window-controls">
               <span class="window-dot dot-close"></span>
               <span class="window-dot dot-min"></span>
               <span class="window-dot dot-zoom"></span>
             </div>
-            <div class="simulator-title" data-i18n="sim.windowTitle">FocusIn Teacher — Classroom Controller</div>
+            <div class="simulator-title-wrap">
+              <img src="/assets/focusin-icon.svg" alt="App Icon" class="sim-app-icon">
+              <span class="simulator-title" data-i18n="sim.windowTitle">FocusIn Teacher — Broadcast Studio</span>
+            </div>
             <div class="simulator-badge">
               <span class="live-pulse"></span>
-              <span id="simStatusText" data-i18n="sim.ready">Bonjour Ready</span>
+              <span id="simStatusText" data-i18n="sim.ready">Bonjour Active</span>
             </div>
           </div>
 
           <div class="simulator-body">
-            
-            <div class="teacher-controls">
-              <div>
-                <div class="control-group-title" data-i18n="sim.telemetryTitle">Real-Time Telemetry</div>
-                <div class="status-panel">
-                  <div class="status-row">
-                    <span class="status-label" data-i18n="sim.statusLabel">Status</span>
-                    <span class="status-val" id="telemetryStatus" style="color: var(--success);">Broadcasting</span>
+            <aside class="sim-sidebar">
+              <div class="sidebar-room-head">
+                <div>
+                  <div class="room-title">iMac Lab 204</div>
+                  <div class="room-network">Local Subnet · 10.0.42.0/24</div>
+                </div>
+                <div class="online-chip">
+                  <span class="radar-pulse"></span>
+                  <span id="onlineCountLabel">6 Online</span>
+                </div>
+              </div>
+
+              <div class="select-all-row" id="selectAllToggle">
+                <div class="select-all-left">
+                  <span class="custom-check is-checked" id="selectAllCheck">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                  </span>
+                  <span data-i18n="sim.selectAll">All Students</span>
+                </div>
+                <span id="selectedCountLabel" style="font-size: 0.72rem; color: var(--text-tertiary);">6 Selected</span>
+              </div>
+
+              <div class="device-list-stack" id="deviceListStack">
+                <button type="button" class="device-row-btn" data-id="01">
+                  <div class="device-row-main">
+                    <span class="custom-check is-checked">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    </span>
+                    <span class="device-row-name">iMac 01 · Ava</span>
                   </div>
-                  <div class="status-row">
-                    <span class="status-label" data-i18n="sim.latencyLabel">Latency</span>
-                    <span class="status-val" id="telemetryLatency">16 ms</span>
+                  <span class="device-row-ping">12 ms</span>
+                </button>
+
+                <button type="button" class="device-row-btn" data-id="02">
+                  <div class="device-row-main">
+                    <span class="custom-check is-checked">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    </span>
+                    <span class="device-row-name">iMac 02 · Leo</span>
                   </div>
-                  <div class="status-row">
-                    <span class="status-label" data-i18n="sim.bitrateLabel">Throughput</span>
-                    <span class="status-val" id="telemetryBitrate">18.4 Mbps</span>
+                  <span class="device-row-ping">14 ms</span>
+                </button>
+
+                <button type="button" class="device-row-btn" data-id="03">
+                  <div class="device-row-main">
+                    <span class="custom-check is-checked">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    </span>
+                    <span class="device-row-name">iMac 03 · Mia</span>
                   </div>
-                  <div class="status-row">
-                    <span class="status-label" data-i18n="sim.frameLabel">Framerate</span>
-                    <span class="status-val" id="telemetryFps">60 FPS</span>
+                  <span class="device-row-ping">11 ms</span>
+                </button>
+
+                <button type="button" class="device-row-btn" data-id="04">
+                  <div class="device-row-main">
+                    <span class="custom-check is-checked">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    </span>
+                    <span class="device-row-name">iMac 04 · Noah</span>
                   </div>
-                  <div class="status-row">
-                    <span class="status-label" data-i18n="sim.transportLabel">Transport</span>
-                    <span class="status-val">UDP 239.255.42.99</span>
+                  <span class="device-row-ping">18 ms</span>
+                </button>
+
+                <button type="button" class="device-row-btn" data-id="05">
+                  <div class="device-row-main">
+                    <span class="custom-check is-checked">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    </span>
+                    <span class="device-row-name">iMac 05 · Iris</span>
+                  </div>
+                  <span class="device-row-ping">22 ms</span>
+                </button>
+
+                <button type="button" class="device-row-btn" data-id="06">
+                  <div class="device-row-main">
+                    <span class="custom-check is-checked">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                    </span>
+                    <span class="device-row-name">iMac 06 · Kai</span>
+                  </div>
+                  <span class="device-row-ping">16 ms</span>
+                </button>
+              </div>
+
+              <div class="sidebar-bonjour-foot">
+                <span class="radar-pulse"></span>
+                <span>Bonjour _classroom-ctrl._tcp. Active</span>
+              </div>
+            </aside>
+
+            <div class="sim-main-stage">
+              <div class="sim-top-toolbar">
+                <div class="quality-cluster">
+                  <span class="cluster-label" data-i18n="sim.qualityTitle">Quality</span>
+                  <div class="segmented-tabs" id="qualityTabs">
+                    <button type="button" class="seg-tab-btn" data-quality="auto">Auto</button>
+                    <button type="button" class="seg-tab-btn" data-quality="low">720p</button>
+                    <button type="button" class="seg-tab-btn is-active" data-quality="medium">1080p</button>
+                    <button type="button" class="seg-tab-btn" data-quality="high">Native</button>
+                  </div>
+                </div>
+
+                <div class="telemetry-cluster">
+                  <div class="telem-item">
+                    <span class="telem-item-label" data-i18n="sim.latencyLabel">Latency</span>
+                    <span class="telem-item-val" id="avgLatencyDisplay">15 ms</span>
+                  </div>
+                  <div class="telem-item">
+                    <span class="telem-item-label" data-i18n="sim.frameLabel">Framerate</span>
+                    <span class="telem-item-val" id="fpsDisplay">60 FPS</span>
+                  </div>
+                  <div class="telem-item">
+                    <span class="telem-item-label" data-i18n="sim.bitrateLabel">Throughput</span>
+                    <span class="telem-item-val" id="bitrateDisplay">18.4 Mbps</span>
+                  </div>
+                  <div class="telem-item">
+                    <span class="telem-item-label" data-i18n="sim.transportLabel">Transport</span>
+                    <span class="telem-item-val" style="color: var(--accent);">UDP Multicast</span>
                   </div>
                 </div>
               </div>
 
-              <div>
-                <div class="control-group-title" data-i18n="sim.audioTitle">Audio Stream (AVAudioEngine)</div>
-                <div class="status-panel" style="display: flex; align-items: center; justify-content: space-between;">
-                  <span class="status-label" data-i18n="sim.audioStereo">Stereo 48kHz</span>
-                  <div class="audio-eq-wrap" id="audioEq">
-                    <div class="eq-bar" style="height: 18px;"></div>
-                    <div class="eq-bar" style="height: 12px;"></div>
-                    <div class="eq-bar" style="height: 22px;"></div>
-                    <div class="eq-bar" style="height: 8px;"></div>
-                    <div class="eq-bar" style="height: 16px;"></div>
+              <div class="sim-split-grid">
+                <div class="preview-theater-card">
+                  <div class="preview-card-head">
+                    <div class="preview-meta-title">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                      <span data-i18n="sim.screenPreview">Screen Preview</span>
+                    </div>
+                    <div class="preview-pill-timer">
+                      <div class="badge-live-stream" id="streamBadge">
+                        <span class="badge-live-stream-dot"></span>
+                        <span id="streamBadgeText">LIVE</span>
+                      </div>
+                      <span class="stream-timer-val" id="streamTimer">00:00</span>
+                    </div>
+                  </div>
+
+                  <div class="preview-screen">
+                    <div class="slide" id="previewSlide">
+                      <div class="slide-top">
+                        <span class="slide-kicker">Science · Period 3</span>
+                        <span class="slide-clock">10:42</span>
+                      </div>
+                      <div class="slide-art">
+                        <div class="sun"></div>
+                        <div class="cloud cloud-a"></div>
+                        <div class="cloud cloud-b"></div>
+                        <div class="rain"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                        <div class="hill hill-a"></div>
+                        <div class="hill hill-b"></div>
+                      </div>
+                      <div class="slide-copy">
+                        <span class="slide-label" data-i18n="sim.todayLesson">Today's lesson</span>
+                        <h3 data-i18n="sim.lessonTitle">The water cycle</h3>
+                        <p data-i18n="sim.lessonSub">Evaporation · Condensation · Precipitation</p>
+                        <div class="slide-progress"><span></span></div>
+                      </div>
+                      <div class="slide-eq" id="slideEq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    </div>
+                    <div class="preview-cursor" aria-hidden="true"></div>
+                    <div class="preview-scanline" aria-hidden="true"></div>
+                  </div>
+
+                  <div class="preview-bar-actions">
+                    <button type="button" class="btn-sim-action btn-sim-primary is-active" id="broadcastToggleBtn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+                      <span id="broadcastToggleLabel" data-i18n="sim.stopBroadcast">Stop Broadcast</span>
+                    </button>
+
+                    <button type="button" class="btn-sim-action btn-sim-secondary" id="lockToggleBtn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <span id="lockToggleLabel" data-i18n="sim.lockClassroom">Lock Screens (⌘⇧U)</span>
+                    </button>
+
+                    <button type="button" class="btn-sim-action btn-sim-secondary" id="audioToggleBtn" title="Toggle audio broadcast">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+                      <span id="audioToggleLabel">Audio: On</span>
+                    </button>
+
+                    <span class="sim-hint-text" id="actionHintText">Broadcasting to 6 Macs · Sub-30ms latency</span>
+                  </div>
+                </div>
+
+                <div class="sparkline-stats-card">
+                  <div class="sparkline-block">
+                    <div class="sparkline-head">
+                      <span class="sparkline-label" data-i18n="sim.latencyHistory">Latency Jitter</span>
+                      <span class="sparkline-readout" id="sparklineReadout">15 ms</span>
+                    </div>
+                    <svg class="sparkline-graph" viewBox="0 0 140 40" preserveAspectRatio="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stop-color="#2997ff" stop-opacity="0.35"/>
+                          <stop offset="1" stop-color="#2997ff" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                      <path id="sparkArea" fill="url(#sparkGrad)" d=""></path>
+                      <polyline id="sparkLine" fill="none" stroke="#2997ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points=""></polyline>
+                    </svg>
+                  </div>
+
+                  <div class="stream-spec-rows">
+                    <div class="spec-row">
+                      <span>Encoding Engine</span>
+                      <span class="spec-row-val">Apple VideoToolbox H.264</span>
+                    </div>
+                    <div class="spec-row">
+                      <span>Keyframe Cadence</span>
+                      <span class="spec-row-val">1.0s Forced IDR</span>
+                    </div>
+                    <div class="spec-row">
+                      <span>Audio Render</span>
+                      <span class="spec-row-val">AVAudioEngine 240ms</span>
+                    </div>
+                    <div class="spec-row">
+                      <span>Multicast Group</span>
+                      <span class="spec-row-val">239.255.42.99:7100</span>
+                    </div>
+                    <div class="spec-row">
+                      <span>Network Reach</span>
+                      <span class="spec-row-val">Zero Cloud / 100% LAN</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div>
-                <div class="control-group-title" data-i18n="sim.controlsTitle">Session Controls</div>
-                <div class="sim-btn-stack">
-                  <button type="button" class="btn btn-broadcast is-active" id="broadcastBtn" data-i18n="sim.stopBroadcast">
-                    Stop Broadcast
-                  </button>
+              <div class="student-grid-section">
+                <div class="student-grid-head">
+                  <span class="student-grid-title" data-i18n="sim.studentsHeader">Student Receivers (6 Connected)</span>
+                  <span class="student-grid-hint" data-i18n="sim.clickHint">Click a screen to include or exclude from stream</span>
+                </div>
 
-                  <button type="button" class="btn btn-lock-sim" id="lockSimBtn" data-i18n="sim.lockClassroom">
-                    Lock Classroom (⌘⇧U)
-                  </button>
+                <div class="student-tiles-grid" id="studentTilesGrid">
+                  <div class="student-tile-box" data-id="01">
+                    <div class="student-tile-top">
+                      <span class="tile-machine-name">iMac 01 · Ava</span>
+                      <span class="tile-ping-badge">12 ms</span>
+                    </div>
+                    <div class="tile-screen">
+                      <div class="tile-mirror"></div>
+                      <div class="tile-lock-curtain">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="lock-text-label">Locked</span>
+                      </div>
+                    </div>
+                    <div class="tile-foot-row">
+                      <span>IGMP Multicast</span>
+                      <span>1080p</span>
+                    </div>
+                  </div>
+
+                  <div class="student-tile-box" data-id="02">
+                    <div class="student-tile-top">
+                      <span class="tile-machine-name">iMac 02 · Leo</span>
+                      <span class="tile-ping-badge">14 ms</span>
+                    </div>
+                    <div class="tile-screen">
+                      <div class="tile-mirror"></div>
+                      <div class="tile-lock-curtain">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="lock-text-label">Locked</span>
+                      </div>
+                    </div>
+                    <div class="tile-foot-row">
+                      <span>IGMP Multicast</span>
+                      <span>1080p</span>
+                    </div>
+                  </div>
+
+                  <div class="student-tile-box" data-id="03">
+                    <div class="student-tile-top">
+                      <span class="tile-machine-name">iMac 03 · Mia</span>
+                      <span class="tile-ping-badge">11 ms</span>
+                    </div>
+                    <div class="tile-screen">
+                      <div class="tile-mirror"></div>
+                      <div class="tile-lock-curtain">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="lock-text-label">Locked</span>
+                      </div>
+                    </div>
+                    <div class="tile-foot-row">
+                      <span>IGMP Multicast</span>
+                      <span>1080p</span>
+                    </div>
+                  </div>
+
+                  <div class="student-tile-box" data-id="04">
+                    <div class="student-tile-top">
+                      <span class="tile-machine-name">iMac 04 · Noah</span>
+                      <span class="tile-ping-badge">18 ms</span>
+                    </div>
+                    <div class="tile-screen">
+                      <div class="tile-mirror"></div>
+                      <div class="tile-lock-curtain">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="lock-text-label">Locked</span>
+                      </div>
+                    </div>
+                    <div class="tile-foot-row">
+                      <span>IGMP Multicast</span>
+                      <span>1080p</span>
+                    </div>
+                  </div>
+
+                  <div class="student-tile-box" data-id="05">
+                    <div class="student-tile-top">
+                      <span class="tile-machine-name">iMac 05 · Iris</span>
+                      <span class="tile-ping-badge">22 ms</span>
+                    </div>
+                    <div class="tile-screen">
+                      <div class="tile-mirror"></div>
+                      <div class="tile-lock-curtain">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="lock-text-label">Locked</span>
+                      </div>
+                    </div>
+                    <div class="tile-foot-row">
+                      <span>IGMP Multicast</span>
+                      <span>1080p</span>
+                    </div>
+                  </div>
+
+                  <div class="student-tile-box" data-id="06">
+                    <div class="student-tile-top">
+                      <span class="tile-machine-name">iMac 06 · Kai</span>
+                      <span class="tile-ping-badge">16 ms</span>
+                    </div>
+                    <div class="tile-screen">
+                      <div class="tile-mirror"></div>
+                      <div class="tile-lock-curtain">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span class="lock-text-label">Locked</span>
+                      </div>
+                    </div>
+                    <div class="tile-foot-row">
+                      <span>IGMP Multicast</span>
+                      <span>1080p</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <div class="control-group-title" data-i18n="sim.qualityTitle">Compression Profile</div>
-                <div class="quality-chips">
-                  <div class="quality-chip" data-q="auto">Auto</div>
-                  <div class="quality-chip" data-q="720p">720p</div>
-                  <div class="quality-chip is-active" data-q="1080p">1080p</div>
-                  <div class="quality-chip" data-q="4k">Native</div>
+              <div class="activity-console">
+                <div class="activity-console-head">
+                  <span data-i18n="sim.activityHeader">Classroom Telemetry Log</span>
+                  <button type="button" class="reset-demo-btn" id="resetDemoBtn" data-i18n="sim.resetDemo">Reset Simulation</button>
                 </div>
-              </div>
-            </div>
-
-            
-            <div class="student-lab">
-              <div class="lab-head">
-                <div class="lab-title" data-i18n="sim.labTitle">Student Receivers (6 Connected)</div>
-                <div class="lab-hint" data-i18n="sim.labHint">Click any Mac to toggle reception</div>
-              </div>
-
-              <div class="student-grid" id="studentGrid">
-                
-                <div class="student-card" data-student="01">
-                  <div class="student-top">
-                    <span class="student-name">iMac 01 · Ava</span>
-                    <span class="student-latency">14 ms</span>
-                  </div>
-                  <div class="student-screen">
-                    <div class="screen-mirror-content">
-                      <span class="lesson-badge">Live Broadcast</span>
-                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
-                      <div class="lesson-diagram-mock">
-                        <div class="mock-shape"></div>
-                        <div class="mock-shape" style="background: var(--success);"></div>
-                      </div>
-                    </div>
-                    <div class="lock-overlay">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <span class="lock-overlay-text">Screen Locked</span>
-                    </div>
-                  </div>
-                  <div class="student-bottom">
-                    <span>IGMP Multicast</span>
-                    <span>Ready</span>
-                  </div>
-                </div>
-
-                
-                <div class="student-card" data-student="02">
-                  <div class="student-top">
-                    <span class="student-name">iMac 02 · Leo</span>
-                    <span class="student-latency">16 ms</span>
-                  </div>
-                  <div class="student-screen">
-                    <div class="screen-mirror-content">
-                      <span class="lesson-badge">Live Broadcast</span>
-                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
-                      <div class="lesson-diagram-mock">
-                        <div class="mock-shape"></div>
-                        <div class="mock-shape" style="background: var(--success);"></div>
-                      </div>
-                    </div>
-                    <div class="lock-overlay">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <span class="lock-overlay-text">Screen Locked</span>
-                    </div>
-                  </div>
-                  <div class="student-bottom">
-                    <span>IGMP Multicast</span>
-                    <span>Ready</span>
-                  </div>
-                </div>
-
-                
-                <div class="student-card" data-student="03">
-                  <div class="student-top">
-                    <span class="student-name">iMac 03 · Mia</span>
-                    <span class="student-latency">12 ms</span>
-                  </div>
-                  <div class="student-screen">
-                    <div class="screen-mirror-content">
-                      <span class="lesson-badge">Live Broadcast</span>
-                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
-                      <div class="lesson-diagram-mock">
-                        <div class="mock-shape"></div>
-                        <div class="mock-shape" style="background: var(--success);"></div>
-                      </div>
-                    </div>
-                    <div class="lock-overlay">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <span class="lock-overlay-text">Screen Locked</span>
-                    </div>
-                  </div>
-                  <div class="student-bottom">
-                    <span>IGMP Multicast</span>
-                    <span>Ready</span>
-                  </div>
-                </div>
-
-                
-                <div class="student-card" data-student="04">
-                  <div class="student-top">
-                    <span class="student-name">iMac 04 · Noah</span>
-                    <span class="student-latency">19 ms</span>
-                  </div>
-                  <div class="student-screen">
-                    <div class="screen-mirror-content">
-                      <span class="lesson-badge">Live Broadcast</span>
-                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
-                      <div class="lesson-diagram-mock">
-                        <div class="mock-shape"></div>
-                        <div class="mock-shape" style="background: var(--success);"></div>
-                      </div>
-                    </div>
-                    <div class="lock-overlay">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <span class="lock-overlay-text">Screen Locked</span>
-                    </div>
-                  </div>
-                  <div class="student-bottom">
-                    <span>IGMP Multicast</span>
-                    <span>Ready</span>
-                  </div>
-                </div>
-
-                
-                <div class="student-card" data-student="05">
-                  <div class="student-top">
-                    <span class="student-name">iMac 05 · Iris</span>
-                    <span class="student-latency">21 ms</span>
-                  </div>
-                  <div class="student-screen">
-                    <div class="screen-mirror-content">
-                      <span class="lesson-badge">Live Broadcast</span>
-                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
-                      <div class="lesson-diagram-mock">
-                        <div class="mock-shape"></div>
-                        <div class="mock-shape" style="background: var(--success);"></div>
-                      </div>
-                    </div>
-                    <div class="lock-overlay">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <span class="lock-overlay-text">Screen Locked</span>
-                    </div>
-                  </div>
-                  <div class="student-bottom">
-                    <span>IGMP Multicast</span>
-                    <span>Ready</span>
-                  </div>
-                </div>
-
-                
-                <div class="student-card" data-student="06">
-                  <div class="student-top">
-                    <span class="student-name">iMac 06 · Kai</span>
-                    <span class="student-latency">15 ms</span>
-                  </div>
-                  <div class="student-screen">
-                    <div class="screen-mirror-content">
-                      <span class="lesson-badge">Live Broadcast</span>
-                      <span class="lesson-title-mock">Water Cycle: Phase 1</span>
-                      <div class="lesson-diagram-mock">
-                        <div class="mock-shape"></div>
-                        <div class="mock-shape" style="background: var(--success);"></div>
-                      </div>
-                    </div>
-                    <div class="lock-overlay">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" color="var(--danger)">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                      </svg>
-                      <span class="lock-overlay-text">Screen Locked</span>
-                    </div>
-                  </div>
-                  <div class="student-bottom">
-                    <span>IGMP Multicast</span>
-                    <span>Ready</span>
-                  </div>
-                </div>
+                <ul class="activity-log-list" id="activityLogList">
+                  <li>
+                    <span class="activity-log-time">10:42:01</span>
+                    <span class="activity-log-dot"></span>
+                    <span>Bonjour service registered: _classroom-ctrl._tcp. local</span>
+                  </li>
+                  <li>
+                    <span class="activity-log-time">10:42:02</span>
+                    <span class="activity-log-dot"></span>
+                    <span>Joined UDP multicast group 239.255.42.99:7100</span>
+                  </li>
+                  <li>
+                    <span class="activity-log-time">10:42:05</span>
+                    <span class="activity-log-dot"></span>
+                    <span>VideoToolbox hardware encoder initialized (1.0s IDR keyframes)</span>
+                  </li>
+                  <li>
+                    <span class="activity-log-time">10:42:08</span>
+                    <span class="activity-log-dot"></span>
+                    <span>Broadcasting 1080p60 stream to 6 student Macs (Avg latency: 15ms)</span>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>
         </div>
       </div>
     </section>
-
-    
-    <section class="section-wrap" id="features">
+<section class="section-wrap" id="features">
       <div class="container">
         <div class="section-head">
           <h2 class="section-title" data-i18n="feat.title">Engineered natively for Apple Silicon.</h2>
@@ -2193,146 +2907,339 @@
         btn.addEventListener('click', () => updateLanguage(btn.dataset.lang));
       });
 
+            const DEVICES = [
+        { id: '01', name: 'iMac 01 · Ava', baseline: 12 },
+        { id: '02', name: 'iMac 02 · Leo', baseline: 14 },
+        { id: '03', name: 'iMac 03 · Mia', baseline: 11 },
+        { id: '04', name: 'iMac 04 · Noah', baseline: 18 },
+        { id: '05', name: 'iMac 05 · Iris', baseline: 22 },
+        { id: '06', name: 'iMac 06 · Kai', baseline: 16 }
+      ];
+
+      const QUALITY_MAP = {
+        auto: { label: 'Auto', fps: 60, res: 'Native', bitrate: 'Adaptive' },
+        low: { label: '720p', fps: 30, res: '720p', bitrate: '6.4 Mbps' },
+        medium: { label: '1080p', fps: 60, res: '1080p', bitrate: '18.4 Mbps' },
+        high: { label: 'Native', fps: 60, res: 'Native 4K', bitrate: '42.0 Mbps' }
+      };
+
       const state = {
         isBroadcasting: true,
         isLocked: false,
-        quality: '1080p',
-        activeDevices: new Set(['01', '02', '03', '04', '05', '06'])
+        isAudio: true,
+        quality: 'medium',
+        activeDevices: new Set(['01', '02', '03', '04', '05', '06']),
+        deviceLatencies: { '01': 12, '02': 14, '03': 11, '04': 18, '05': 22, '06': 16 },
+        latencyHistory: [14, 15, 13, 16, 15, 14, 16, 15, 17, 14, 15],
+        elapsedSec: 0,
+        timerInterval: null,
+        latencyInterval: null
       };
 
-      const broadcastBtn = document.getElementById('broadcastBtn');
-      const lockSimBtn = document.getElementById('lockSimBtn');
+      const demoApp = document.getElementById('demoApp');
+      const broadcastToggleBtn = document.getElementById('broadcastToggleBtn');
+      const broadcastToggleLabel = document.getElementById('broadcastToggleLabel');
+      const lockToggleBtn = document.getElementById('lockToggleBtn');
+      const lockToggleLabel = document.getElementById('lockToggleLabel');
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioToggleLabel = document.getElementById('audioToggleLabel');
+      const actionHintText = document.getElementById('actionHintText');
+      const streamBadge = document.getElementById('streamBadge');
+      const streamBadgeText = document.getElementById('streamBadgeText');
+      const streamTimer = document.getElementById('streamTimer');
       const simStatusText = document.getElementById('simStatusText');
-      const telemetryStatus = document.getElementById('telemetryStatus');
-      const telemetryLatency = document.getElementById('telemetryLatency');
-      const telemetryBitrate = document.getElementById('telemetryBitrate');
-      const audioEq = document.getElementById('audioEq');
+      const avgLatencyDisplay = document.getElementById('avgLatencyDisplay');
+      const fpsDisplay = document.getElementById('fpsDisplay');
+      const bitrateDisplay = document.getElementById('bitrateDisplay');
+      const sparklineReadout = document.getElementById('sparklineReadout');
+      const sparkLine = document.getElementById('sparkLine');
+      const sparkArea = document.getElementById('sparkArea');
+      const slideEq = document.getElementById('slideEq');
+      const selectAllCheck = document.getElementById('selectAllCheck');
+      const selectedCountLabel = document.getElementById('selectedCountLabel');
+      const onlineCountLabel = document.getElementById('onlineCountLabel');
+      const activityLogList = document.getElementById('activityLogList');
 
-      function syncSimulatorUI() {
-        const lang = document.documentElement.lang || 'en';
-        const d = DICT[lang] || {};
+      function formatClock(sec) {
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+      }
 
-        if (state.isBroadcasting) {
-          broadcastBtn.classList.add('is-active');
-          broadcastBtn.textContent = d['sim.stopBroadcast'] || 'Stop Broadcast';
-          telemetryStatus.textContent = d['sim.statusLabel'] ? 'Broadcasting' : 'Broadcasting';
-          telemetryStatus.style.color = 'var(--success)';
-          simStatusText.textContent = 'Streaming Live';
-        } else {
-          broadcastBtn.classList.remove('is-active');
-          broadcastBtn.textContent = d['sim.startBroadcast'] || 'Start Broadcast';
-          telemetryStatus.textContent = 'Idle';
-          telemetryStatus.style.color = 'var(--text-tertiary)';
-          simStatusText.textContent = 'Standby';
+      function logEvent(msg) {
+        if (!activityLogList) return;
+        const now = new Date();
+        const timeStr = now.toTimeString().split(' ')[0];
+        const li = document.createElement('li');
+        li.innerHTML = `<span class="activity-log-time">${timeStr}</span><span class="activity-log-dot"></span><span>${msg}</span>`;
+        activityLogList.appendChild(li);
+        while (activityLogList.children.length > 25) {
+          activityLogList.removeChild(activityLogList.firstElementChild);
         }
+        activityLogList.scrollTop = activityLogList.scrollHeight;
+      }
 
-        if (state.isLocked) {
-          lockSimBtn.classList.add('is-locked');
-          lockSimBtn.textContent = d['sim.unlockClassroom'] || 'Unlock Classroom';
-        } else {
-          lockSimBtn.classList.remove('is-locked');
-          lockSimBtn.textContent = d['sim.lockClassroom'] || 'Lock Classroom (⌘⇧U)';
-        }
-
-        document.querySelectorAll('.student-card').forEach(card => {
-          const id = card.dataset.student;
-          card.classList.toggle('is-locked', state.isLocked);
-          card.classList.toggle('is-excluded', !state.activeDevices.has(id));
+      function cloneSlideToTiles() {
+        const previewSlide = document.getElementById('previewSlide');
+        if (!previewSlide) return;
+        document.querySelectorAll('.tile-mirror').forEach(mirror => {
+          if (!mirror.children.length) {
+            const clone = previewSlide.cloneNode(true);
+            clone.removeAttribute('id');
+            mirror.appendChild(clone);
+          }
         });
       }
 
-      broadcastBtn?.addEventListener('click', () => {
+      cloneSlideToTiles();
+
+      function updateSparklineGraph() {
+        if (!sparkLine || !sparkArea) return;
+        const pts = state.latencyHistory;
+        if (!pts.length) return;
+        const w = 140;
+        const h = 40;
+        const min = Math.min(...pts) - 2;
+        const max = Math.max(...pts) + 2;
+        const range = Math.max(max - min, 1);
+        const coords = pts.map((val, idx) => {
+          const x = (idx / (pts.length - 1)) * w;
+          const y = h - ((val - min) / range) * (h - 8) - 4;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        sparkLine.setAttribute('points', coords.join(' '));
+        sparkArea.setAttribute('d', `M0,${h} L${coords.join(' L')} L${w},${h} Z`);
+      }
+
+      function getAvgLatency() {
+        const activeIds = Array.from(state.activeDevices);
+        if (!activeIds.length) return 0;
+        const sum = activeIds.reduce((acc, id) => acc + (state.deviceLatencies[id] || 15), 0);
+        return Math.round(sum / activeIds.length);
+      }
+
+      function syncSimulator() {
+        const lang = document.documentElement.lang || 'en';
+        const d = DICT[lang] || {};
+
+        demoApp?.classList.toggle('is-live', state.isBroadcasting);
+
+        if (state.isBroadcasting) {
+          broadcastToggleBtn?.classList.add('is-active');
+          if (broadcastToggleLabel) broadcastToggleLabel.textContent = d['sim.stopBroadcast'] || 'Stop Broadcast';
+          streamBadge?.classList.remove('is-idle');
+          if (streamBadgeText) streamBadgeText.textContent = 'LIVE';
+          if (simStatusText) simStatusText.textContent = 'Broadcasting Live';
+        } else {
+          broadcastToggleBtn?.classList.remove('is-active');
+          if (broadcastToggleLabel) broadcastToggleLabel.textContent = d['sim.startBroadcast'] || 'Start Broadcast';
+          streamBadge?.classList.add('is-idle');
+          if (streamBadgeText) streamBadgeText.textContent = 'PREVIEW';
+          if (simStatusText) simStatusText.textContent = 'Bonjour Standby';
+        }
+
+        if (state.isLocked) {
+          lockToggleBtn?.classList.add('is-active');
+          if (lockToggleLabel) lockToggleLabel.textContent = d['sim.unlockClassroom'] || 'Unlock Screens';
+        } else {
+          lockToggleBtn?.classList.remove('is-active');
+          if (lockToggleLabel) lockToggleLabel.textContent = d['sim.lockClassroom'] || 'Lock Screens (⌘⇧U)';
+        }
+
+        if (audioToggleLabel) {
+          audioToggleLabel.textContent = state.isAudio ? 'Audio: On' : 'Audio: Muted';
+        }
+        if (slideEq) {
+          slideEq.style.opacity = state.isAudio ? '1' : '0.2';
+        }
+
+        const avg = state.isBroadcasting ? getAvgLatency() : 0;
+        if (avgLatencyDisplay) avgLatencyDisplay.textContent = state.isBroadcasting ? `${avg} ms` : '— ms';
+        if (sparklineReadout) sparklineReadout.textContent = state.isBroadcasting ? `${avg} ms` : '— ms';
+
+        const qConfig = QUALITY_MAP[state.quality] || QUALITY_MAP.medium;
+        if (fpsDisplay) fpsDisplay.textContent = `${qConfig.fps} FPS`;
+        if (bitrateDisplay) bitrateDisplay.textContent = qConfig.bitrate;
+
+        const count = state.activeDevices.size;
+        if (actionHintText) {
+          if (!count) {
+            actionHintText.textContent = 'No Macs selected for broadcast';
+          } else if (state.isLocked && state.isBroadcasting) {
+            actionHintText.textContent = `Broadcasting to ${count} Macs · Screens Locked`;
+          } else if (state.isLocked) {
+            actionHintText.textContent = `${count} Macs Locked · Broadcast Standby`;
+          } else if (state.isBroadcasting) {
+            actionHintText.textContent = `Broadcasting to ${count} Macs · Sub-30ms latency`;
+          } else {
+            actionHintText.textContent = `Ready to broadcast to ${count} Macs`;
+          }
+        }
+
+        if (selectedCountLabel) {
+          selectedCountLabel.textContent = `${count} Selected`;
+        }
+        if (selectAllCheck) {
+          selectAllCheck.classList.toggle('is-checked', count === 6);
+        }
+
+        document.querySelectorAll('.device-row-btn').forEach(btn => {
+          const id = btn.dataset.id;
+          const isIncluded = state.activeDevices.has(id);
+          btn.classList.toggle('is-excluded', !isIncluded);
+          const chk = btn.querySelector('.custom-check');
+          chk?.classList.toggle('is-checked', isIncluded);
+          const pingEl = btn.querySelector('.device-row-ping');
+          if (pingEl) pingEl.textContent = `${state.deviceLatencies[id]} ms`;
+        });
+
+        document.querySelectorAll('.student-tile-box').forEach(tile => {
+          const id = tile.dataset.id;
+          const isIncluded = state.activeDevices.has(id);
+          tile.classList.toggle('is-excluded', !isIncluded);
+          tile.classList.toggle('is-locked', state.isLocked && isIncluded);
+          const pingBadge = tile.querySelector('.tile-ping-badge');
+          if (pingBadge) pingBadge.textContent = `${state.deviceLatencies[id]} ms`;
+        });
+
+        updateSparklineGraph();
+      }
+
+      function triggerRippleWave() {
+        document.querySelectorAll('.student-tile-box').forEach((tile, idx) => {
+          if (!state.activeDevices.has(tile.dataset.id)) return;
+          setTimeout(() => {
+            tile.style.animation = 'pingWave 0.6s ease-out';
+            setTimeout(() => { tile.style.animation = ''; }, 700);
+          }, idx * 75);
+        });
+      }
+
+      broadcastToggleBtn?.addEventListener('click', () => {
         state.isBroadcasting = !state.isBroadcasting;
-        syncSimulatorUI();
-        showToast(state.isBroadcasting ? 'Broadcasting to classroom Macs' : 'Broadcast stopped');
+        if (state.isBroadcasting) {
+          logEvent('Broadcasting resumed to active student devices');
+          triggerRippleWave();
+          showToast('Broadcasting live to classroom iMacs');
+        } else {
+          logEvent('Broadcast paused by teacher');
+          showToast('Broadcast stopped');
+        }
+        syncSimulator();
       });
 
-      lockSimBtn?.addEventListener('click', () => {
+      lockToggleBtn?.addEventListener('click', () => {
         state.isLocked = !state.isLocked;
-        syncSimulatorUI();
-        showToast(state.isLocked ? 'Classroom Focus Lock activated' : 'Classroom unlocked');
+        if (state.isLocked) {
+          logEvent('Dispatched Focus Lock command (CGEventTap active)');
+          showToast('Classroom Focus Lock activated (⌘⇧U to unlock)');
+        } else {
+          logEvent('Dispatched Unlock command to all screens');
+          showToast('Classroom screens unlocked');
+        }
+        syncSimulator();
       });
 
-      document.querySelectorAll('.student-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const id = card.dataset.student;
+      audioToggleBtn?.addEventListener('click', () => {
+        state.isAudio = !state.isAudio;
+        logEvent(`Audio streaming ${state.isAudio ? 'enabled (PCM 48kHz)' : 'muted'}`);
+        showToast(state.isAudio ? 'Audio stream unmuted' : 'Audio stream muted');
+        syncSimulator();
+      });
+
+      document.getElementById('selectAllToggle')?.addEventListener('click', () => {
+        if (state.activeDevices.size === 6) {
+          state.activeDevices.clear();
+          logEvent('Deselected all student devices');
+          showToast('All Macs excluded from stream');
+        } else {
+          ['01', '02', '03', '04', '05', '06'].forEach(id => state.activeDevices.add(id));
+          logEvent('Selected all 6 student devices');
+          showToast('All 6 Macs included in stream');
+        }
+        syncSimulator();
+      });
+
+      document.querySelectorAll('.device-row-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
           if (state.activeDevices.has(id)) {
             state.activeDevices.delete(id);
-            showToast(`iMac ${id} removed from broadcast`);
+            logEvent(`iMac ${id} excluded from stream`);
+            showToast(`iMac ${id} excluded`);
           } else {
             state.activeDevices.add(id);
-            showToast(`iMac ${id} added to broadcast`);
+            logEvent(`iMac ${id} included in stream`);
+            showToast(`iMac ${id} included`);
           }
-          syncSimulatorUI();
+          syncSimulator();
         });
       });
 
-      document.querySelectorAll('.quality-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          document.querySelectorAll('.quality-chip').forEach(c => c.classList.remove('is-active'));
-          chip.classList.add('is-active');
-          state.quality = chip.dataset.q;
-          if (state.quality === '720p') {
-            telemetryBitrate.textContent = '8.2 Mbps';
-          } else if (state.quality === '1080p') {
-            telemetryBitrate.textContent = '18.4 Mbps';
-          } else if (state.quality === '4k') {
-            telemetryBitrate.textContent = '42.0 Mbps';
+      document.querySelectorAll('.student-tile-box').forEach(tile => {
+        tile.addEventListener('click', () => {
+          const id = tile.dataset.id;
+          if (state.activeDevices.has(id)) {
+            state.activeDevices.delete(id);
+            logEvent(`iMac ${id} removed by stage click`);
+            showToast(`iMac ${id} excluded`);
           } else {
-            telemetryBitrate.textContent = 'Adaptive (Auto)';
+            state.activeDevices.add(id);
+            logEvent(`iMac ${id} added by stage click`);
+            showToast(`iMac ${id} included`);
           }
-          showToast(`Compression profile set to ${chip.textContent}`);
+          syncSimulator();
         });
       });
 
-      setInterval(() => {
-        if (!state.isBroadcasting) {
-          audioEq?.querySelectorAll('.eq-bar').forEach(b => b.style.height = '3px');
-          return;
-        }
-        audioEq?.querySelectorAll('.eq-bar').forEach(bar => {
-          const h = Math.floor(Math.random() * 20) + 4;
-          bar.style.height = `${h}px`;
+      document.querySelectorAll('.seg-tab-btn').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.seg-tab-btn').forEach(t => t.classList.remove('is-active'));
+          tab.classList.add('is-active');
+          state.quality = tab.dataset.quality;
+          const cfg = QUALITY_MAP[state.quality] || QUALITY_MAP.medium;
+          logEvent(`Quality profile switched to ${cfg.label} (${cfg.bitrate})`);
+          showToast(`Profile: ${cfg.label}`);
+          syncSimulator();
         });
-      }, 160);
+      });
 
-      setInterval(() => {
+      document.getElementById('resetDemoBtn')?.addEventListener('click', () => {
+        state.isBroadcasting = true;
+        state.isLocked = false;
+        state.isAudio = true;
+        state.quality = 'medium';
+        state.elapsedSec = 0;
+        ['01', '02', '03', '04', '05', '06'].forEach(id => state.activeDevices.add(id));
+        document.querySelectorAll('.seg-tab-btn').forEach(t => {
+          t.classList.toggle('is-active', t.dataset.quality === 'medium');
+        });
+        logEvent('Simulation reset to default classroom state');
+        showToast('Simulation reset');
+        triggerRippleWave();
+        syncSimulator();
+      });
+
+      state.timerInterval = setInterval(() => {
         if (!state.isBroadcasting) return;
-        const base = 14 + Math.floor(Math.random() * 6);
-        telemetryLatency.textContent = `${base} ms`;
-        document.querySelectorAll('.student-card').forEach(card => {
-          if (!state.activeDevices.has(card.dataset.student)) return;
-          const ping = base + Math.floor(Math.random() * 5) - 2;
-          const latEl = card.querySelector('.student-latency');
-          if (latEl) latEl.textContent = `${ping} ms`;
-        });
-      }, 1800);
+        state.elapsedSec++;
+        if (streamTimer) streamTimer.textContent = formatClock(state.elapsedSec);
+      }, 1000);
 
-      document.getElementById('copyBrewBtn')?.addEventListener('click', () => {
-        const text = document.getElementById('brewCmdText')?.textContent || '';
-        navigator.clipboard?.writeText(text).then(() => {
-          showToast('Homebrew command copied to clipboard');
-        }).catch(() => {
-          showToast(`Command: ${text}`);
+      state.latencyInterval = setInterval(() => {
+        if (!state.isBroadcasting) return;
+        DEVICES.forEach(dev => {
+          const jitter = Math.floor(Math.random() * 7) - 3;
+          state.deviceLatencies[dev.id] = Math.max(8, Math.min(36, dev.baseline + jitter));
         });
-      });
+        const currentAvg = getAvgLatency();
+        state.latencyHistory.push(currentAvg);
+        if (state.latencyHistory.length > 20) state.latencyHistory.shift();
+        syncSimulator();
+      }, 2000);
 
-      document.querySelectorAll('.faq-q').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = btn.closest('.faq-item');
-          const isCurrentlyOpen = item.classList.contains('is-open');
-          document.querySelectorAll('.faq-item').forEach(i => {
-            i.classList.remove('is-open');
-            i.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false');
-          });
-          if (!isCurrentlyOpen) {
-            item.classList.add('is-open');
-            btn.setAttribute('aria-expanded', 'true');
-          }
-        });
-      });
-
-      const LICENSE_WORKER_URL = 'https://focusin-license.marcoattck.workers.dev';
+      syncSimulator();
+const LICENSE_WORKER_URL = 'https://focusin-license.marcoattck.workers.dev';
       const licenseForm = document.getElementById('licenseForm');
       const genKeyBtn = document.getElementById('genKeyBtn');
       const licenseError = document.getElementById('licenseError');
