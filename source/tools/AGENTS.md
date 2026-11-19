@@ -12,17 +12,21 @@ Build, code-signing, diagnostic, and licensing utility tools.
 
 **Commands**
 ```bash
-# Build all
+# Build all variants
 bash source/tools/build.sh all
+# Build specific variant
+bash source/tools/build.sh stable
 ```
 
 **Notes**
-- Requires `swiftc` installed.
+- Requires `swiftc` installed (Xcode Command Line Tools).
 - Ed25519 keys generated here must be synchronized with `backend/`.
-- `fix-gatekeeper.sh` is essential for debugging notarization issues on test devices.
-- `multicast_probe.py` is useful for diagnosing mDNS/multicast issues in classrooms.
+- **Build Variants**: Manage stable, alpha, beta, and delta via `build.sh` conditional compilation flags.
+- **Signing & Notarization**: Use `sign-focusin.sh` to sign binaries. Ensure valid Developer ID Application certificate in keychain. Notarization requires `xcrun notarytool` submission after signing.
+- **Diagnostics**: `multicast_probe.py` is essential for diagnosing local network mDNS/multicast issues. When adding new tools, follow the existing pattern of simple, dependency-free shell/Python scripts.
 
 **Anti-Patterns**
 - Do not check-in `private.pem` to version control; use local key generation.
 - Do not run build scripts with elevated privileges unless required.
+- Do not hardcode paths in scripts; use relative paths from the tool's directory.
 
