@@ -153,8 +153,8 @@
       "dl.teacherBtnAlpha": "下載教師端（Alpha 聲音版）",
       "dl.studentBtnStable": "下載學生端（穩定版）",
       "dl.studentBtnAlpha": "下載學生端（Alpha 聲音版）",
-      "dl.metaStable": "v1.5.13 · 穩定版 · Apple 晶片 · macOS 14+",
-      "dl.metaAlpha": "v1.5.12-alpha · 含聲音 + 1→2 中繼 · Apple 晶片 · macOS 14+",
+      "dl.metaStable": "v1.5.14 · 穩定版 · Apple 晶片 · macOS 14+",
+      "dl.metaAlpha": "v1.5.14-alpha · 含聲音 + 1→2 中繼 · Apple 晶片 · macOS 14+",
       "dl.historyTitle": "歷史版本與下載紀錄",
       "dl.historySub": "瀏覽並下載所有 Alpha、Stable、Delta 與 Beta 歷史發行版本。",
       "dl.filterAll": "全部",
@@ -318,8 +318,8 @@
       "dl.teacherBtnAlpha": "下载教师端（Alpha 音频版）",
       "dl.studentBtnStable": "下载学生端（稳定版）",
       "dl.studentBtnAlpha": "下载学生端（Alpha 音频版）",
-      "dl.metaStable": "v1.5.13 · 稳定版 · Apple 芯片 · macOS 14+",
-      "dl.metaAlpha": "v1.5.12-alpha · 含音频 + 1→2 中继 · Apple 芯片 · macOS 14+",
+      "dl.metaStable": "v1.5.14 · 稳定版 · Apple 芯片 · macOS 14+",
+      "dl.metaAlpha": "v1.5.14-alpha · 含音频 + 1→2 中继 · Apple 芯片 · macOS 14+",
       "dl.historyTitle": "历史版本与下载记录",
       "dl.historySub": "浏览并下载所有 Alpha、Stable、Delta 与 Beta 历史发行版本。",
       "dl.filterAll": "全部",
@@ -386,8 +386,8 @@
     "dl.teacherBtnAlpha": "Download Teacher Alpha",
     "dl.studentBtnStable": "Download Student",
     "dl.studentBtnAlpha": "Download Student Alpha",
-    "dl.metaStable": "v1.5.13 · Stable · Apple silicon · macOS 14+",
-    "dl.metaAlpha": "v1.5.12-alpha · Audio + 1→2 Relay · Apple silicon · macOS 14+",
+    "dl.metaStable": "v1.5.14 · Stable · Apple silicon · macOS 14+",
+    "dl.metaAlpha": "v1.5.14-alpha · Audio + 1→2 Relay · Apple silicon · macOS 14+",
     "dl.historyTitle": "Version History",
     "dl.historySub": "Browse and download any release across Alpha, Stable, Delta, and Beta channels.",
     "dl.filterAll": "All",
@@ -1177,7 +1177,7 @@
   }
 
   /* ------------------------------------------------------------------
-     Download Channel Switcher (Stable v1.5.13 vs Alpha v1.5.12-alpha Audio)
+     Download Channel Switcher (Stable v1.5.14 vs Alpha v1.5.14-alpha Audio)
   ------------------------------------------------------------------ */
   const DOWNLOAD_URLS = {
     stable: {
@@ -1401,6 +1401,30 @@
   const REPO_BASE = 'https://github.com/marco-210/FocusIn';
   const CURATED_RELEASES = [
     {
+      tag: 'v1.5.14',
+      channel: 'stable',
+      date: '2026-12-05',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': '重新打包：納入 CI 抓到的兩個可移植性修正（多播 socket buffer 型別、CGEventTap mask 編譯逾時），並含 v1.5.13 全部安全性強化。',
+        'zh-Hans': '重新打包：纳入 CI 抓到的两个可移植性修复（多播 socket buffer 类型、CGEventTap mask 编译超时），并含 v1.5.13 全部安全强化。',
+        en: 'Repack: includes the two portability fixes caught by CI (multicast socket buffer typing, CGEventTap mask compile timeout) plus all v1.5.13 security hardening.'
+      }
+    },
+    {
+      tag: 'v1.5.14-alpha',
+      channel: 'alpha',
+      date: '2026-12-05',
+      teacherDmg: 'FocusIn-Alpha-Teacher.dmg',
+      studentDmg: 'FocusIn-Alpha-Student.dmg',
+      summary: {
+        'zh-Hant': 'Alpha 重新打包：48 kHz SoundCast v2 音訊 + 1→2 中繼，並同步 v1.5.14 的安全性與可移植性修正。',
+        'zh-Hans': 'Alpha 重新打包：48 kHz SoundCast v2 音频 + 1→2 中继，并同步 v1.5.14 的安全性与可移植性修复。',
+        en: 'Alpha repack: 48 kHz SoundCast v2 audio + 1→2 relay, with the v1.5.14 security and portability fixes.'
+      }
+    },
+    {
       tag: 'v1.5.13',
       channel: 'stable',
       date: '2026-12-05',
@@ -1425,7 +1449,7 @@
       }
     },
     {
-      tag: 'v1.5.13',
+      tag: 'v1.5.12',
       channel: 'stable',
       date: '2026-12-02',
       teacherDmg: 'FocusIn-Teacher.dmg',
@@ -1597,8 +1621,8 @@
 
   // 本機託管的 DMG（部署於 Cloudflare Pages /downloads/），可離線於 GitHub Releases 下載。
   const LOCAL_DMGS = {
-    'v1.5.13': { teacher: '/downloads/FocusIn-Teacher.dmg', student: '/downloads/FocusIn-Student.dmg' },
-    'v1.5.12-alpha': { teacher: '/downloads/FocusIn-Alpha-Teacher.dmg', student: '/downloads/FocusIn-Alpha-Student.dmg' },
+    'v1.5.14': { teacher: '/downloads/FocusIn-Teacher.dmg', student: '/downloads/FocusIn-Student.dmg' },
+    'v1.5.14-alpha': { teacher: '/downloads/FocusIn-Alpha-Teacher.dmg', student: '/downloads/FocusIn-Alpha-Student.dmg' },
     'v1.5.12-delta': { teacher: '/downloads/FocusIn-Delta-Teacher.dmg', student: '/downloads/FocusIn-Delta-Student.dmg' }
   };
 
