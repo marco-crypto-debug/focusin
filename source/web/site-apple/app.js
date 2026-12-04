@@ -156,7 +156,7 @@
       "dl.metaStable": "v1.5.14 · 穩定版 · Apple 晶片 · macOS 14+",
       "dl.metaAlpha": "v1.5.14-alpha · 含聲音 + 1→2 中繼 · Apple 晶片 · macOS 14+",
       "dl.historyTitle": "歷史版本與下載紀錄",
-      "dl.historySub": "瀏覽並下載所有 Alpha、Stable、Delta 與 Beta 歷史發行版本。",
+      "dl.historySub": "瀏覽並下載所有 Alpha 與 Stable 歷史發行版本。",
       "dl.filterAll": "全部",
       "dl.teacherDmg": "教師端 DMG",
       "dl.studentDmg": "學生端 DMG",
@@ -321,7 +321,7 @@
       "dl.metaStable": "v1.5.14 · 稳定版 · Apple 芯片 · macOS 14+",
       "dl.metaAlpha": "v1.5.14-alpha · 含音频 + 1→2 中继 · Apple 芯片 · macOS 14+",
       "dl.historyTitle": "历史版本与下载记录",
-      "dl.historySub": "浏览并下载所有 Alpha、Stable、Delta 与 Beta 历史发行版本。",
+      "dl.historySub": "浏览并下载所有 Alpha 与 Stable 历史发行版本。",
       "dl.filterAll": "全部",
       "dl.teacherDmg": "教师端 DMG",
       "dl.studentDmg": "学生端 DMG",
@@ -389,7 +389,7 @@
     "dl.metaStable": "v1.5.14 · Stable · Apple silicon · macOS 14+",
     "dl.metaAlpha": "v1.5.14-alpha · Audio + 1→2 Relay · Apple silicon · macOS 14+",
     "dl.historyTitle": "Version History",
-    "dl.historySub": "Browse and download any release across Alpha, Stable, Delta, and Beta channels.",
+    "dl.historySub": "Browse and download any release across the Alpha and Stable channels.",
     "dl.filterAll": "All",
     "dl.teacherDmg": "Teacher DMG",
     "dl.studentDmg": "Student DMG",
@@ -1461,114 +1461,6 @@
       }
     },
     {
-      tag: 'v1.5.12-delta',
-      channel: 'delta',
-      date: '2026-10-30',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': '24H/48H 長時間廣播壓測引擎與網站極致效能優化。',
-        'zh-Hans': '24H/48H 长时间广播压测引擎与网站极致性能优化。',
-        en: '24H/48H broadcast stress test engine and website performance optimization.'
-      }
-    },
-    {
-      tag: 'v1.5.11-delta',
-      channel: 'delta',
-      date: '2026-10-28',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': '遠端關機與系統重啟時正確繞過 QuitGuard 退出保護。',
-        'zh-Hans': '远程关机与系统重启时正确绕过 QuitGuard 退出保护。',
-        en: 'Bypass QuitGuard cleanly on remote or system shutdown.'
-      }
-    },
-    {
-      tag: 'v1.5.10-delta',
-      channel: 'delta',
-      date: '2026-10-25',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': '單播音訊廣播修復、無限制傳輸模式與新版 DMG 打包。',
-        'zh-Hans': '单播音频广播修复、无限制传输模式与新版 DMG 打包。',
-        en: 'Unicast audio broadcast fixes, unrestricted transport & updated DMG packaging.'
-      }
-    },
-    {
-      tag: 'v1.5.9-delta',
-      channel: 'delta',
-      date: '2026-10-22',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': '防熄屏保活、一鍵螢幕亮度調節與 1080p 級畫質優化。',
-        'zh-Hans': '防熄屏保活、一键屏幕亮度调节与 1080p 级画质优化。',
-        en: 'Display keep-alive, remote brightness control & 1080p quality tuning.'
-      }
-    },
-    {
-      tag: 'v1.5.8-delta',
-      channel: 'delta',
-      date: '2026-10-22',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': '螢幕廣播還原原始畫面、移除銳化後處理並提高目標碼率。',
-        'zh-Hans': '屏幕广播还原原始画面、移除锐化后处理并提高目标码率。',
-        en: 'Restore native display fidelity, remove post-sharpening & boost target bitrate.'
-      }
-    },
-    {
-      tag: 'v1.5.7-delta',
-      channel: 'delta',
-      date: '2026-10-15',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': 'AVCC 直傳、動態廣播目標同步與解碼緩衝區修復。',
-        'zh-Hans': 'AVCC 直传、动态广播目标同步与解码缓冲区修复。',
-        en: 'Direct AVCC framing, dynamic broadcast target sync & decoder buffer fixes.'
-      }
-    },
-    {
-      tag: 'v1.5.6-delta',
-      channel: 'delta',
-      date: '2026-10-11',
-      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
-      studentDmg: 'FocusIn-Delta-Student.dmg',
-      summary: {
-        'zh-Hant': '修正條件編譯與音訊封包相容性。',
-        'zh-Hans': '修复条件编译与音频封包兼容性。',
-        en: 'Build flag and audio conditional compilation fixes.'
-      }
-    },
-    {
-      tag: 'v1.5.1-beta',
-      channel: 'beta',
-      date: '2026-10-10',
-      teacherDmg: 'FocusIn-Beta-Teacher.dmg',
-      studentDmg: 'FocusIn-Beta-Student.dmg',
-      summary: {
-        'zh-Hant': 'Beta 版套用 MoodLab 暗色現代風格介面。',
-        'zh-Hans': 'Beta 版套用 MoodLab 暗色现代风格界面。',
-        en: 'MoodLab dark modern UI theme for Beta channel.'
-      }
-    },
-    {
-      tag: 'v1.5.0-beta',
-      channel: 'beta',
-      date: '2026-10-10',
-      teacherDmg: 'FocusIn-Beta-Teacher.dmg',
-      studentDmg: 'FocusIn-Beta-Student.dmg',
-      summary: {
-        'zh-Hant': 'H.264 硬體編解碼搭配 UDP 組播單流架構（支援 30 台課室擴容）。',
-        'zh-Hans': 'H.264 硬件编解码搭配 UDP 组播单流架构（支持 30 台教室扩容）。',
-        en: 'Hardware H.264 VideoToolbox + UDP multicast single-stream architecture.'
-      }
-    },
-    {
       tag: 'v1.4.3',
       channel: 'stable',
       date: '2026-10-11',
@@ -1622,8 +1514,7 @@
   // 本機託管的 DMG（部署於 Cloudflare Pages /downloads/），可離線於 GitHub Releases 下載。
   const LOCAL_DMGS = {
     'v1.5.14': { teacher: '/downloads/FocusIn-Teacher.dmg', student: '/downloads/FocusIn-Student.dmg' },
-    'v1.5.14-alpha': { teacher: '/downloads/FocusIn-Alpha-Teacher.dmg', student: '/downloads/FocusIn-Alpha-Student.dmg' },
-    'v1.5.12-delta': { teacher: '/downloads/FocusIn-Delta-Teacher.dmg', student: '/downloads/FocusIn-Delta-Student.dmg' }
+    'v1.5.14-alpha': { teacher: '/downloads/FocusIn-Alpha-Teacher.dmg', student: '/downloads/FocusIn-Alpha-Student.dmg' }
   };
 
   // 完整歷史版本清單（由 git tags 產生；新版本發佈後可重新產生）。
@@ -1639,74 +1530,9 @@
     "channel": "stable"
   },
   {
-    "tag": "v1.5.12-delta",
-    "date": "2026-10-30",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.11-delta",
-    "date": "2026-10-28",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.10-delta",
-    "date": "2026-10-25",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.9-delta",
-    "date": "2026-10-22",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.8-delta",
-    "date": "2026-10-22",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.7-delta",
-    "date": "2026-10-15",
-    "channel": "delta"
-  },
-  {
     "tag": "v1.4.3",
     "date": "2026-10-11",
     "channel": "stable"
-  },
-  {
-    "tag": "v1.5.6-delta",
-    "date": "2026-10-11",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.5-delta",
-    "date": "2026-10-10",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.4-delta",
-    "date": "2026-10-10",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.3-delta",
-    "date": "2026-10-10",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.2-delta",
-    "date": "2026-10-10",
-    "channel": "delta"
-  },
-  {
-    "tag": "v1.5.1-beta",
-    "date": "2026-10-10",
-    "channel": "beta"
-  },
-  {
-    "tag": "v1.5.0-beta",
-    "date": "2026-10-10",
-    "channel": "beta"
   },
   {
     "tag": "v1.4.2",
@@ -1719,16 +1545,6 @@
     "channel": "alpha"
   },
   {
-    "tag": "v1.4.2-beta",
-    "date": "2026-10-09",
-    "channel": "beta"
-  },
-  {
-    "tag": "v1.4.3-beta",
-    "date": "2026-10-09",
-    "channel": "beta"
-  },
-  {
     "tag": "v1.4.1",
     "date": "2026-10-09",
     "channel": "stable"
@@ -1737,16 +1553,6 @@
     "tag": "v1.4.1-alpha",
     "date": "2026-10-09",
     "channel": "alpha"
-  },
-  {
-    "tag": "v1.4.1-beta",
-    "date": "2026-10-09",
-    "channel": "beta"
-  },
-  {
-    "tag": "v1.4.0-beta",
-    "date": "2026-10-09",
-    "channel": "beta"
   },
   {
     "tag": "v1.3.9",
@@ -1764,16 +1570,6 @@
     "channel": "stable"
   },
   {
-    "tag": "v1.3.8-beta",
-    "date": "2026-10-07",
-    "channel": "beta"
-  },
-  {
-    "tag": "v1.3.9-beta",
-    "date": "2026-10-07",
-    "channel": "beta"
-  },
-  {
     "tag": "v1.3.6-alpha",
     "date": "2026-10-07",
     "channel": "alpha"
@@ -1784,24 +1580,9 @@
     "channel": "stable"
   },
   {
-    "tag": "v1.3.7-beta",
-    "date": "2026-10-07",
-    "channel": "beta"
-  },
-  {
     "tag": "v1.3.6",
     "date": "2026-10-07",
     "channel": "stable"
-  },
-  {
-    "tag": "v1.3.6-beta",
-    "date": "2026-10-07",
-    "channel": "beta"
-  },
-  {
-    "tag": "v1.3.5-beta",
-    "date": "2026-10-07",
-    "channel": "beta"
   },
   {
     "tag": "v1.3.4",
@@ -1859,11 +1640,6 @@
     "channel": "alpha"
   },
   {
-    "tag": "v1.3-beta",
-    "date": "2026-09-30",
-    "channel": "beta"
-  },
-  {
     "tag": "v1.3",
     "date": "2026-09-30",
     "channel": "stable"
@@ -1905,10 +1681,7 @@
 
   function detectChannel(tag) {
     const t = String(tag || '').toLowerCase();
-    if (t.includes('alpha')) return 'alpha';
-    if (t.includes('delta')) return 'delta';
-    if (t.includes('beta')) return 'beta';
-    return 'stable';
+    return t.includes('alpha') ? 'alpha' : 'stable';
   }
 
   function escapeHTML(str) {
@@ -1983,6 +1756,9 @@
       items.forEach((rel) => {
         const tag = rel && rel.tag_name;
         if (!tag) return;
+        // Delta / Beta 通道已退役，不再顯示。
+        const lowTag = tag.toLowerCase();
+        if (lowTag.includes('delta') || lowTag.includes('beta')) return;
         const assets = Array.isArray(rel.assets) ? rel.assets : [];
         const tAsset = assets.find((a) => /teacher.*\.dmg$/i.test(a.name || ''));
         const sAsset = assets.find((a) => /student.*\.dmg$/i.test(a.name || ''));
@@ -2007,6 +1783,8 @@
       items.forEach((rel) => {
         const tag = rel && rel.tag_name;
         if (!tag || known.has(tag)) return;
+        const lowTag = tag.toLowerCase();
+        if (lowTag.includes('delta') || lowTag.includes('beta')) return;
         ALL_TAGS.unshift({ tag, date: (rel.published_at || '').slice(0, 10), channel: detectChannel(tag) });
       });
       renderAllVersions();

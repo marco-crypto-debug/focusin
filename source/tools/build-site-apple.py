@@ -129,8 +129,6 @@ DMG_SOURCES = [
     ("stable", "FocusIn-Student.dmg"),
     ("alpha", "FocusIn-Alpha-Teacher.dmg"),
     ("alpha", "FocusIn-Alpha-Student.dmg"),
-    ("stable", "FocusIn-Delta-Teacher.dmg"),
-    ("stable", "FocusIn-Delta-Student.dmg"),
 ]
 os.makedirs(DOWNLOADS_DST, exist_ok=True)
 for sub, name in DMG_SOURCES:

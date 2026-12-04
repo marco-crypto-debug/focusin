@@ -14,6 +14,15 @@
 
 ## 🕒 1. Episodic Action Timeline (以前的 Agent 做了些什麼)
 <!-- EPISODIC_LOG_START -->
+### 🔹 [2026-12-05T03:00:00.000Z] @lead
+- **Summary**: 退役 Delta / Beta 通道，產品只保留 Stable 與 Alpha
+- **Files Touched**: `source/web/site-apple/index.html`, `app.js`, `styles.css`, `source/tools/build-site-apple.py`, `source/app/Shared/Utility/UpdateChecker.swift`, `FocusInTheme.swift`, `DeviceLimit.swift`, `source/app/TeacherApp/Views/DeltaStudioView.swift`, `source/app/StudentApp/Views/DeltaStudentStudioView.swift`, `AGENTS.md`, `README.md`, `source/tools/AGENTS.md`
+- **Key Decisions**:
+  - 官網移除 Delta / Beta 篩選與所有 delta/beta 版本條目；`ALL_TAGS` 只保留 stable/alpha；`/downloads/` 移除 Delta DMG；build script 不再同步 Delta DMG。
+  - GitHub 刪除 `v1.5.12-delta` release（delta tags 保留為歷史原始碼，但官網與 release 清單不再顯示）。
+  - `UpdateChecker` 移除 `isDelta` / `isBeta` 與對應更新通道，只保留 stable / alpha。
+  - 移除 `FocusInTheme.isDelta`；學生端鎖屏文字「FocusIn Delta Kiosk」改為「FocusIn Kiosk」。
+  - 內部型別名稱（`DeltaStudioView` / `DeltaStudentStudioView`）暫保留，僅更新註解，避免大規模改名風險。
 ### 🔹 [2026-12-05T01:30:00.000Z] @lead
 - **Summary**: 安全性與發布工程強化：關機/重啟繞過退出密碼、PBKDF2 密碼雜湊、危險指令 fail-closed、更新檔簽章驗證、Kiosk 鎖定持久化、官網歷史版本下載、CI 與可移植建置
 - **Files Touched**: `source/app/Shared/Utility/PasswordHasher.swift` (new), `QuitGuard.swift`, `LoginStartManager.swift`, `UpdateChecker.swift`, `LicenseManager.swift`, `source/app/Shared/Protocol/CommandMessage.swift`, `CommandType.swift`, `source/app/StudentApp/Kiosk/KioskConfig.swift`, `KioskModeController.swift`, `StudentApp.swift`, `source/app/TeacherApp/TeacherApp.swift`, `source/tools/build.sh`, `install-cert.sh`, `sign-focusin.sh`, `build-site-apple.py`, `source/backend/license-worker/worker.js`, `source/web/site-apple/*`, `.github/workflows/ci.yml` (new), `VERSION` (new), `AGENTS.md`

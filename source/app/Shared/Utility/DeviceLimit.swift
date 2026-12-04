@@ -7,11 +7,10 @@ import Foundation
 //  統一上限 50 台；傳輸方式（WebSocket 單播 / UDP 組播）任何人可自選。
 //  聲音廣播亦已開放（見 TeacherViewModel）。
 //
-//  只有 Delta 版（FOCUSIN_DELTA）會編譯此邏輯；stable/alpha/beta
-//  不受影響（beta 與 delta 共用 FOCUSIN_BETA，但此檔案只掛在 delta）。
+//  本檔編譯進所有版本（stable / alpha），不再有 Delta 專屬分支。
 // ============================================================
 
-/// Delta 版傳輸方式（所有用戶均可自選）。
+/// 傳輸方式（所有用戶均可自選）。
 enum TransportMode: String, CaseIterable, Identifiable {
     case websocket = "websocket"
     case udp = "udp"
@@ -29,7 +28,7 @@ enum TransportMode: String, CaseIterable, Identifiable {
     static let recommendAt = 5
 }
 
-/// 裝置上限查詢（僅 Delta 版可用；其他版本編譯時此類不存在）。
+/// 裝置上限查詢。
 enum DeviceLimit {
     /// 統一上限（50 台）。
     static let proLimit = 50

@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 // ============================================================
-// FocusIn Delta Studio — 旗艦暗黑專業控制台 (Apple Pro Studio UI)
+// FocusIn Studio — 旗艦暗黑專業控制台 (Apple Pro Studio UI)
 // ============================================================
 
 enum DeltaStudioTab: String, CaseIterable, Identifiable {

@@ -26,7 +26,7 @@ FocusIn/
 | Shared networking | `source/app/Shared/Networking/` | PeerConnection (WebSocket), PeerDiscovery (mDNS), MulticastTransport |
 | Wire protocol | `source/app/Shared/Protocol/` | CommandMessage envelope and CommandType discriminator |
 | Cryptographic licensing | `source/app/Shared/Utility/LicenseManager.swift` | Ed25519 offline signature verification |
-| Multi-variant build | `source/tools/build.sh` | Compiles stable and alpha variants via swiftc (beta/delta flags are legacy) |
+| Multi-variant build | `source/tools/build.sh` | Compiles stable and alpha variants via swiftc |
 | XcodeGen project | `source/app/project.yml` | Declarative project spec for Xcode development |
 | Backend licensing worker | `source/backend/license-worker/worker.js` | Cloudflare Worker issuing signed license keys |
 
@@ -57,7 +57,7 @@ FocusIn/
 ## CONVENTIONS
 - Multiplexing uses 4-byte ASCII magic headers: `FZFR` (unicast video), `FZHV` (H.264 multicast), `FZAU` (PCM audio), `FZMP` (AP probe). Non-magic binary frames decode as JSON `CommandMessage`.
 - Both apps run unsandboxed (`com.apple.security.app-sandbox = false`) to allow screen capture, accessibility event taps, and file management.
-- Multi-variant releases are governed by conditional compilation flags: `FOCUSIN_STABLE` (video only), `FOCUSIN_ALPHA` (video + audio), `FOCUSIN_BETA` (multicast), and `FOCUSIN_DELTA` (tiered licensing).
+- Releases are governed by conditional compilation flags: `FOCUSIN_STABLE` (video only) and `FOCUSIN_ALPHA` (video + audio). Delta/Beta channels are retired.
 - Zero external Swift dependencies: only native Apple SDK frameworks are linked.
 
 ## ANTI-PATTERNS (THIS PROJECT)
@@ -68,7 +68,7 @@ FocusIn/
 - DO NOT store plain text administrator passwords; use PBKDF2-HMAC-SHA256 (210k iterations) via `PasswordHasher`.
 
 ## UNIQUE STYLES
-- UI uses `FocusInTheme` with dual palette support: TUTTI style (Stable/Alpha releases) and MoodLab dark modern style (Beta/Delta releases).
+- UI uses `FocusInTheme` with the MoodLab dark modern studio palette across all releases.
 - Status bar integration uses dynamic `NSMenuDelegate` rebuilds (`MenuBarManager`) to reflect live peer counts and broadcast states.
 
 ## COMMANDS

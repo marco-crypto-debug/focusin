@@ -4109,8 +4109,6 @@ h1, h2, h3, h4, p { text-wrap: pretty; }
 }
 .release-tag-badge--alpha { background: rgba(175, 82, 222, 0.12); color: #8944ab; }
 .release-tag-badge--stable { background: rgba(52, 199, 89, 0.14); color: #1b8a3a; }
-.release-tag-badge--delta { background: rgba(255, 149, 0, 0.14); color: #b86600; }
-.release-tag-badge--beta { background: rgba(215, 25, 32, 0.12); color: #d71920; }
 .release-date {
   font-size: 12px;
   color: var(--muted, #6e6e73);

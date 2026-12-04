@@ -21,7 +21,7 @@ bash source/tools/build.sh stable
 **Notes**
 - Requires `swiftc` installed (Xcode Command Line Tools).
 - Ed25519 keys generated here must be synchronized with `backend/`.
-- **Build Variants**: Manage stable and alpha via `build.sh` conditional compilation flags (beta/delta are legacy).
+- **Build Variants**: Manage stable and alpha via `build.sh` conditional compilation flags (Delta/Beta channels are retired).
 - **Signing & Notarization**: Use `sign-focusin.sh` to sign binaries. Ensure valid Developer ID Application certificate in keychain. Notarization requires `xcrun notarytool` submission after signing.
 - **Diagnostics**: `multicast_probe.py` is essential for diagnosing local network mDNS/multicast issues. When adding new tools, follow the existing pattern of simple, dependency-free shell/Python scripts.
 

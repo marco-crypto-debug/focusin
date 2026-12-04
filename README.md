@@ -40,7 +40,6 @@ FocusIn/
 ├── release/                       # 發布物（每版一份 DMG）
 │   ├── stable/                    # 穩定版（僅畫面 + 退出保護）
 │   ├── alpha/                     # Alpha（聲音 + Pro License）
-│   ├── delta/                     # Delta（主力：5/50 台、聲音僅 Pro、WebSocket/UDP 可選）
 │   └── archive/                   # 舊版封存
 └── source/                        # 全部源碼
     ├── app/                       # macOS App
@@ -85,7 +84,7 @@ FocusIn/
     │   ├── docs/                  # 架構說明（architecture.html）
     │   └── package.json           # License 工具鏈依賴
     └── tools/                     # 構建 / 簽名 / 授權工具
-        ├── build.sh               # 一鍵構建 stable/alpha/beta/delta
+        ├── build.sh               # 一鍵構建 stable/alpha
         ├── sign-focusin.sh        # 自動簽名
         ├── gen-license-key.js     # License Key 簽發 CLI
         └── license-keys/          # 簽名金鑰對（不入 git）

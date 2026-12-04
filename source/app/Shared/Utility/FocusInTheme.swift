@@ -45,7 +45,6 @@ enum FocusInTheme {
             .padding(.vertical, 10)
     }
 
-    static let isDelta = true
     static let studioCanvas = Color(red: 0.067, green: 0.067, blue: 0.082)     // #111115
     static let studioSidebar = Color(red: 0.047, green: 0.047, blue: 0.059)    // #0C0C0F
     static let studioCard = Color(red: 0.094, green: 0.094, blue: 0.110)       // #18181C

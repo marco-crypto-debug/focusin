@@ -3,7 +3,7 @@ import ApplicationServices
 import SwiftUI
 
 // ============================================================
-// FocusIn Delta 學生端 Studio 介面 (Apple Pro Dark UI)
+// FocusIn 學生端 Studio 介面 (Apple Pro Dark UI)
 // ============================================================
 
 enum DeltaStudentTab: String, CaseIterable, Identifiable {
@@ -1480,7 +1480,7 @@ struct DeltaStudentStudioView: View {
                 Image(systemName: "shield.checkerboard")
                     .font(.system(size: 11))
                     .foregroundStyle(FocusInTheme.studioTextSecondary)
-                Text("FocusIn Delta Kiosk · 守護課堂專注")
+                Text("FocusIn Kiosk · 守護課堂專注")
                     .font(.system(size: 11))
                     .foregroundStyle(FocusInTheme.studioTextSecondary)
             }
