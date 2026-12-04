@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-macos:
+    name: Build macOS apps (swiftc)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          swiftc --version
+          xcrun --sdk macosx --show-sdk-path
+
+      - name: Typecheck TeacherApp (stable)
+        run: |
+          ROOT="$PWD"
+          eval "$(sed -n '/^SHARED_SRC=(/,/^)/p' source/tools/build.sh)"
+          eval "$(sed -n '/^TEACHER_SRC=(/,/^)/p' source/tools/build.sh)"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          swiftc -typecheck -sdk "$SDK" -target arm64-apple-macos14.0 -D FOCUSIN_STABLE \
+            "${SHARED_SRC[@]}" "${TEACHER_SRC[@]}"
+
+      - name: Typecheck StudentApp (stable)
+        run: |
+          ROOT="$PWD"
+          eval "$(sed -n '/^SHARED_SRC=(/,/^)/p' source/tools/build.sh)"
+          eval "$(sed -n '/^STUDENT_SRC=(/,/^)/p' source/tools/build.sh)"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          swiftc -typecheck -sdk "$SDK" -target arm64-apple-macos14.0 -D FOCUSIN_STABLE \
+            "${SHARED_SRC[@]}" "${STUDENT_SRC[@]}"
+
+      - name: Typecheck Alpha variants
+        run: |
+          ROOT="$PWD"
+          eval "$(sed -n '/^SHARED_SRC=(/,/^)/p' source/tools/build.sh)"
+          eval "$(sed -n '/^TEACHER_SRC=(/,/^)/p' source/tools/build.sh)"
+          eval "$(sed -n '/^STUDENT_SRC=(/,/^)/p' source/tools/build.sh)"
+          SDK="$(xcrun --sdk macosx --show-sdk-path)"
+          swiftc -typecheck -sdk "$SDK" -target arm64-apple-macos14.0 -D FOCUSIN_ALPHA \
+            "${SHARED_SRC[@]}" "${TEACHER_SRC[@]}"
+          swiftc -typecheck -sdk "$SDK" -target arm64-apple-macos14.0 -D FOCUSIN_ALPHA \
+            "${SHARED_SRC[@]}" "${STUDENT_SRC[@]}"
+
+  worker:
+    name: License worker syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: node --check
+        run: node --check source/backend/license-worker/worker.js
+
+  website:
+    name: Website build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build site
+        run: python3 source/tools/build-site-apple.py
+      - name: Verify output
+        run: test -f source/web/public/index.html && test -f source/web/public/_headers
