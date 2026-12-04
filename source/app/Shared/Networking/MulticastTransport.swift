@@ -41,9 +41,11 @@ final class MulticastTransport: @unchecked Sendable {
 
     // MARK: - Socket 工具
 
-    private static func configureSocketBuffer(_ fd: Int32, option: Int32, preferredSizes: [Int32]) {
+    private static func configureSocketBuffer(_ fd: Int32, option: Int32, preferredSizes: [Int]) {
         for size in preferredSizes {
-            var val = size
+            // 以 Int 接收候選大小、在此轉為 Int32，避免不同 Swift 版本對
+            // `[Int32]` 陣列字面值中 `2 * 1024 * 1024` 的型別推斷差異（CI 曾因此編譯失敗）。
+            var val = Int32(clamping: size)
             if setsockopt(fd, SOL_SOCKET, option, &val, socklen_t(MemoryLayout<Int32>.size)) == 0 {
                 return
             }
