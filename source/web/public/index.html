@@ -764,7 +764,7 @@
           <div class="download-channel" id="downloadChannel" role="group" aria-label="Release channel">
             <button type="button" class="download-channel-btn is-active" data-channel="stable" aria-pressed="true">
               <span data-i18n="dl.channelStable">Stable · Video</span>
-              <span class="download-channel-tag download-channel-tag--stable">v1.5.12</span>
+              <span class="download-channel-tag download-channel-tag--stable">v1.5.13</span>
             </button>
             <button type="button" class="download-channel-btn" data-channel="alpha" aria-pressed="false">
               <span data-i18n="dl.channelAlpha">Alpha · Audio + 1→2 Relay</span>
@@ -793,7 +793,7 @@
               <span id="dlTeacherLabel">Download Teacher</span>
               <span class="btn-file" id="dlTeacherFile">DMG</span>
             </a>
-            <span class="download-meta" id="dlTeacherMeta">v1.5.12 · Stable · Apple silicon · macOS 14+</span>
+            <span class="download-meta" id="dlTeacherMeta">v1.5.13 · Stable · Apple silicon · macOS 14+</span>
             <div class="download-alt" id="dlTeacherAlt">
               <span data-i18n="dl.altAudioPrefix">Need system audio?</span>
               <a href="/downloads/FocusIn-Alpha-Teacher.dmg" download data-i18n="dl.altTeacherAlpha">Get Teacher Alpha (DMG) →</a>
@@ -818,7 +818,7 @@
               <span id="dlStudentLabel">Download Student</span>
               <span class="btn-file" id="dlStudentFile">DMG</span>
             </a>
-            <span class="download-meta" id="dlStudentMeta">v1.5.12 · Stable · Apple silicon · macOS 14+</span>
+            <span class="download-meta" id="dlStudentMeta">v1.5.13 · Stable · Apple silicon · macOS 14+</span>
             <div class="download-alt" id="dlStudentAlt">
               <span data-i18n="dl.altAudioPrefix">Need system audio?</span>
               <a href="/downloads/FocusIn-Alpha-Student.dmg" download data-i18n="dl.altStudentAlpha">Get Student Alpha (DMG) →</a>
@@ -850,7 +850,7 @@
           </div>
           <div>
             <strong data-i18n="dl.note3Title">Also available</strong>
-            <span><a href="https://github.com/marco-210/FocusIn/releases/latest" target="_blank" rel="noopener">Stable v1.5.12</a> · <a href="https://github.com/marco-210/FocusIn/releases/tag/v1.5.12-alpha" target="_blank" rel="noopener">Alpha v1.5.12-alpha</a> · <a href="#version-history" data-i18n="dl.allReleases">All releases</a> · <a href="https://github.com/marco-210/FocusIn" target="_blank" rel="noopener">GitHub</a></span>
+            <span><a href="https://github.com/marco-210/FocusIn/releases/latest" target="_blank" rel="noopener">Stable v1.5.13</a> · <a href="https://github.com/marco-210/FocusIn/releases/tag/v1.5.12-alpha" target="_blank" rel="noopener">Alpha v1.5.12-alpha</a> · <a href="#version-history" data-i18n="dl.allReleases">All releases</a> · <a href="https://github.com/marco-210/FocusIn" target="_blank" rel="noopener">GitHub</a></span>
           </div>
         </div>
 
@@ -1174,7 +1174,7 @@
       "dl.teacherBtnAlpha": "下載教師端（Alpha 聲音版）",
       "dl.studentBtnStable": "下載學生端（穩定版）",
       "dl.studentBtnAlpha": "下載學生端（Alpha 聲音版）",
-      "dl.metaStable": "v1.5.12 · 穩定版 · Apple 晶片 · macOS 14+",
+      "dl.metaStable": "v1.5.13 · 穩定版 · Apple 晶片 · macOS 14+",
       "dl.metaAlpha": "v1.5.12-alpha · 含聲音 + 1→2 中繼 · Apple 晶片 · macOS 14+",
       "dl.historyTitle": "歷史版本與下載紀錄",
       "dl.historySub": "瀏覽並下載所有 Alpha、Stable、Delta 與 Beta 歷史發行版本。",
@@ -1339,7 +1339,7 @@
       "dl.teacherBtnAlpha": "下载教师端（Alpha 音频版）",
       "dl.studentBtnStable": "下载学生端（稳定版）",
       "dl.studentBtnAlpha": "下载学生端（Alpha 音频版）",
-      "dl.metaStable": "v1.5.12 · 稳定版 · Apple 芯片 · macOS 14+",
+      "dl.metaStable": "v1.5.13 · 稳定版 · Apple 芯片 · macOS 14+",
       "dl.metaAlpha": "v1.5.12-alpha · 含音频 + 1→2 中继 · Apple 芯片 · macOS 14+",
       "dl.historyTitle": "历史版本与下载记录",
       "dl.historySub": "浏览并下载所有 Alpha、Stable、Delta 与 Beta 历史发行版本。",
@@ -1406,7 +1406,7 @@
     "dl.teacherBtnAlpha": "Download Teacher Alpha",
     "dl.studentBtnStable": "Download Student",
     "dl.studentBtnAlpha": "Download Student Alpha",
-    "dl.metaStable": "v1.5.12 · Stable · Apple silicon · macOS 14+",
+    "dl.metaStable": "v1.5.13 · Stable · Apple silicon · macOS 14+",
     "dl.metaAlpha": "v1.5.12-alpha · Audio + 1→2 Relay · Apple silicon · macOS 14+",
     "dl.historyTitle": "Version History",
     "dl.historySub": "Browse and download any release across Alpha, Stable, Delta, and Beta channels.",
@@ -2265,6 +2265,18 @@
   const REPO_BASE = 'https://github.com/marco-210/FocusIn';
   const CURATED_RELEASES = [
     {
+      tag: 'v1.5.13',
+      channel: 'stable',
+      date: '2026-12-05',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': '安全性強化：關機/重新啟動可繞過退出密碼、PBKDF2 密碼雜湊、危險指令 fail-closed、更新檔簽章驗證、Kiosk 鎖定持久化。',
+        'zh-Hans': '安全强化：关机/重新启动可绕过退出密码、PBKDF2 密码哈希、危险指令 fail-closed、更新包签名验证、Kiosk 锁定持久化。',
+        en: 'Security hardening: shutdown/restart bypasses the quit password, PBKDF2 password hashing, fail-closed destructive commands, signed updates, persistent kiosk lock.'
+      }
+    },
+    {
       tag: 'v1.5.12-alpha',
       channel: 'alpha',
       date: '2026-12-02',
@@ -2277,7 +2289,7 @@
       }
     },
     {
-      tag: 'v1.5.12',
+      tag: 'v1.5.13',
       channel: 'stable',
       date: '2026-12-02',
       teacherDmg: 'FocusIn-Teacher.dmg',
@@ -2446,7 +2458,7 @@
     }
   ];
   const LOCAL_DMGS = {
-    'v1.5.12': { teacher: '/downloads/FocusIn-Teacher.dmg', student: '/downloads/FocusIn-Student.dmg' },
+    'v1.5.13': { teacher: '/downloads/FocusIn-Teacher.dmg', student: '/downloads/FocusIn-Student.dmg' },
     'v1.5.12-alpha': { teacher: '/downloads/FocusIn-Alpha-Teacher.dmg', student: '/downloads/FocusIn-Alpha-Student.dmg' },
     'v1.5.12-delta': { teacher: '/downloads/FocusIn-Delta-Teacher.dmg', student: '/downloads/FocusIn-Delta-Student.dmg' }
   };
