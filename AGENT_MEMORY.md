@@ -23,7 +23,7 @@
   - **控制通道 fail-closed**：未設定教室 PIN 時，`deleteAllFiles` 與 `setAdminPassword` 直接拒絕（其餘指令維持可用）；設定 PIN 後 TLS-PSK 預設開啟。
   - **更新安全**：`UpdateChecker` 套用更新前以 `codesign --verify --deep --strict` 驗證，並比對簽章 Authority 與目前 App 一致；repo 由已失效的 `marco-crypto-debug/focusin` 改為 `marco-210/FocusIn`。
   - **Kiosk 持久化**：鎖定狀態寫入 `kiosk.lockPersisted`，開機後自動恢復；LaunchAgent 加 `KeepAlive`。
-  - **發布工程**：`build.sh` 改為以腳本位置推算 ROOT、版本讀 `VERSION`、架構可用 `FOCUSIN_ARCH` 覆寫；`install-cert.sh` 由 `trustRoot` 改 `trustAsRoot -p codeSign`；`sign-focusin.sh` 加 `umask 077` 與私鑰 `chmod 600`；新增 GitHub Actions CI。
+  - **發布工程**：`build.sh` 改為以腳本位置推算 ROOT、版本讀 `VERSION`、架構可用 `FOCUSIN_ARCH` 覆寫；`install-cert.sh` 由 `trustRoot` 改 `trustAsRoot -p codeSign`；`sign-focusin.sh` 加 `umask 077` 與私鑰 `chmod 600`；新增 GitHub Actions CI（`.github/workflows/ci.yml` 已備妥；推送需 token 具備 `workflow` scope）。
   - **官網歷史版本**：所有 repo 連結改指 `marco-210/FocusIn`；新增「所有歷史版本」區塊（由 git tags 產生，原始碼 ZIP + 本機託管 DMG）；DMG 同步至 `source/web/public/downloads/`；`_headers` 加 CSP/HSTS。
   - **後端**：CORS 由 `*` 改為來源白名單（`ALLOWED_ORIGINS`），Dodo/Standard Webhooks 加 ±5 分鐘時間戳重放保護。
 ### 🔹 [2026-11-13T10:15:00.000Z] @Antigravity
