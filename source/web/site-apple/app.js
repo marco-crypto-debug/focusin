@@ -153,7 +153,7 @@
       "dl.teacherBtnAlpha": "下載教師端（Alpha 聲音版）",
       "dl.studentBtnStable": "下載學生端（穩定版）",
       "dl.studentBtnAlpha": "下載學生端（Alpha 聲音版）",
-      "dl.metaStable": "v1.5.12 · 穩定版 · Apple 晶片 · macOS 14+",
+      "dl.metaStable": "v1.5.13 · 穩定版 · Apple 晶片 · macOS 14+",
       "dl.metaAlpha": "v1.5.12-alpha · 含聲音 + 1→2 中繼 · Apple 晶片 · macOS 14+",
       "dl.historyTitle": "歷史版本與下載紀錄",
       "dl.historySub": "瀏覽並下載所有 Alpha、Stable、Delta 與 Beta 歷史發行版本。",
@@ -175,6 +175,12 @@
       "dl.note2Body": "教師端需授權「螢幕與系統音訊錄製」；學生端需授權「輔助使用」以支援鎖屏與攔截快捷鍵。",
       "dl.note3Title": "其他連結",
       "dl.allReleases": "所有版本",
+      "dl.archiveTitle": "所有歷史版本",
+      "dl.archiveSub": "完整版本清單。原始碼 ZIP 一律可下載；仍有保留安裝檔的版本可直接下載 DMG。",
+      "dl.archiveRowHint": "原始碼可從 GitHub 對應 tag 下載；DMG 僅保留部分版本。",
+      "dl.sourceZip": "原始碼 ZIP",
+      "dl.sourceOnly": "僅原始碼",
+      "dl.viewAllTags": "查看所有 tag ↗",
       "footer.ctaTitle": "一個畫面，送達每一部 Mac。",
       "footer.ctaBtn": "下載 FocusIn"
     },
@@ -312,7 +318,7 @@
       "dl.teacherBtnAlpha": "下载教师端（Alpha 音频版）",
       "dl.studentBtnStable": "下载学生端（稳定版）",
       "dl.studentBtnAlpha": "下载学生端（Alpha 音频版）",
-      "dl.metaStable": "v1.5.12 · 稳定版 · Apple 芯片 · macOS 14+",
+      "dl.metaStable": "v1.5.13 · 稳定版 · Apple 芯片 · macOS 14+",
       "dl.metaAlpha": "v1.5.12-alpha · 含音频 + 1→2 中继 · Apple 芯片 · macOS 14+",
       "dl.historyTitle": "历史版本与下载记录",
       "dl.historySub": "浏览并下载所有 Alpha、Stable、Delta 与 Beta 历史发行版本。",
@@ -334,6 +340,12 @@
       "dl.note2Body": "教师端需授权「录屏与系统录音」；学生端需授权「辅助功能」以支持锁屏与快捷键拦截。",
       "dl.note3Title": "更多链接",
       "dl.allReleases": "所有版本",
+      "dl.archiveTitle": "所有历史版本",
+      "dl.archiveSub": "完整版本清单。源代码 ZIP 一律可下载；仍保留安装包的版本可直接下载 DMG。",
+      "dl.archiveRowHint": "源代码可从 GitHub 对应 tag 下载；DMG 仅保留部分版本。",
+      "dl.sourceZip": "源代码 ZIP",
+      "dl.sourceOnly": "仅源代码",
+      "dl.viewAllTags": "查看所有 tag ↗",
       "footer.ctaTitle": "一个屏幕，广播到每台 Mac。",
       "footer.ctaBtn": "下载 FocusIn"
     }
@@ -374,7 +386,7 @@
     "dl.teacherBtnAlpha": "Download Teacher Alpha",
     "dl.studentBtnStable": "Download Student",
     "dl.studentBtnAlpha": "Download Student Alpha",
-    "dl.metaStable": "v1.5.12 · Stable · Apple silicon · macOS 14+",
+    "dl.metaStable": "v1.5.13 · Stable · Apple silicon · macOS 14+",
     "dl.metaAlpha": "v1.5.12-alpha · Audio + 1→2 Relay · Apple silicon · macOS 14+",
     "dl.historyTitle": "Version History",
     "dl.historySub": "Browse and download any release across Alpha, Stable, Delta, and Beta channels.",
@@ -389,7 +401,13 @@
     "dl.altTeacherStable": "Get Teacher Stable (DMG) →",
     "dl.altStudentStable": "Get Student Stable (DMG) →",
     "dl.copy": "Copy",
-    "dl.copied": "Copied!"
+    "dl.copied": "Copied!",
+    "dl.archiveTitle": "All historical versions",
+    "dl.archiveSub": "Every tagged build. Source archives are always available; DMG installers are provided for versions we still host.",
+    "dl.archiveRowHint": "Source is available from the matching GitHub tag; DMG installers are kept for selected versions.",
+    "dl.sourceZip": "Source ZIP",
+    "dl.sourceOnly": "Source only",
+    "dl.viewAllTags": "View all tags ↗"
   };
 
   $$('[data-i18n]').forEach((el) => {
@@ -415,6 +433,7 @@
   let refreshDemoUI = null;
   let refreshDownloadUI = null;
   let refreshHistoryUI = null;
+  let refreshAllVersionsUI = null;
 
   /* ------------------------------------------------------------------
      Header: scroll state, progress bar, mobile menu
@@ -1158,17 +1177,17 @@
   }
 
   /* ------------------------------------------------------------------
-     Download Channel Switcher (Stable v1.5.12 vs Alpha v1.5.12-alpha Audio)
+     Download Channel Switcher (Stable v1.5.13 vs Alpha v1.5.12-alpha Audio)
   ------------------------------------------------------------------ */
   const DOWNLOAD_URLS = {
     stable: {
-      teacher: 'https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Teacher.dmg',
-      student: 'https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Student.dmg',
+      teacher: '/downloads/FocusIn-Teacher.dmg',
+      student: '/downloads/FocusIn-Student.dmg',
       fileTag: 'DMG'
     },
     alpha: {
-      teacher: 'https://github.com/marco-crypto-debug/focusin/releases/download/v1.5.12-alpha/FocusIn-Alpha-Teacher.dmg',
-      student: 'https://github.com/marco-crypto-debug/focusin/releases/download/v1.5.12-alpha/FocusIn-Alpha-Student.dmg',
+      teacher: '/downloads/FocusIn-Alpha-Teacher.dmg',
+      student: '/downloads/FocusIn-Alpha-Student.dmg',
       fileTag: 'ALPHA DMG'
     }
   };
@@ -1291,7 +1310,7 @@
   ------------------------------------------------------------------ */
   const copyBrewBtn = $('#copyBrewBtn');
   copyBrewBtn?.addEventListener('click', () => {
-    const cmd = 'brew tap marco-crypto-debug/focusin && brew install --cask focusin-teacher focusin-student';
+    const cmd = 'curl -L -o ~/Downloads/FocusIn-Teacher.dmg https://focusin.pages.dev/downloads/FocusIn-Teacher.dmg';
     navigator.clipboard?.writeText(cmd).then(() => {
       const span = $('span', copyBrewBtn);
       if (span) span.textContent = i18nOf('dl.copied');
@@ -1379,8 +1398,20 @@
   /* ------------------------------------------------------------------
      Version History & All Releases Archive
   ------------------------------------------------------------------ */
-  const REPO_BASE = 'https://github.com/marco-crypto-debug/focusin';
+  const REPO_BASE = 'https://github.com/marco-210/FocusIn';
   const CURATED_RELEASES = [
+    {
+      tag: 'v1.5.13',
+      channel: 'stable',
+      date: '2026-12-05',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': '安全性強化：關機/重新啟動可繞過退出密碼、PBKDF2 密碼雜湊、危險指令 fail-closed、更新檔簽章驗證、Kiosk 鎖定持久化。',
+        'zh-Hans': '安全强化：关机/重新启动可绕过退出密码、PBKDF2 密码哈希、危险指令 fail-closed、更新包签名验证、Kiosk 锁定持久化。',
+        en: 'Security hardening: shutdown/restart bypasses the quit password, PBKDF2 password hashing, fail-closed destructive commands, signed updates, persistent kiosk lock.'
+      }
+    },
     {
       tag: 'v1.5.12-alpha',
       channel: 'alpha',
@@ -1394,7 +1425,7 @@
       }
     },
     {
-      tag: 'v1.5.12',
+      tag: 'v1.5.13',
       channel: 'stable',
       date: '2026-12-02',
       teacherDmg: 'FocusIn-Teacher.dmg',
@@ -1563,6 +1594,278 @@
     }
   ];
 
+
+  // 本機託管的 DMG（部署於 Cloudflare Pages /downloads/），可離線於 GitHub Releases 下載。
+  const LOCAL_DMGS = {
+    'v1.5.13': { teacher: '/downloads/FocusIn-Teacher.dmg', student: '/downloads/FocusIn-Student.dmg' },
+    'v1.5.12-alpha': { teacher: '/downloads/FocusIn-Alpha-Teacher.dmg', student: '/downloads/FocusIn-Alpha-Student.dmg' },
+    'v1.5.12-delta': { teacher: '/downloads/FocusIn-Delta-Teacher.dmg', student: '/downloads/FocusIn-Delta-Student.dmg' }
+  };
+
+  // 完整歷史版本清單（由 git tags 產生；新版本發佈後可重新產生）。
+  const ALL_TAGS = [
+  {
+    "tag": "v1.5.12-delta",
+    "date": "2026-10-30",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.11-delta",
+    "date": "2026-10-28",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.10-delta",
+    "date": "2026-10-25",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.9-delta",
+    "date": "2026-10-22",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.8-delta",
+    "date": "2026-10-22",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.7-delta",
+    "date": "2026-10-15",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.4.3",
+    "date": "2026-10-11",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.5.6-delta",
+    "date": "2026-10-11",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.5-delta",
+    "date": "2026-10-10",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.4-delta",
+    "date": "2026-10-10",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.3-delta",
+    "date": "2026-10-10",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.2-delta",
+    "date": "2026-10-10",
+    "channel": "delta"
+  },
+  {
+    "tag": "v1.5.1-beta",
+    "date": "2026-10-10",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.5.0-beta",
+    "date": "2026-10-10",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.4.2",
+    "date": "2026-10-09",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.4.2-alpha",
+    "date": "2026-10-09",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.4.2-beta",
+    "date": "2026-10-09",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.4.3-beta",
+    "date": "2026-10-09",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.4.1",
+    "date": "2026-10-09",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.4.1-alpha",
+    "date": "2026-10-09",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.4.1-beta",
+    "date": "2026-10-09",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.4.0-beta",
+    "date": "2026-10-09",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3.9",
+    "date": "2026-10-08",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.7-alpha",
+    "date": "2026-10-07",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3.8",
+    "date": "2026-10-07",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.8-beta",
+    "date": "2026-10-07",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3.9-beta",
+    "date": "2026-10-07",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3.6-alpha",
+    "date": "2026-10-07",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3.7",
+    "date": "2026-10-07",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.7-beta",
+    "date": "2026-10-07",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3.6",
+    "date": "2026-10-07",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.6-beta",
+    "date": "2026-10-07",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3.5-beta",
+    "date": "2026-10-07",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3.4",
+    "date": "2026-09-30",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.4-alpha",
+    "date": "2026-09-30",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3.5",
+    "date": "2026-09-30",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.5-alpha",
+    "date": "2026-09-30",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3.3",
+    "date": "2026-09-30",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.3-alpha",
+    "date": "2026-09-30",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3.2",
+    "date": "2026-09-30",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.2-alpha",
+    "date": "2026-09-30",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3.1",
+    "date": "2026-09-30",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.3.1-alpha",
+    "date": "2026-09-30",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3-alpha",
+    "date": "2026-09-30",
+    "channel": "alpha"
+  },
+  {
+    "tag": "v1.3-beta",
+    "date": "2026-09-30",
+    "channel": "beta"
+  },
+  {
+    "tag": "v1.3",
+    "date": "2026-09-30",
+    "channel": "stable"
+  }
+];
+
+  function renderAllVersions() {
+    const listEl = $('#allVersionsList');
+    if (!listEl) return;
+    listEl.innerHTML = ALL_TAGS.map((t) => {
+      const dmg = LOCAL_DMGS[t.tag];
+      const sourceUrl = `${REPO_BASE}/archive/refs/tags/${encodeURIComponent(t.tag)}.zip`;
+      const dmgButtons = dmg
+        ? `<a class="release-dl-btn release-dl-btn--primary" href="${escapeHTML(dmg.teacher)}" download>${escapeHTML(i18nOf('dl.teacherDmg'))}</a>
+           <a class="release-dl-btn" href="${escapeHTML(dmg.student)}" download>${escapeHTML(i18nOf('dl.studentDmg'))}</a>`
+        : `<span class="release-dl-btn is-disabled">${escapeHTML(i18nOf('dl.sourceOnly'))}</span>`;
+      return `
+        <div class="release-row">
+          <div class="release-meta-col">
+            <div class="release-ver-line">
+              <span class="release-ver">${escapeHTML(t.tag)}</span>
+              <span class="release-tag-badge release-tag-badge--${escapeHTML(t.channel)}">${escapeHTML(t.channel)}</span>
+            </div>
+            <span class="release-date">${escapeHTML(t.date)}</span>
+          </div>
+          <div class="release-summary">${escapeHTML(i18nOf('dl.archiveRowHint'))}</div>
+          <div class="release-actions">
+            ${dmgButtons}
+            <a class="release-dl-btn" href="${sourceUrl}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.sourceZip'))} ↗</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  refreshAllVersionsUI = renderAllVersions;
+
   let allReleases = CURATED_RELEASES.slice();
   let activeReleaseFilter = 'all';
 
@@ -1594,8 +1897,9 @@
       const summaryText = typeof r.summary === 'string'
         ? r.summary
         : (r.summary[lang] || r.summary.en || '');
-      const teacherUrl = r.teacherUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.teacherDmg}`;
-      const studentUrl = r.studentUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.studentDmg}`;
+      const local = LOCAL_DMGS[r.tag];
+      const teacherUrl = (local && local.teacher) || r.teacherUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.teacherDmg}`;
+      const studentUrl = (local && local.student) || r.studentUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.studentDmg}`;
       const notesUrl = r.notesUrl || `${REPO_BASE}/releases/tag/${encodeURIComponent(r.tag)}`;
       return `
         <div class="release-row">
@@ -1629,10 +1933,11 @@
   });
 
   renderReleaseHistory();
+  renderAllVersions();
 
   // Merge live GitHub releases when publicly reachable (non-blocking)
   if (typeof fetch === 'function') {
-    fetch('https://api.github.com/repos/marco-crypto-debug/focusin/releases?per_page=30', {
+    fetch('https://api.github.com/repos/marco-210/FocusIn/releases?per_page=30', {
       headers: { Accept: 'application/vnd.github+json' }
     }).then((res) => (res.ok ? res.json() : null)).then((items) => {
       if (!Array.isArray(items) || !items.length) return;
@@ -1660,6 +1965,13 @@
       });
       allReleases = Array.from(byTag.values());
       renderReleaseHistory();
+      const known = new Set(ALL_TAGS.map((t) => t.tag));
+      items.forEach((rel) => {
+        const tag = rel && rel.tag_name;
+        if (!tag || known.has(tag)) return;
+        ALL_TAGS.unshift({ tag, date: (rel.published_at || '').slice(0, 10), channel: detectChannel(tag) });
+      });
+      renderAllVersions();
     }).catch(() => {});
   }
 

@@ -54,13 +54,15 @@ final class KioskModeController: ObservableObject {
     func enterKiosk() {
         guard !isLocked else { return }
 
+        // 注意：刻意「不」加入 `.disableSessionTermination`。
+        // 該選項會停用 Apple 選單的「關機 / 重新啟動 / 登出」，導致使用者無法正常關機。
+        // 系統電源事件本身已由 `QuitGuard.isSystemPowerOffRequest()` 放行，不需要在此封鎖。
         NSApp.presentationOptions = [
             .hideDock, .hideMenuBar,
             .disableProcessSwitching,
             .disableForceQuit,
             .disableAppleMenu,
-            .disableHideApplication,
-            .disableSessionTermination
+            .disableHideApplication
         ]
         NSApp.activate(ignoringOtherApps: true)
 
@@ -76,6 +78,8 @@ final class KioskModeController: ObservableObject {
         isLocked = true
         unlockRequested = false
         unlockHint = nil
+        // 持久化鎖定狀態：即使學生長按電源鍵重啟，開機後仍會自動恢復鎖定。
+        KioskConfig.isLockPersisted = true
         // 注意：保留正在進行中的 latestCGImage / hasBroadcastFrame，讓廣播中鎖屏瞬間無黑屏銜接！
 
         DisplayKeepAlive.shared.engage()
@@ -95,11 +99,26 @@ final class KioskModeController: ObservableObject {
         lockWindows.removeAll()
         NSApp.presentationOptions = []
         isLocked = false
+        KioskConfig.isLockPersisted = false
         DisplayKeepAlive.shared.release()
         unlockRequested = false
         isInputBlocked = false
         unlockHint = nil
         onLockStateChanged?(false)
+    }
+
+    // MARK: - 開機後恢復鎖定
+
+    /// App 啟動時呼叫：若上次結束前處於鎖定狀態（例如學生長按電源鍵重啟），
+    /// 自動重新進入 Kiosk，避免「重開機」成為繞過課堂鎖定的後門。
+    /// 延遲 1.2 秒讓視窗與權限狀態就緒；若輔助使用權限尚未授予，`enterKiosk` 會提示。
+    func restoreLockIfNeeded() {
+        guard KioskConfig.isLockPersisted, !isLocked else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self, !self.isLocked else { return }
+            self.appendLog("偵測到上次為鎖定狀態，自動恢復 Kiosk 鎖定")
+            self.enterKiosk()
+        }
     }
 
     // MARK: - 緊急解鎖（⌘⇧U）

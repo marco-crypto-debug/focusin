@@ -13,13 +13,23 @@
 #   release/stable/FocusIn-*.dmg   （可分發）
 #   release/alpha/FocusIn-Alpha-*.dmg
 # ============================================================
-set -e
+set -euo pipefail
 
-ROOT="/Users/marco/Documents/FocusIn"
+# 可移植：以腳本位置推算專案根目錄（不再寫死 /Users/marco/...）
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
-TARGET="arm64-apple-macos14.0"
-BUILD_SHA="$(git -C "$ROOT" rev-parse --short HEAD)"
-VERSION_BASE="${FOCUSIN_VERSION:-1.5.12}"
+# 架構可透過 FOCUSIN_ARCH 覆寫（arm64 / x86_64）；預設 Apple Silicon。
+ARCH="${FOCUSIN_ARCH:-arm64}"
+TARGET="${ARCH}-apple-macos14.0"
+BUILD_SHA="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+# 版本來源優先序：FOCUSIN_VERSION 環境變數 > 專案根目錄 VERSION 檔 > 1.5.12
+if [ -n "${FOCUSIN_VERSION:-}" ]; then
+  VERSION_BASE="$FOCUSIN_VERSION"
+elif [ -f "$ROOT/VERSION" ]; then
+  VERSION_BASE="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+else
+  VERSION_BASE="1.5.12"
+fi
 
 SHARED_SRC=(
   "$ROOT/source/app/Shared/Audio/SoundCastEngine.swift"
@@ -34,6 +44,7 @@ SHARED_SRC=(
   "$ROOT/source/app/Shared/Protocol/MultiDisplayDescriptor.swift"
   "$ROOT/source/app/Shared/Protocol/RelayProtocol.swift"
   "$ROOT/source/app/Shared/Utility/DiagLog.swift"
+  "$ROOT/source/app/Shared/Utility/PasswordHasher.swift"
   "$ROOT/source/app/Shared/Utility/LicenseManager.swift"
   "$ROOT/source/app/Shared/Utility/DeviceLimit.swift"
   "$ROOT/source/app/Shared/Utility/LoginStartManager.swift"
@@ -81,7 +92,7 @@ build_variant() {
   case "$VARIANT" in
     stable) MACRO="-D FOCUSIN_STABLE";  SUFFIX="";       CAP="Stable"; STAGE="$ROOT/release/staging-rel";   OUTDIR="$ROOT/release/stable"; DMG_TAG="";;
     alpha)  MACRO="-D FOCUSIN_ALPHA";   SUFFIX=".alpha"; CAP="Alpha";  STAGE="$ROOT/release/staging-alpha"; OUTDIR="$ROOT/release/alpha";  DMG_TAG="Alpha-";;
-    *) echo "✗ 未知版本：$VARIANT（stable/alpha/all）"; exit 1;;
+    *) echo "✗ 未知版本：${VARIANT}（stable/alpha/all）"; exit 1;;
   esac
 
   local VERSION="$VERSION_BASE"
@@ -93,7 +104,7 @@ build_variant() {
 
   echo ""
   echo "=============================================="
-  echo "構建 $VARIANT 版（v$VERSION / $BUILD_SHA）"
+  echo "構建 $VARIANT 版（v$VERSION / ${BUILD_SHA}）"
   echo "=============================================="
 
   mkdir -p "$STAGE" "$OUTDIR"
@@ -115,7 +126,7 @@ build_variant() {
     rm -rf "$APPDIR"
     mkdir -p "$APPDIR/Contents/MacOS"
 
-    echo "→ $APP（$DISPLAY / $BUNDLE_ID）"
+    echo "→ ${APP}（$DISPLAY / ${BUNDLE_ID}）"
     swiftc -sdk "$SDK" -parse-as-library -O -target "$TARGET" \
       $MACRO \
       -o "$APPDIR/Contents/MacOS/$EXE" \

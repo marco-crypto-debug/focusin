@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-/// 自動更新檢查：App 啟動時查詢 GitHub（marco-crypto-debug/focusin）是否有新版本。
+/// 自動更新檢查：App 啟動時查詢 GitHub（marco-210/FocusIn）是否有新版本。
 ///
 /// 版本分流：
 /// - 穩定版（bundle id 不含 `.alpha`/`.beta`）：查 `releases/latest`，與本機顯示版本（如 1.3）比較。
@@ -13,7 +13,7 @@ import Foundation
 ///
 /// 兩端共用；教師端與學生端啟動時各呼叫一次 `checkForUpdate(notify:)`。
 enum UpdateChecker {
-    static let repo = "marco-crypto-debug/focusin"
+    static let repo = "marco-210/FocusIn"
     static let repoPage = "https://github.com/\(repo)"
     static let channelDefaultsKey = "focusin.updateChannel"
 
@@ -331,12 +331,62 @@ enum UpdateChecker {
         }
     }
 
+    // MARK: - 更新檔簽章驗證
+
+    /// 驗證下載的 App 套件簽章有效，且簽章身分與目前執行中的 App 相同。
+    /// 這是防止「GitHub 帳號被盜 → 推送惡意更新」的關鍵防線。
+    static func verifyStagedAppSignature(_ appURL: URL) throws {
+        // 1) codesign --verify --deep --strict
+        let verify = Process()
+        verify.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
+        verify.arguments = ["--verify", "--deep", "--strict", appURL.path]
+        verify.standardError = Pipe()
+        verify.standardOutput = Pipe()
+        try verify.run()
+        verify.waitUntilExit()
+        guard verify.terminationStatus == 0 else {
+            throw UpdateError.signatureInvalid
+        }
+
+        // 2) 簽章身分（Authority）必須與目前 App 一致
+        guard let currentAuthority = signingAuthority(of: Bundle.main.bundleURL),
+              let stagedAuthority = signingAuthority(of: appURL),
+              !currentAuthority.isEmpty,
+              currentAuthority == stagedAuthority else {
+            throw UpdateError.signatureMismatch
+        }
+    }
+
+    /// 取得 App 的第一個簽章 Authority（例如 "Developer ID Application: ..." 或自簽名稱）。
+    private static func signingAuthority(of appURL: URL) -> String? {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
+        proc.arguments = ["-dv", "--verbose=4", appURL.path]
+        let pipe = Pipe()
+        proc.standardError = pipe
+        proc.standardOutput = pipe
+        do {
+            try proc.run()
+        } catch {
+            return nil
+        }
+        proc.waitUntilExit()
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        let text = String(data: data, encoding: .utf8) ?? ""
+        for line in text.split(separator: "\n") where line.hasPrefix("Authority=") {
+            return String(line.dropFirst("Authority=".count))
+        }
+        return nil
+    }
+
     enum UpdateError: LocalizedError {
         case downloadFailed(Int)
         case invalidAssetType
         case mountFailed
         case noAppBundleFound
         case scriptExecutionFailed
+        case signatureInvalid
+        case signatureMismatch
 
         var errorDescription: String? {
             switch self {
@@ -345,6 +395,8 @@ enum UpdateChecker {
             case .mountFailed: return "無法掛載磁碟映像檔"
             case .noAppBundleFound: return "磁碟映像檔內未找到應用程式套件"
             case .scriptExecutionFailed: return "更新重啟腳本啟動失敗"
+            case .signatureInvalid: return "更新檔簽章驗證失敗，已中止安裝（可能遭竄改）"
+            case .signatureMismatch: return "更新檔簽章身分與目前版本不符，已中止安裝"
             }
         }
     }
@@ -446,6 +498,10 @@ enum UpdateChecker {
                     }
 
                     let srcApp = mountDir.appendingPathComponent(appName)
+
+                    // 安全：套用更新前先驗證下載的 App 簽章，且簽章身分必須與目前執行中的 App 一致。
+                    // 避免 GitHub 帳號被盜後推送惡意 DMG，或傳輸過程被替換。
+                    try Self.verifyStagedAppSignature(srcApp)
 
                     let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
                     let stagingDir = appSupport.appendingPathComponent("FocusIn/StagedUpdate")

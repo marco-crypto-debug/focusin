@@ -101,9 +101,15 @@ headers_content = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/downloads/*
+  Cache-Control: public, max-age=86400
+  Content-Disposition: attachment
 
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
@@ -114,6 +120,24 @@ headers_content = """/*
 with open(HEADERS_OUT, "w", encoding="utf-8") as f:
     f.write(headers_content)
 print("OK →", HEADERS_OUT)
+
+# 同步複製歷史版本 DMG 至 public/downloads/（讓官網可直接下載，不依賴 GitHub Releases）
+RELEASE_DIR = os.path.join(BASE, "..", "..", "release")
+DOWNLOADS_DST = os.path.join(PUBLIC_DIR, "downloads")
+DMG_SOURCES = [
+    ("stable", "FocusIn-Teacher.dmg"),
+    ("stable", "FocusIn-Student.dmg"),
+    ("alpha", "FocusIn-Alpha-Teacher.dmg"),
+    ("alpha", "FocusIn-Alpha-Student.dmg"),
+    ("stable", "FocusIn-Delta-Teacher.dmg"),
+    ("stable", "FocusIn-Delta-Student.dmg"),
+]
+os.makedirs(DOWNLOADS_DST, exist_ok=True)
+for sub, name in DMG_SOURCES:
+    src = os.path.join(RELEASE_DIR, sub, name)
+    if os.path.isfile(src):
+        shutil.copy2(src, os.path.join(DOWNLOADS_DST, name))
+        print("DMG synced:", name)
 
 # 同步複製 static assets 至 public/
 assets_src = os.path.join(SRC, "assets")

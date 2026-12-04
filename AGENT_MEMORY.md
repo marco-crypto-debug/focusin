@@ -14,6 +14,18 @@
 
 ## 🕒 1. Episodic Action Timeline (以前的 Agent 做了些什麼)
 <!-- EPISODIC_LOG_START -->
+### 🔹 [2026-12-05T01:30:00.000Z] @lead
+- **Summary**: 安全性與發布工程強化：關機/重啟繞過退出密碼、PBKDF2 密碼雜湊、危險指令 fail-closed、更新檔簽章驗證、Kiosk 鎖定持久化、官網歷史版本下載、CI 與可移植建置
+- **Files Touched**: `source/app/Shared/Utility/PasswordHasher.swift` (new), `QuitGuard.swift`, `LoginStartManager.swift`, `UpdateChecker.swift`, `LicenseManager.swift`, `source/app/Shared/Protocol/CommandMessage.swift`, `CommandType.swift`, `source/app/StudentApp/Kiosk/KioskConfig.swift`, `KioskModeController.swift`, `StudentApp.swift`, `source/app/TeacherApp/TeacherApp.swift`, `source/tools/build.sh`, `install-cert.sh`, `sign-focusin.sh`, `build-site-apple.py`, `source/backend/license-worker/worker.js`, `source/web/site-apple/*`, `.github/workflows/ci.yml` (new), `VERSION` (new), `AGENTS.md`
+- **Key Decisions**:
+  - **關機/重啟繞過退出密碼**：`QuitGuard.isSystemPowerOffRequest()` 以 Apple Event `kAEQuitReason`（`kAEShutDown`/`kAERestart`/`kAELogOut`）辨識系統電源事件，一律放行；同時移除 Kiosk 的 `.disableSessionTermination`，讓 Apple 選單的關機/重啟可用。電源觀察者改在 `applicationDidFinishLaunching` 安裝，不再依賴主視窗出現。
+  - **密碼雜湊升級**：新增 `PasswordHasher`（PBKDF2-HMAC-SHA256，210k 迭代、16-byte salt、常數時間比較），`QuitGuard`/`KioskConfig` 改用新格式並支援舊 SHA-256 登入後自動 rehash；最短密碼長度 4 → 8。
+  - **控制通道 fail-closed**：未設定教室 PIN 時，`deleteAllFiles` 與 `setAdminPassword` 直接拒絕（其餘指令維持可用）；設定 PIN 後 TLS-PSK 預設開啟。
+  - **更新安全**：`UpdateChecker` 套用更新前以 `codesign --verify --deep --strict` 驗證，並比對簽章 Authority 與目前 App 一致；repo 由已失效的 `marco-crypto-debug/focusin` 改為 `marco-210/FocusIn`。
+  - **Kiosk 持久化**：鎖定狀態寫入 `kiosk.lockPersisted`，開機後自動恢復；LaunchAgent 加 `KeepAlive`。
+  - **發布工程**：`build.sh` 改為以腳本位置推算 ROOT、版本讀 `VERSION`、架構可用 `FOCUSIN_ARCH` 覆寫；`install-cert.sh` 由 `trustRoot` 改 `trustAsRoot -p codeSign`；`sign-focusin.sh` 加 `umask 077` 與私鑰 `chmod 600`；新增 GitHub Actions CI。
+  - **官網歷史版本**：所有 repo 連結改指 `marco-210/FocusIn`；新增「所有歷史版本」區塊（由 git tags 產生，原始碼 ZIP + 本機託管 DMG）；DMG 同步至 `source/web/public/downloads/`；`_headers` 加 CSP/HSTS。
+  - **後端**：CORS 由 `*` 改為來源白名單（`ALLOWED_ORIGINS`），Dodo/Standard Webhooks 加 ±5 分鐘時間戳重放保護。
 ### 🔹 [2026-11-13T10:15:00.000Z] @Antigravity
 - **Summary**: Rebuilt & E2E-verified SoundCast v2 system audio (`v1.5.12-alpha`), consolidated website exclusively around `source/web/site-apple/`, deleted legacy website files, fixed 8 UI/CSS/JS/i18n bugs, published `v1.5.12` & `v1.5.12-alpha` GitHub Releases + Homebrew casks, and deployed to Cloudflare Pages (`focusin.pages.dev`)
 - **Files Touched**: `source/app/Shared/Audio/SoundCastEngine.swift`, `source/app/TeacherApp/ScreenBroadcaster.swift`, `source/app/TeacherApp/TeacherViewModel.swift`, `source/web/site-apple/index.html`, `source/web/site-apple/styles.css`, `source/web/site-apple/app.js`, `source/web/site-apple/README.md`, `source/tools/build-site-apple.py`, `source/web/public/index.html`, `AGENT_MEMORY.md` (deleted: `source/web/site/`, `source/web/public/index-new.html`, `DESIGN.md`, `.impeccable/`)

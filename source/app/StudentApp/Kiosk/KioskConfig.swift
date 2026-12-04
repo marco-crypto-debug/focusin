@@ -1,11 +1,16 @@
-import CryptoKit
 import Foundation
 
-/// 本地管理員密碼：只保存加鹽 SHA-256 雜湊，絕不保存明文。
-/// 密碼需在部署時透過學生端「狀態視窗」預設。
+/// 本地管理員密碼：只保存 PBKDF2-HMAC-SHA256 雜湊，絕不保存明文。
+/// 密碼需在部署時透過學生端「狀態視窗」預設，或由教師端下發。
+///
+/// 舊版使用單輪 SHA-256 + 獨立 salt key；本版改為 PBKDF2（210,000 次迭代），
+/// 並在舊密碼驗證成功後自動升級（rehash），無需使用者重新設定。
 enum KioskConfig {
     private static let hashKey = "kiosk.adminPasswordHash"
-    private static let saltKey = "kiosk.adminPasswordSalt"
+    /// 舊版 salt key，僅用於一次性遷移。
+    private static let legacySaltKey = "kiosk.adminPasswordSalt"
+    /// 上次關機/重啟前是否處於鎖定狀態（用於開機後自動恢復 Kiosk）。
+    private static let lockPersistedKey = "kiosk.lockPersisted"
 
     static var hasAdminPassword: Bool {
         UserDefaults.standard.string(forKey: hashKey) != nil
@@ -14,39 +19,50 @@ enum KioskConfig {
     /// 設定或變更管理員密碼。
     /// - Parameter oldPassword: 已設定過密碼時必填（變更前先驗證舊密碼）；首次設定可傳 nil。
     static func setAdminPassword(_ password: String, oldPassword: String? = nil) throws {
-        guard password.count >= 4 else { throw KioskError.weakPassword }
+        guard password.count >= 8 else { throw KioskError.weakPassword }
         // 已有密碼時，必須先通過舊密碼驗證才能變更
         if hasAdminPassword {
             guard let old = oldPassword, verify(old) else {
                 throw KioskError.oldPasswordMismatch
             }
         }
-        let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
-        UserDefaults.standard.set(salt.hexString, forKey: saltKey)
-        UserDefaults.standard.set(hash(password, salt: salt), forKey: hashKey)
+        store(password)
     }
 
     static func verify(_ password: String) -> Bool {
-        guard let saltHex = UserDefaults.standard.string(forKey: saltKey),
-              let storedHash = UserDefaults.standard.string(forKey: hashKey) else {
+        guard let stored = UserDefaults.standard.string(forKey: hashKey) else { return false }
+        if PasswordHasher.isModernHash(stored) {
+            return PasswordHasher.verify(password, storedHash: stored)
+        }
+        // 舊格式遷移：SHA256(salt + password)，成功後立即升級為 PBKDF2。
+        guard let saltHex = UserDefaults.standard.string(forKey: legacySaltKey) else { return false }
+        let salt = Data(hex: saltHex)
+        guard PasswordHasher.verifyLegacySHA256(password, salt: salt, storedHex: stored) else {
             return false
         }
-        let salt = Data(hex: saltHex)
-        return hash(password, salt: salt) == storedHash
+        store(password)
+        return true
     }
 
     /// 教師端下發的管理員密碼——直接覆蓋（教師端為權威來源，不驗舊密碼）。
     /// 同一密碼同時用於：學生端退出保護、緊急解鎖（⌘⇧U）。
     static func setAdminPasswordFromTeacher(_ password: String) throws {
-        guard password.count >= 4 else { throw KioskError.weakPassword }
-        let salt = Data((0..<16).map { _ in UInt8.random(in: .min ... .max) })
-        UserDefaults.standard.set(salt.hexString, forKey: saltKey)
-        UserDefaults.standard.set(hash(password, salt: salt), forKey: hashKey)
+        guard password.count >= 8 else { throw KioskError.weakPassword }
+        store(password)
     }
 
-    private static func hash(_ password: String, salt: Data) -> String {
-        let digest = SHA256.hash(data: salt + Data(password.utf8))
-        return digest.map { String(format: "%02x", $0) }.joined()
+    // MARK: - Kiosk 鎖定狀態持久化
+
+    /// 上次結束前是否處於鎖定狀態。開機/重啟後由 `KioskModeController` 自動恢復鎖定，
+    /// 避免學生用「長按電源鍵重啟」繞過課堂鎖屏。
+    static var isLockPersisted: Bool {
+        get { UserDefaults.standard.bool(forKey: lockPersistedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: lockPersistedKey) }
+    }
+
+    private static func store(_ password: String) {
+        UserDefaults.standard.set(PasswordHasher.makeHash(password), forKey: hashKey)
+        UserDefaults.standard.removeObject(forKey: legacySaltKey)
     }
 
     enum KioskError: LocalizedError {
@@ -56,37 +72,10 @@ enum KioskConfig {
         var errorDescription: String? {
             switch self {
             case .weakPassword:
-                return "管理員密碼需至少 4 個字元"
+                return "管理員密碼需至少 8 個字元"
             case .oldPasswordMismatch:
                 return "目前密碼不正確，無法變更"
             }
         }
-    }
-}
-
-extension Data {
-    var hexString: String {
-        map { String(format: "%02x", $0) }.joined()
-    }
-
-    init(hex: String) {
-        let trimmed = hex.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed.count % 2 == 0 else {
-            self = Data()
-            return
-        }
-        var bytes: [UInt8] = []
-        bytes.reserveCapacity(trimmed.count / 2)
-        var index = trimmed.startIndex
-        while index < trimmed.endIndex {
-            guard let next = trimmed.index(index, offsetBy: 2, limitedBy: trimmed.endIndex),
-                  let byte = UInt8(trimmed[index..<next], radix: 16) else {
-                self = Data()
-                return
-            }
-            bytes.append(byte)
-            index = next
-        }
-        self = Data(bytes)
     }
 }

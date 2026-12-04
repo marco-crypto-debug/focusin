@@ -29,8 +29,13 @@ if security find-certificate -c "FocusIn Signing" "$SYSTEM_KEYCHAIN" >/dev/null 
   echo "✓ 證書已安裝"
 else
   echo "安裝 FocusIn 證書（需要管理員密碼）..."
-  sudo security add-trusted-cert -d -r trustRoot -k "$SYSTEM_KEYCHAIN" "$CERT"
-  echo "✓ 證書已安裝並信任"
+  # 安全說明：
+  # - 使用 `trustAsRoot`（僅信任「這一張」憑證）而非 `trustRoot`（可作為簽發其他憑證的根 CA），
+  #   把影響範圍限制在 FocusIn 自己的簽章憑證。
+  # - `-p codeSign` 限定此信任只用於程式碼簽章，不用於 TLS / 電子郵件等其他用途。
+  # - 正式大量部署仍建議改用 Apple Developer ID + 公證，避免在每台機器安裝自簽根憑證。
+  sudo security add-trusted-cert -d -r trustAsRoot -p codeSign -k "$SYSTEM_KEYCHAIN" "$CERT"
+  echo "✓ 證書已安裝並信任（僅限程式碼簽章）"
 fi
 
 # ---------- 2. 移除 quarantine + 加入白名單 ----------

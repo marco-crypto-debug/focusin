@@ -39,4 +39,21 @@ enum CommandType: String, Codable {
     // —— 保活 ——
     case ping
     case pong
+
+    /// 是否為「必須先設定教室 PIN 才允許執行」的高風險指令。
+    ///
+    /// 未設定教室 PIN 時，控制通道等同完全開放（同網段任何裝置都能連上學生端），
+    /// 因此對「不可逆資料破壞」與「權限接管」類指令採 fail-closed：
+    /// - `deleteAllFiles`：永久刪除學生 Documents + Downloads。
+    /// - `setAdminPassword`：可被用來接管學生端解鎖密碼。
+    ///
+    /// 其餘指令（鎖屏、廣播、關機、重啟）維持可用，避免破壞既有教室流程。
+    var requiresClassroomPIN: Bool {
+        switch self {
+        case .deleteAllFiles, .setAdminPassword:
+            return true
+        default:
+            return false
+        }
+    }
 }

@@ -38,6 +38,14 @@ final class StudentAppDelegate: NSObject, NSApplicationDelegate {
         installPowerOffObserver()
     }
 
+    /// 在 App 啟動時就安裝電源事件觀察者（不依賴主視窗是否曾出現），
+    /// 確保「系統關機 / 重新啟動」永遠能繞過退出密碼。
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        installPowerOffObserver()
+        // 若上次結束前處於鎖定狀態（例如長按電源鍵重啟），開機後自動恢復 Kiosk。
+        KioskModeController.shared.restoreLockIfNeeded()
+    }
+
     private func installPowerOffObserver() {
         guard !didInstallPowerOffObserver else { return }
         didInstallPowerOffObserver = true

@@ -69,17 +69,28 @@ function resolvePublicKeyRawB64(env) {
   return DEFAULT_PUB_B64;
 }
 
+function corsHeaders(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const configured = String(env.ALLOWED_ORIGINS || 'https://focusin.pages.dev')
+    .split(',').map((s) => s.trim()).filter(Boolean);
+  const isLocal = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  const allowOrigin = origin && (configured.includes(origin) || isLocal) ? origin : configured[0];
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Vary': 'Origin',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, x-admin-key',
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    // CORS
-    const cors = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, x-admin-key',
-    };
+    // CORS：只允許官網來源（可用 ALLOWED_ORIGINS 環境變數覆寫，逗號分隔）。
+    // 不再使用 '*'，避免任何第三方網站都能直接呼叫管理端點。
+    const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: cors });
     }
@@ -292,6 +303,9 @@ function verifyWebhookSignature(request, rawBody, secret) {
   const svixTs = request.headers.get('webhook-timestamp');
   const svixSig = request.headers.get('webhook-signature');
   if (svixId && svixTs && svixSig) {
+    // 重放保護：時間戳必須在 ±5 分鐘內
+    const tsNum = Number(svixTs);
+    if (!Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) return false;
     const secretBytes = secret.startsWith('whsec_')
       ? Buffer.from(secret.slice(6), 'base64')
       : Buffer.from(secret, 'utf8');
@@ -320,6 +334,12 @@ function verifyWebhookSignature(request, rawBody, secret) {
     }
   }
   if (!providedHex) return false;
+
+  // 重放保護：若簽章帶時間戳（t=<unix秒>），必須在 ±5 分鐘內
+  if (timestamp) {
+    const tsNum = Number(timestamp);
+    if (!Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) return false;
+  }
 
   const expectedRawHex = createHmac('sha256', secret).update(rawBody).digest('hex').toLowerCase();
   if (safeEqualStr(providedHex, expectedRawHex)) return true;

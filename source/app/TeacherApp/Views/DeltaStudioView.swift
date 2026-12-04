@@ -1690,7 +1690,7 @@ struct DeltaStudioView: View {
             toolSectionCard(title: "CLASSROOM PIN & TLS-PSK ENCRYPTION", icon: "checkmark.shield.fill") {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text(ClassroomAuth.isEnabled ? "已啟用教室 PIN 驗證 (HMAC-SHA256)" : "未設定教室 PIN（開放相容模式）")
+                        Text(ClassroomAuth.isEnabled ? "已啟用教室 PIN 驗證 (HMAC-SHA256)" : "未設定教室 PIN（危險指令已停用）")
                             .font(.system(size: 12.5, weight: .semibold))
                             .foregroundStyle(ClassroomAuth.isEnabled ? FocusInTheme.studioGreen : .orange)
                         Spacer()
@@ -1704,7 +1704,7 @@ struct DeltaStudioView: View {
                         }
                     }
 
-                    Text("設定教室專屬 PIN 後，所有控制指令自動附加 HMAC-SHA256 驗證標籤，杜絕同網段學生偽造教師指令；搭配 TLS-PSK 即可零憑證加密畫面與聲音串流。")
+                    Text("設定教室專屬 PIN 後，所有控制指令自動附加 HMAC-SHA256 驗證標籤，杜絕同網段學生偽造教師指令；搭配 TLS-PSK 即可零憑證加密畫面與聲音串流。\n未設定 PIN 時，「清空檔案」與「下發管理員密碼」會被學生端拒絕（fail-closed）。")
                         .font(.system(size: 11.5))
                         .foregroundStyle(FocusInTheme.studioTextSecondary)
 

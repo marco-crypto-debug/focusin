@@ -5,7 +5,7 @@
 **Branch:** main
 
 ## OVERVIEW
-FocusIn is a zero-dependency native macOS LAN classroom management system (TeacherApp controller, StudentApp kiosk receiver) with a Cloudflare Workers licensing backend. Core stack: Swift 5, SwiftUI, Network.framework, ScreenCaptureKit, VideoToolbox, and CryptoKit on macOS 13+.
+FocusIn is a zero-dependency native macOS LAN classroom management system (TeacherApp controller, StudentApp kiosk receiver) with a Cloudflare Workers licensing backend. Core stack: Swift 5, SwiftUI, Network.framework, ScreenCaptureKit, VideoToolbox, and CryptoKit on macOS 14+.
 
 ## STRUCTURE
 ```
@@ -26,7 +26,7 @@ FocusIn/
 | Shared networking | `source/app/Shared/Networking/` | PeerConnection (WebSocket), PeerDiscovery (mDNS), MulticastTransport |
 | Wire protocol | `source/app/Shared/Protocol/` | CommandMessage envelope and CommandType discriminator |
 | Cryptographic licensing | `source/app/Shared/Utility/LicenseManager.swift` | Ed25519 offline signature verification |
-| Multi-variant build | `source/tools/build.sh` | Compiles stable, alpha, beta, and delta variants via swiftc |
+| Multi-variant build | `source/tools/build.sh` | Compiles stable and alpha variants via swiftc (beta/delta flags are legacy) |
 | XcodeGen project | `source/app/project.yml` | Declarative project spec for Xcode development |
 | Backend licensing worker | `source/backend/license-worker/worker.js` | Cloudflare Worker issuing signed license keys |
 
@@ -38,7 +38,7 @@ FocusIn/
 | `CommandMessage` | struct | `source/app/Shared/Protocol/CommandMessage.swift` | 47 | Codable JSON envelope for control signaling |
 | `MulticastTransport` | class | `source/app/Shared/Networking/MulticastTransport.swift` | 42 | Darwin BSD UDP multicast socket engine on `239.255.42.99` |
 | `PeerConnection` | class | `source/app/Shared/Networking/PeerConnection.swift` | 40 | NWConnection WebSocket wrapper with serial queue and backpressure |
-| `KioskConfig` | enum | `source/app/StudentApp/Kiosk/KioskConfig.swift` | 23 | Salted SHA-256 admin password store for emergency unlock |
+| `KioskConfig` | enum | `source/app/StudentApp/Kiosk/KioskConfig.swift` | 23 | PBKDF2 admin password store + persisted kiosk lock state |
 | `UpdateChecker` | enum | `source/app/Shared/Utility/UpdateChecker.swift` | 23 | GitHub API rate-limit resilient release updater |
 | `QuitGuard` | enum | `source/app/Shared/Utility/QuitGuard.swift` | 21 | Intercepts `applicationShouldTerminate` with admin password |
 | `CommandListener` | class | `source/app/StudentApp/CommandListener.swift` | 15 | Student command and video/audio frame dispatcher |
@@ -65,7 +65,7 @@ FocusIn/
 - DO NOT send raw video or audio frames through JSON/base64; always use binary magic-prefixed streams.
 - DO NOT call Network.framework `NWConnection.send` concurrently from multiple threads; dispatch through serial queues.
 - DO NOT bypass the all-caps `DELETE` confirmation string requirement when executing student folder wiping.
-- DO NOT store plain text administrator passwords; use 16-byte random salt and SHA-256 hashing.
+- DO NOT store plain text administrator passwords; use PBKDF2-HMAC-SHA256 (210k iterations) via `PasswordHasher`.
 
 ## UNIQUE STYLES
 - UI uses `FocusInTheme` with dual palette support: TUTTI style (Stable/Alpha releases) and MoodLab dark modern style (Beta/Delta releases).

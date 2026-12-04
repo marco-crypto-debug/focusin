@@ -16,7 +16,7 @@ Root container for macOS SwiftUI applications (TeacherApp, StudentApp) sharing t
 ## CONVENTIONS
 - Build definitions are maintained in `project.yml` (XcodeGen), not directly in `.xcodeproj` files. Run `xcodegen generate` after editing.
 - Shared code (`Shared/`) is compiled directly into both targets without creating a separate dynamic framework.
-- Deployment target is macOS 13.0+; target architecture is arm64 (Apple Silicon).
+- Deployment target is macOS 14.0+; target architecture is arm64 (Apple Silicon).
 - Zero third-party Swift dependencies: only native Apple frameworks (SwiftUI, Network, ScreenCaptureKit, VideoToolbox, AVFoundation, CryptoKit).
 
 ## ANTI-PATTERNS

@@ -30,6 +30,10 @@ enum LoginStartManager {
             "Label": Bundle.main.bundleIdentifier ?? "com.classroom.app",
             "ProgramArguments": [executable],
             "RunAtLoad": true,
+            // KeepAlive：程序若被強制終止（killall / 崩潰）會自動重新啟動，
+            // 避免學生用「活動監視器 / killall」繞過 Kiosk 鎖定。
+            "KeepAlive": true,
+            "ThrottleInterval": 5,
             "ProcessType": "Interactive"
         ]
         let data = try PropertyListSerialization.data(fromPropertyList: plist,

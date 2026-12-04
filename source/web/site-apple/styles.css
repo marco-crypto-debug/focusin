@@ -4155,3 +4155,13 @@ h1, h2, h3, h4, p { text-wrap: pretty; }
   .release-row { grid-template-columns: 1fr; gap: 10px; }
   .release-actions { justify-content: flex-start; }
 }
+
+/* ---- All historical versions archive ---- */
+.release-archive { margin-top: 24px; }
+.release-archive .release-row { padding: 12px 0; }
+.release-dl-btn.is-disabled {
+  opacity: .55;
+  cursor: default;
+  pointer-events: none;
+  background: transparent;
+}

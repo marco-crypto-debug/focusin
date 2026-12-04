@@ -34,11 +34,16 @@ enum ClassroomAuth {
     }
 
     /// 是否啟用 TLS-PSK 傳輸層加密（需先設定教室 PIN，或透過 `--enable-tls` / UserDefaults 開啟）。
+    /// 預設值：只要設定了教室 PIN 就自動開啟（可用 `--disable-tls` 或 UI 明確關閉）。
     static var isTLSEnabled: Bool {
         get {
             guard classroomPIN != nil else { return false }
             if CommandLine.arguments.contains("--enable-tls") { return true }
-            return UserDefaults.standard.bool(forKey: tlsDefaultsKey)
+            if CommandLine.arguments.contains("--disable-tls") { return false }
+            if let stored = UserDefaults.standard.object(forKey: tlsDefaultsKey) as? Bool {
+                return stored
+            }
+            return true
         }
         set {
             UserDefaults.standard.set(newValue, forKey: tlsDefaultsKey)
@@ -124,6 +129,11 @@ struct CommandMessage: Codable, Equatable {
         }
         guard ClassroomAuth.verify(msg) else {
             DiagLog.log("⚠️ 拒絕未通過教室 PIN 驗證的非法控制指令: \(msg.type.rawValue) from=\(msg.senderName)")
+            return nil
+        }
+        // Fail-closed：未設定教室 PIN 時，拒絕不可逆資料破壞與權限接管類指令。
+        if !ClassroomAuth.isEnabled && msg.type.requiresClassroomPIN {
+            DiagLog.log("⚠️ 未設定教室 PIN，已拒絕高風險指令: \(msg.type.rawValue) from=\(msg.senderName)")
             return nil
         }
         return msg

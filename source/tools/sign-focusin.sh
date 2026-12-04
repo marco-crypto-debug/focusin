@@ -16,7 +16,8 @@
 #   - 導出公鑰 tools/focusin-signing.cer（學生機信任用）
 # ============================================================
 
-set -e
+set -euo pipefail
+umask 077
 
 CERT_NAME="FocusIn Signing (Marco TSK)"
 CERT_SUBJECT="/CN=FocusIn Signing (Marco TSK)/O=Marco TSK/C=HK"
@@ -24,7 +25,7 @@ CERT_DAYS=3650
 LOGIN_KEYCHAIN="$HOME/Library/Keychains/login.keychain-db"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 CER_OUT="$SCRIPT_DIR/focusin-signing.cer"
-STAGING="/Users/marco/Documents/FocusIn/release/staging-rel"
+STAGING="$(cd "$SCRIPT_DIR/../.." && pwd)/release/staging-rel"
 
 echo ""
 echo "FocusIn 自動簽名"
@@ -43,6 +44,7 @@ else
   security import /tmp/focusin-cert.pem -k "$LOGIN_KEYCHAIN"
   security import /tmp/focusin-key.pem -k "$LOGIN_KEYCHAIN"
   security add-trusted-cert -d -r trustRoot -k "$LOGIN_KEYCHAIN" /tmp/focusin-cert.pem
+  chmod 600 /tmp/focusin-key.pem /tmp/focusin-cert.pem 2>/dev/null || true
   rm -f /tmp/focusin-key.pem /tmp/focusin-cert.pem
   echo "✓ 證書已創建並導入鑰匙圈"
 fi

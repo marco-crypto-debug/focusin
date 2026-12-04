@@ -863,7 +863,7 @@ struct DeltaStudentStudioView: View {
                     .foregroundStyle(FocusInTheme.studioTextSecondary)
 
                 HStack(spacing: 8) {
-                    SecureField("教室 PIN（須與教師端相同，留空為開放模式）", text: $classroomPINInput)
+                    SecureField("教室 PIN（須與教師端相同；留空＝危險指令停用）", text: $classroomPINInput)
                         .textFieldStyle(.plain)
                         .padding(10)
                         .background(FocusInTheme.studioCardHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
