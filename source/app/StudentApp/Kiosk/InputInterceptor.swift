@@ -27,20 +27,20 @@ final class InputInterceptor {
         guard !isActive else { return true }
         guard AXIsProcessTrusted() else { return false }
 
-        // 覆蓋所有需要的輸入事件
-        let mask = (1 << CGEventType.keyDown.rawValue)
-            | (1 << CGEventType.keyUp.rawValue)
-            | (1 << CGEventType.flagsChanged.rawValue)
-            | (1 << CGEventType.leftMouseDown.rawValue)
-            | (1 << CGEventType.leftMouseUp.rawValue)
-            | (1 << CGEventType.rightMouseDown.rawValue)
-            | (1 << CGEventType.rightMouseUp.rawValue)
-            | (1 << CGEventType.otherMouseDown.rawValue)
-            | (1 << CGEventType.otherMouseUp.rawValue)
-            | (1 << CGEventType.mouseMoved.rawValue)
-            | (1 << CGEventType.leftMouseDragged.rawValue)
-            | (1 << CGEventType.rightMouseDragged.rawValue)
-            | (1 << CGEventType.scrollWheel.rawValue)
+        // 覆蓋所有需要的輸入事件。
+        // 以陣列 + reduce 建立 mask，避免超長 `|` 鏈在部分 Swift 版本觸發
+        // 「unable to type-check this expression in reasonable time」。
+        let interceptedTypes: [CGEventType] = [
+            .keyDown, .keyUp, .flagsChanged,
+            .leftMouseDown, .leftMouseUp,
+            .rightMouseDown, .rightMouseUp,
+            .otherMouseDown, .otherMouseUp,
+            .mouseMoved, .leftMouseDragged, .rightMouseDragged,
+            .scrollWheel
+        ]
+        let mask: CGEventMask = interceptedTypes.reduce(CGEventMask(0)) { partial, type in
+            partial | (CGEventMask(1) << CGEventMask(type.rawValue))
+        }
 
         guard let tap = CGEvent.tapCreate(
             tap: .cghidEventTap,          // 使用者態可用的系統級 tap（需輔助功能權限）
