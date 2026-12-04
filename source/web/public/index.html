@@ -2750,9 +2750,14 @@
         ? r.summary
         : (r.summary[lang] || r.summary.en || '');
       const local = LOCAL_DMGS[r.tag];
-      const teacherUrl = (local && local.teacher) || r.teacherUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.teacherDmg}`;
-      const studentUrl = (local && local.student) || r.studentUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.studentDmg}`;
+      const teacherUrl = (local && local.teacher) || r.teacherUrl;
+      const studentUrl = (local && local.student) || r.studentUrl;
       const notesUrl = r.notesUrl || `${REPO_BASE}/releases/tag/${encodeURIComponent(r.tag)}`;
+      const sourceUrl = `${REPO_BASE}/archive/refs/tags/${encodeURIComponent(r.tag)}.zip`;
+      const dmgButtons = (teacherUrl && studentUrl)
+        ? `<a class="release-dl-btn release-dl-btn--primary" href="${escapeHTML(teacherUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.teacherDmg'))}</a>
+           <a class="release-dl-btn" href="${escapeHTML(studentUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.studentDmg'))}</a>`
+        : `<a class="release-dl-btn" href="${sourceUrl}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.sourceZip'))} ↗</a>`;
       return `
         <div class="release-row">
           <div class="release-meta-col">
@@ -2764,8 +2769,7 @@
           </div>
           <div class="release-summary">${escapeHTML(summaryText)}</div>
           <div class="release-actions">
-            <a class="release-dl-btn release-dl-btn--primary" href="${escapeHTML(teacherUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.teacherDmg'))}</a>
-            <a class="release-dl-btn" href="${escapeHTML(studentUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.studentDmg'))}</a>
+            ${dmgButtons}
             <a class="release-dl-btn" href="${escapeHTML(notesUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.releaseNotes'))} ↗</a>
           </div>
         </div>`;
