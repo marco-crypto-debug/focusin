@@ -1629,6 +1629,16 @@
   // 完整歷史版本清單（由 git tags 產生；新版本發佈後可重新產生）。
   const ALL_TAGS = [
   {
+    "tag": "v1.5.14",
+    "date": "2026-12-05",
+    "channel": "stable"
+  },
+  {
+    "tag": "v1.5.13",
+    "date": "2026-12-05",
+    "channel": "stable"
+  },
+  {
     "tag": "v1.5.12-delta",
     "date": "2026-10-30",
     "channel": "delta"
