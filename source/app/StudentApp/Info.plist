@@ -24,6 +24,8 @@
 	<string>14.0</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>學生端在教師下達關機/重新啟動指令時，需要向「系統事件」傳送 Apple Events 以執行操作。</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>學生端需要讀取 Wi-Fi 網絡名稱以顯示課室連線狀態。</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

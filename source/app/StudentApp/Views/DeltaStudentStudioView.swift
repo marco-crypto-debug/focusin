@@ -26,18 +26,24 @@ enum DeltaStudentTab: String, CaseIterable, Identifiable {
 struct DeltaStudentStudioView: View {
     @EnvironmentObject var listener: CommandListener
     @ObservedObject private var kiosk = KioskModeController.shared
+    @ObservedObject private var appState = FocusInAppState.shared
     @State private var selectedTab: DeltaStudentTab = .stream
 
-    // 密碼設定狀態
+    // 密碼與教室安全設定狀態
     @State private var oldPassword = ""
     @State private var newPassword = ""
     @State private var confirmPassword = ""
     @State private var passwordSaved = false
     @State private var passwordError = ""
+    @State private var classroomPINInput: String = ClassroomAuth.classroomPIN ?? ""
+    @State private var tlsEnabled: Bool = ClassroomAuth.isTLSEnabled
+    @State private var multicastGroupInput: String = MulticastTransport.group
+    @State private var networkSecurityStatus: String = ""
+    @State private var multicastStatus: String = ""
     @State private var autoStartError = ""
 
     // 更新通道
-    @State private var updateChannel: String = "正式版 (Stable)"
+    @State private var updateChannel: String = UpdateChecker.preferredChannel == .preview ? "預覽版 (Beta) ◆" : "正式版 (Stable)"
 
     // 複製反饋
     @State private var copiedLog = false
@@ -73,6 +79,18 @@ struct DeltaStudentStudioView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .onAppear {
+            if appState.tab == .advanced {
+                selectedTab = .security
+                appState.tab = .home
+            }
+        }
+        .onChange(of: appState.tab) {
+            if appState.tab == .advanced {
+                selectedTab = .security
+                appState.tab = .home
+            }
+        }
     }
 
     // MARK: - 頂部導航列
@@ -129,6 +147,25 @@ struct DeltaStudentStudioView: View {
                         Text("學生端")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(FocusInTheme.studioTextSecondary)
+
+                        if listener.isRelayMode {
+                            Text("RELAY")
+                                .font(.system(size: 9, weight: .heavy))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(
+                                    LinearGradient(
+                                        colors: [
+                                            Color(red: 0.56, green: 0.30, blue: 0.96),
+                                            Color(red: 0.92, green: 0.45, blue: 0.22)
+                                        ],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    ),
+                                    in: Capsule()
+                                )
+                        }
                     }
 
                     HStack(spacing: 6) {
@@ -202,19 +239,24 @@ struct DeltaStudentStudioView: View {
 
                 // 連線狀態膠囊
                 HStack(spacing: 6) {
+                    let isActive = listener.isRelayMode
+                        ? (listener.hasUpstreamConnection || listener.relayDownstreamCount > 0)
+                        : (listener.connectionCount > 0)
                     Circle()
-                        .fill(listener.connectionCount > 0 ? FocusInTheme.studioGreen : Color.orange)
+                        .fill(isActive ? FocusInTheme.studioGreen : Color.orange)
                         .frame(width: 7, height: 7)
-                        .shadow(color: (listener.connectionCount > 0 ? FocusInTheme.studioGreen : Color.orange).opacity(0.6), radius: 3)
+                        .shadow(color: (isActive ? FocusInTheme.studioGreen : Color.orange).opacity(0.6), radius: 3)
 
-                    Text(listener.connectionCount > 0 ? "已連線 (\(listener.connectionCount))" : "等待連線")
+                    Text(listener.isRelayMode
+                         ? "中繼運行中 (\(listener.relayDownstreamCount) 下游)"
+                         : (listener.connectionCount > 0 ? "已連線 (\(listener.connectionCount))" : "等待連線"))
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(listener.connectionCount > 0 ? FocusInTheme.studioGreen : Color.orange)
+                        .foregroundStyle(isActive ? FocusInTheme.studioGreen : Color.orange)
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 5)
-                .background((listener.connectionCount > 0 ? FocusInTheme.studioGreen : Color.orange).opacity(0.10), in: Capsule())
-                .overlay(Capsule().stroke((listener.connectionCount > 0 ? FocusInTheme.studioGreen : Color.orange).opacity(0.25), lineWidth: 1))
+                .background(((listener.isRelayMode ? (listener.hasUpstreamConnection || listener.relayDownstreamCount > 0) : listener.connectionCount > 0) ? FocusInTheme.studioGreen : Color.orange).opacity(0.10), in: Capsule())
+                .overlay(Capsule().stroke(((listener.isRelayMode ? (listener.hasUpstreamConnection || listener.relayDownstreamCount > 0) : listener.connectionCount > 0) ? FocusInTheme.studioGreen : Color.orange).opacity(0.25), lineWidth: 1))
 
                 // 鎖定狀態
                 HStack(spacing: 5) {
@@ -294,21 +336,38 @@ struct DeltaStudentStudioView: View {
                 ZStack {
                     Color(red: 0.05, green: 0.05, blue: 0.07)
 
-                    if listener.isBroadcasting {
-                        if let image = kiosk.broadcastImage {
-                            VStack(spacing: 0) {
-                                Image(nsImage: image)
-                                    .resizable()
-                                    .interpolation(.high)
-                                    .aspectRatio(contentMode: .fit)
+                    if listener.isRelayMode && !listener.isRelayDualDisplay {
+                        VStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color(red: 0.56, green: 0.30, blue: 0.96).opacity(0.16))
+                                    .frame(width: 64, height: 64)
+                                Image(systemName: "arrow.triangle.branch")
+                                    .font(.system(size: 26, weight: .semibold))
+                                    .foregroundStyle(Color(red: 0.72, green: 0.54, blue: 1.0))
+                            }
+                            Text("專屬中繼轉發模式（本機免解碼零負荷）")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(FocusInTheme.studioTextPrimary)
+                            Text("上行：\(listener.hasUpstreamConnection ? (listener.upstreamTeacherName ?? "已連線") : "等待教師端") · 下游：\(listener.relayDownstreamCount) 台學生機 · 已轉發視訊 \(listener.relayForwardedVideoCount) 幀")
+                                .font(.system(size: 11.5, design: .monospaced))
+                                .foregroundStyle(FocusInTheme.studioTextSecondary)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 260)
+                    } else if listener.isBroadcasting {
+                        if kiosk.hasBroadcastFrame {
+                            if !kiosk.isLocked {
+                                BroadcastVideoSurface()
                                     .frame(maxWidth: .infinity)
-                                    .frame(maxHeight: 360)
+                                    .frame(height: 360)
                                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                                             .stroke(Color.white.opacity(0.1), lineWidth: 1)
                                     )
                                     .padding(14)
+                            } else {
+                                Color.clear.frame(height: 280)
                             }
                         } else {
                             VStack(spacing: 14) {
@@ -334,6 +393,9 @@ struct DeltaStudentStudioView: View {
                     .stroke(FocusInTheme.studioLine, lineWidth: 1)
             )
 
+            // 兩級中繼節點控制卡
+            relayControlCard
+
             // 4 大指標卡片 (Telemetry Metrics Grid)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                 metricCard(
@@ -354,14 +416,27 @@ struct DeltaStudentStudioView: View {
                     subtitle: "Annex-B H.264 · SPS 自愈"
                 )
 
+#if !FOCUSIN_STABLE
                 metricCard(
-                    icon: "speaker.wave.3.fill",
-                    iconColor: Color(red: 1.0, green: 0.60, blue: 0.25),
+                    icon: listener.isReceivingAudio ? "waveform.circle.fill" : "speaker.wave.3.fill",
+                    iconColor: listener.isReceivingAudio ? FocusInTheme.studioGreen : Color(red: 1.0, green: 0.60, blue: 0.25),
                     title: "音訊同步引擎",
-                    status: "AVAudioEngine",
-                    statusColor: FocusInTheme.studioTextPrimary,
-                    subtitle: "240ms Jitter Buffer"
+                    status: listener.isReceivingAudio
+                        ? "播放中 (\(listener.audioPacketsReceived) 包)"
+                        : (listener.audioPacketsReceived > 0 ? "已就緒 (\(listener.audioPacketsReceived) 包)" : "SoundCast v2 待命"),
+                    statusColor: listener.isReceivingAudio ? FocusInTheme.studioGreen : FocusInTheme.studioTextPrimary,
+                    subtitle: "48kHz SourceNode · 60ms Ring"
                 )
+#else
+                metricCard(
+                    icon: "speaker.slash.fill",
+                    iconColor: FocusInTheme.studioTextSecondary,
+                    title: "音訊通道",
+                    status: "純畫面穩定版",
+                    statusColor: FocusInTheme.studioTextSecondary,
+                    subtitle: "Video-Only Stable"
+                )
+#endif
 
                 metricCard(
                     icon: "shield.lefthalf.filled",
@@ -373,6 +448,110 @@ struct DeltaStudentStudioView: View {
                 )
             }
         }
+    }
+
+    private var relayControlCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.triangle.branch")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color(red: 0.72, green: 0.54, blue: 1.0))
+                    Text("中繼分發引擎 (TWO-TIER RELAY NODE)")
+                        .font(.system(size: 11, weight: .bold))
+                        .kerning(1.2)
+                        .foregroundStyle(FocusInTheme.studioTextSecondary)
+                }
+
+                Spacer()
+
+                Text(listener.isRelayMode ? "ACTIVE" : "STANDBY")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(listener.isRelayMode ? FocusInTheme.studioGreen : FocusInTheme.studioTextSecondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background((listener.isRelayMode ? FocusInTheme.studioGreen : Color.white).opacity(0.12), in: Capsule())
+            }
+
+            HStack(spacing: 24) {
+                Toggle(isOn: Binding(
+                    get: { listener.isRelayMode },
+                    set: { listener.setRelayMode($0) }
+                )) {
+                    Text("啟用中繼節點模式 (Relay Mode)")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(FocusInTheme.studioTextPrimary)
+                }
+                .toggleStyle(.switch)
+
+                Toggle(isOn: Binding(
+                    get: { listener.isRelayDualDisplay },
+                    set: { listener.setRelayDualDisplay($0) }
+                )) {
+                    Text("同時在本機顯示與播放 (Dual-Role)")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(listener.isRelayMode ? FocusInTheme.studioTextPrimary : FocusInTheme.studioTextSecondary)
+                }
+                .toggleStyle(.switch)
+                .disabled(!listener.isRelayMode)
+            }
+
+            if listener.isRelayMode {
+                Divider().background(FocusInTheme.studioLine)
+
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                    relayStatTile(
+                        label: "上行教師端",
+                        value: listener.hasUpstreamConnection ? (listener.upstreamTeacherName ?? "已連線") : "等待中",
+                        highlight: listener.hasUpstreamConnection ? FocusInTheme.studioGreen : Color.orange
+                    )
+                    relayStatTile(
+                        label: "下游分發",
+                        value: "\(listener.relayDownstreamCount) 台學生機",
+                        highlight: FocusInTheme.studioTextPrimary
+                    )
+                    relayStatTile(
+                        label: "監聽埠號",
+                        value: "\(listener.localIP):\(listener.listeningPort)",
+                        highlight: FocusInTheme.studioTextPrimary
+                    )
+#if !FOCUSIN_STABLE
+                    relayStatTile(
+                        label: "轉發統計",
+                        value: "V:\(listener.relayForwardedVideoCount) · A:\(listener.relayForwardedAudioCount) · IDR:\(listener.relayCachedIDRCount)",
+                        highlight: Color(red: 0.4, green: 0.75, blue: 1.0)
+                    )
+#else
+                    relayStatTile(
+                        label: "轉發統計",
+                        value: "V:\(listener.relayForwardedVideoCount) · IDR:\(listener.relayCachedIDRCount)",
+                        highlight: Color(red: 0.4, green: 0.75, blue: 1.0)
+                    )
+#endif
+                }
+            }
+        }
+        .padding(16)
+        .background(FocusInTheme.studioCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(listener.isRelayMode ? Color(red: 0.56, green: 0.30, blue: 0.96).opacity(0.45) : FocusInTheme.studioLine, lineWidth: 1)
+        )
+    }
+
+    private func relayStatTile(label: String, value: String, highlight: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(FocusInTheme.studioTextSecondary)
+            Text(value)
+                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .foregroundStyle(highlight)
+                .lineLimit(1)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.03), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     /// 待命狀態之雷達氛圍圖形
@@ -656,6 +835,128 @@ struct DeltaStudentStudioView: View {
                     .stroke(FocusInTheme.studioLine, lineWidth: 1)
             )
 
+            // 教室 PIN、TLS-PSK 加密與組播群組設定卡片
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(FocusInTheme.studioGreen)
+                        Text("教室安全配對與組播設定 (CLASSROOM AUTH & MULTICAST)")
+                            .font(.system(size: 11, weight: .bold))
+                            .kerning(1.2)
+                            .foregroundStyle(FocusInTheme.studioTextSecondary)
+                    }
+                    Spacer()
+                    if ClassroomAuth.isTLSEnabled {
+                        Text("TLS-PSK")
+                            .font(.system(size: 10, weight: .bold, design: .monospaced))
+                            .foregroundStyle(FocusInTheme.studioGreen)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(FocusInTheme.studioGreen.opacity(0.14), in: Capsule())
+                    }
+                }
+
+                Text("設定與教師端一致的教室 PIN（HMAC-SHA256 抗偽造）與 TLS-PSK 加密開關，並可自訂 UDP 組播群組 IP 以避免相鄰教室干擾。")
+                    .font(.system(size: 12))
+                    .foregroundStyle(FocusInTheme.studioTextSecondary)
+
+                HStack(spacing: 8) {
+                    SecureField("教室 PIN（須與教師端相同，留空為開放模式）", text: $classroomPINInput)
+                        .textFieldStyle(.plain)
+                        .padding(10)
+                        .background(FocusInTheme.studioCardHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(FocusInTheme.studioLine, lineWidth: 1))
+
+                    Button("套用 PIN") {
+                        let trimmed = classroomPINInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                        ClassroomAuth.classroomPIN = trimmed.isEmpty ? nil : trimmed
+                        if trimmed.isEmpty {
+                            tlsEnabled = false
+                            ClassroomAuth.isTLSEnabled = false
+                            networkSecurityStatus = "✓ 已清除教室 PIN"
+                        } else {
+                            networkSecurityStatus = "✓ 已套用教室 PIN（重啟 App 或重新連線生效）"
+                        }
+                    }
+                    .controlSize(.small)
+
+                    Button("清除") {
+                        classroomPINInput = ""
+                        ClassroomAuth.classroomPIN = nil
+                        tlsEnabled = false
+                        ClassroomAuth.isTLSEnabled = false
+                        networkSecurityStatus = "✓ 已關閉教室 PIN 與 TLS"
+                    }
+                    .controlSize(.small)
+                }
+
+                Toggle(isOn: Binding(
+                    get: { tlsEnabled },
+                    set: { on in
+                        tlsEnabled = on
+                        ClassroomAuth.isTLSEnabled = on
+                        networkSecurityStatus = on ? "✓ 已啟用 TLS-PSK 端到端加密" : "✓ 已關閉 TLS 加密"
+                    }
+                )) {
+                    Text("啟用零憑證 TLS-PSK 端到端加密（AES-128-GCM，需先設定教室 PIN）")
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(ClassroomAuth.isEnabled ? FocusInTheme.studioTextPrimary : FocusInTheme.studioTextSecondary)
+                }
+                .toggleStyle(.switch)
+                .disabled(!ClassroomAuth.isEnabled)
+
+                if !networkSecurityStatus.isEmpty {
+                    Text(networkSecurityStatus)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(FocusInTheme.studioGreen)
+                }
+
+                Divider().background(FocusInTheme.studioLine)
+
+                HStack(spacing: 8) {
+                    TextField("組播群組 IP（預設 239.255.42.99）", text: $multicastGroupInput)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 12, design: .monospaced))
+                        .padding(10)
+                        .background(FocusInTheme.studioCardHover, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(FocusInTheme.studioLine, lineWidth: 1))
+
+                    Button("套用群組") {
+                        let trimmed = multicastGroupInput.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let parsed = inet_addr(trimmed)
+                        let firstOctet = UInt32(bigEndian: parsed) >> 24
+                        if parsed != INADDR_NONE && firstOctet >= 224 && firstOctet <= 239 {
+                            UserDefaults.standard.set(trimmed, forKey: "focusin.multicast.group")
+                            multicastStatus = "✓ 已設定組播群組：\(trimmed)"
+                        } else {
+                            multicastStatus = "⚠️ 請輸入有效 IPv4 組播位址（224.x.x.x – 239.x.x.x）"
+                        }
+                    }
+                    .controlSize(.small)
+
+                    Button("預設") {
+                        UserDefaults.standard.removeObject(forKey: "focusin.multicast.group")
+                        multicastGroupInput = MulticastTransport.group
+                        multicastStatus = "✓ 已恢復預設 239.255.42.99"
+                    }
+                    .controlSize(.small)
+                }
+
+                if !multicastStatus.isEmpty {
+                    Text(multicastStatus)
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(multicastStatus.hasPrefix("✓") ? FocusInTheme.studioGreen : .orange)
+                }
+            }
+            .padding(18)
+            .background(FocusInTheme.studioCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(FocusInTheme.studioLine, lineWidth: 1)
+            )
+
             // 退出保護說明卡片
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
@@ -872,7 +1173,7 @@ struct DeltaStudentStudioView: View {
                         .padding(12)
                     }
                     .frame(maxHeight: 180)
-                    .onChange(of: listener.log.count) { _ in
+                    .onChange(of: listener.log.count) {
                         if let last = listener.log.indices.last {
                             proxy.scrollTo(last, anchor: .bottom)
                         }
@@ -932,7 +1233,7 @@ struct DeltaStudentStudioView: View {
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .foregroundStyle(FocusInTheme.studioTextPrimary)
 
-                    Text("v1.5.11-delta · Native macOS Classroom Receiver")
+                    Text("v\(UpdateChecker.localDisplayVersion) · Native macOS Classroom Receiver")
                         .font(.system(size: 12.5, weight: .medium))
                         .foregroundStyle(FocusInTheme.studioTextSecondary)
                 }
@@ -994,9 +1295,11 @@ struct DeltaStudentStudioView: View {
                     HStack(spacing: 0) {
                         channelButton(title: "正式版 (Stable)", isSelected: updateChannel.contains("Stable")) {
                             updateChannel = "正式版 (Stable)"
+                            UpdateChecker.setPreferredChannel(.stable)
                         }
                         channelButton(title: "預覽版 (Beta) ◆", isSelected: updateChannel.contains("Beta")) {
                             updateChannel = "預覽版 (Beta) ◆"
+                            UpdateChecker.setPreferredChannel(.preview)
                         }
                     }
                     .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -1227,13 +1530,14 @@ struct DeltaStudentStudioView: View {
             passwordError = "兩次輸入的密碼不一致"
             return
         }
+        let hadPassword = KioskConfig.hasAdminPassword
         do {
             try KioskConfig.setAdminPassword(
                 newPassword,
-                oldPassword: KioskConfig.hasAdminPassword ? oldPassword : nil
+                oldPassword: hadPassword ? oldPassword : nil
             )
             passwordSaved = true
-            passwordError = KioskConfig.hasAdminPassword
+            passwordError = hadPassword
                 ? "✓ 密碼已變更（雜湊儲存，僅用於本地緊急解鎖）"
                 : "✓ 密碼已保存（雜湊儲存，僅用於本地緊急解鎖）"
             oldPassword = ""

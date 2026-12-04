@@ -1,0 +1,13 @@
+=== GOAL 2 EVIDENCE: MODERN REDESIGN ===
+1. Typography & Hierarchy:
+   - Hero title refined with text-wrap: balance and tighter tracking
+   - Apple-style bento card elevation with --shadow-card and --shadow-hover
+   - Subtitle, CTA buttons, and status indicators aligned
+2. Visual QA:
+   - Browser rendered hero section at 1440x900 resolution
+   - Screenshot saved at source/web/site/_shots/hero_1440_redesign.png (2.3 MB)
+3. DOM Computed Properties (via Bun.WebView):
+   - accent: #D71920
+   - bgSoft: #f6f6f7
+   - eyebrowFont: 11px
+   - eyebrowLetterSpacing: 1.32px

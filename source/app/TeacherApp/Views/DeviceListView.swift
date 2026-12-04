@@ -168,7 +168,7 @@ struct DeviceListView: View {
             VStack(alignment: .leading, spacing: 6) {
                 FocusInTheme.sectionLabel("Log")
                 ScrollView {
-                    ForEach(viewModel.log, id: \.self) { line in
+                    ForEach(Array(viewModel.log.enumerated()), id: \.offset) { _, line in
                         Text(line)
                             .font(.system(size: 11))
                             .foregroundStyle(.secondary)

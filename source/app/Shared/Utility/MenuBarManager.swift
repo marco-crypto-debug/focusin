@@ -38,7 +38,9 @@ final class MenuBarManager: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        guard let items = menuBuilder?().items else { return }
+        guard let builtMenu = menuBuilder?() else { return }
+        let items = builtMenu.items
+        builtMenu.removeAllItems()
         for item in items {
             menu.addItem(item)
         }

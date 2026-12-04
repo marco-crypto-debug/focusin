@@ -16,3 +16,5 @@ package-lock.json
 source/web/site/_shots/
 source/web/site/_backup/
 .wrangler/
+.env
+.env.local

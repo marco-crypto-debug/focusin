@@ -1,5 +1,412 @@
 import AppKit
+import CoreGraphics
 import Foundation
+import ImageIO
+import Network
+
+/// 非隔離（Non-isolated）串行視訊接收與硬體解碼管線：
+/// 保證所有單播 / 組播 H.264 影格嚴格按序送入 VideoToolbox 硬解，杜絕主執行緒跳轉與併發亂序花屏，
+/// 並以 `VTCreateCGImageFromCVPixelBuffer`（~0.02ms）直推 CoreAnimation 圖層。
+final class StudentVideoPipeline {
+    private enum StreamMode {
+        case none
+        case unicast
+        case multicast
+    }
+
+    private struct TimedVideoFrame {
+        let image: CGImage
+        let timestampUs: UInt64
+        let kioskGen: UInt64
+        let pipelineGen: UInt64
+    }
+
+    private let decodeQueue = DispatchQueue(label: "focusin.student.videodecode", qos: .userInteractive)
+    private let decoder = H264Decoder()
+    private let multicastVideo = MulticastTransport()
+    private let stateLock = NSLock()
+    private var _generation: UInt64 = 0
+    private var _isAcceptingFrames = false
+    private var activeMode: StreamMode = .none
+    private var hasValidReference = false
+    private var isActive = false
+    private var droppedPFramesWithoutRef = 0
+    private var lastKeyframeRequestTime: CFTimeInterval = 0
+    private let keyframeRequestCooldown: CFTimeInterval = 1.5
+    private let deliveryGenerationProvider: () -> UInt64
+    private let audioClockProvider: () -> UInt64?
+    private let onDecodedImage: (CGImage, UInt64) -> Void
+    var onFirstFrameArrived: (() -> Void)?
+    var onKeyframeNeeded: (() -> Void)?
+
+    // A/V 唇音同步定時呈現佇列（僅在 decodeQueue 存取，最多暫存 8 幀，±12ms 精準對齊喇叭播放時鐘）
+    private var activeDecodingTimestampUs: UInt64 = 0
+    private var pendingTimedFrames: [TimedVideoFrame] = []
+    private var syncTimer: DispatchSourceTimer?
+    private let maxSyncQueueFrames = 8
+    private let syncToleranceUs: Int64 = 12_000
+    private let maxSyncHoldUs: Int64 = 220_000
+
+    init(deliveryGenerationProvider: @escaping () -> UInt64,
+         audioClockProvider: @escaping () -> UInt64? = { nil },
+         onDecodedImage: @escaping (CGImage, UInt64) -> Void) {
+        self.deliveryGenerationProvider = deliveryGenerationProvider
+        self.audioClockProvider = audioClockProvider
+        self.onDecodedImage = onDecodedImage
+        decoder.onDecodeError = { [weak self] in
+            // 若組播偶發丟包或解碼異常導致參考幀損壞，立即暫停後續 P 幀渲染、請求補發關鍵幀並等待下一個關鍵幀無痕自愈
+            self?.decodeQueue.async {
+                guard let self else { return }
+                self.hasValidReference = false
+                self.droppedPFramesWithoutRef = 0
+                self.maybeRequestKeyframe()
+            }
+        }
+    }
+
+    private func currentGeneration() -> (gen: UInt64, accepting: Bool) {
+        stateLock.lock()
+        let result = (_generation, _isAcceptingFrames)
+        stateLock.unlock()
+        return result
+    }
+
+    private func setAccepting(_ accepting: Bool) -> UInt64 {
+        stateLock.lock()
+        _isAcceptingFrames = accepting
+        let gen = _generation
+        stateLock.unlock()
+        return gen
+    }
+
+    private func bumpGeneration(accepting: Bool) -> UInt64 {
+        stateLock.lock()
+        _generation &+= 1
+        _isAcceptingFrames = accepting
+        let gen = _generation
+        stateLock.unlock()
+        return gen
+    }
+
+    private func maybeRequestKeyframe() {
+        guard isActive, currentGeneration().accepting else { return }
+        let now = CACurrentMediaTime()
+        if lastKeyframeRequestTime > 0 && (now - lastKeyframeRequestTime) < keyframeRequestCooldown {
+            return
+        }
+        lastKeyframeRequestTime = now
+        onKeyframeNeeded?()
+    }
+
+    /// 依喇叭當前音訊時鐘決定立即渲染或精準延遲呈現（無聲音時自動零延遲直出）。
+    private func scheduleOrDeliverSyncedFrame(_ cg: CGImage, timestampUs: UInt64, kioskGen: UInt64, pipelineGen: UInt64) {
+        guard currentGeneration().gen == pipelineGen else { return }
+        guard timestampUs > 0, let audioClockUs = audioClockProvider() else {
+            if !pendingTimedFrames.isEmpty {
+                clearSyncQueueLocked()
+            }
+            onDecodedImage(cg, kioskGen)
+            return
+        }
+
+        let aheadUs = Int64(bitPattern: timestampUs &- audioClockUs)
+        if aheadUs <= syncToleranceUs || aheadUs > maxSyncHoldUs {
+            onDecodedImage(cg, kioskGen)
+            return
+        }
+
+        if pendingTimedFrames.count >= maxSyncQueueFrames {
+            pendingTimedFrames.removeFirst()
+        }
+        pendingTimedFrames.append(TimedVideoFrame(
+            image: cg,
+            timestampUs: timestampUs,
+            kioskGen: kioskGen,
+            pipelineGen: pipelineGen
+        ))
+        armSyncTimerLocked()
+    }
+
+    private func armSyncTimerLocked() {
+        guard syncTimer == nil else { return }
+        let timer = DispatchSource.makeTimerSource(queue: decodeQueue)
+        timer.schedule(deadline: .now() + .milliseconds(4), repeating: .milliseconds(4), leeway: .milliseconds(1))
+        timer.setEventHandler { [weak self] in
+            self?.drainTimedFramesLocked()
+        }
+        syncTimer = timer
+        timer.resume()
+    }
+
+    private func drainTimedFramesLocked() {
+        guard !pendingTimedFrames.isEmpty else {
+            syncTimer?.cancel()
+            syncTimer = nil
+            return
+        }
+        let state = currentGeneration()
+        guard isActive && state.accepting else {
+            clearSyncQueueLocked()
+            return
+        }
+        guard let audioClockUs = audioClockProvider() else {
+            if let latest = pendingTimedFrames.last, latest.pipelineGen == state.gen {
+                onDecodedImage(latest.image, latest.kioskGen)
+            }
+            clearSyncQueueLocked()
+            return
+        }
+
+        var latestReady: TimedVideoFrame? = nil
+        while let head = pendingTimedFrames.first {
+            if head.pipelineGen != state.gen {
+                pendingTimedFrames.removeFirst()
+                continue
+            }
+            let aheadUs = Int64(bitPattern: head.timestampUs &- audioClockUs)
+            if aheadUs <= syncToleranceUs || aheadUs > maxSyncHoldUs {
+                latestReady = pendingTimedFrames.removeFirst()
+            } else {
+                break
+            }
+        }
+        if let ready = latestReady {
+            onDecodedImage(ready.image, ready.kioskGen)
+        }
+        if pendingTimedFrames.isEmpty {
+            syncTimer?.cancel()
+            syncTimer = nil
+        }
+    }
+
+    private func clearSyncQueueLocked() {
+        pendingTimedFrames.removeAll(keepingCapacity: true)
+        syncTimer?.cancel()
+        syncTimer = nil
+    }
+
+    func startUnicast() {
+        let gen = setAccepting(true)
+        let kioskGen = deliveryGenerationProvider()
+        decodeQueue.async { [weak self] in
+            guard let self, self.currentGeneration().gen == gen else { return }
+            if self.isActive && self.activeMode == .unicast {
+                return
+            }
+            self.clearSyncQueueLocked()
+            self.multicastVideo.stop()
+            self.activeMode = .unicast
+            self.hasValidReference = false
+            self.droppedPFramesWithoutRef = 0
+            self.lastKeyframeRequestTime = 0
+            self.isActive = true
+            self.decoder.start { [weak self] pixelBuffer in
+                guard let self, self.currentGeneration().gen == gen else { return }
+                if let cg = H264Decoder.makeCGImage(from: pixelBuffer) {
+                    self.scheduleOrDeliverSyncedFrame(cg, timestampUs: self.activeDecodingTimestampUs, kioskGen: kioskGen, pipelineGen: gen)
+                }
+            }
+        }
+    }
+
+    func startMulticast() {
+        let gen = setAccepting(true)
+        let kioskGen = deliveryGenerationProvider()
+        decodeQueue.async { [weak self] in
+            guard let self, self.currentGeneration().gen == gen else { return }
+            if self.isActive && self.activeMode == .multicast {
+                return
+            }
+            self.clearSyncQueueLocked()
+            self.multicastVideo.stop()
+            self.activeMode = .multicast
+            self.hasValidReference = false
+            self.droppedPFramesWithoutRef = 0
+            self.lastKeyframeRequestTime = 0
+            self.isActive = true
+            self.decoder.start { [weak self] pixelBuffer in
+                guard let self, self.currentGeneration().gen == gen else { return }
+                if let cg = H264Decoder.makeCGImage(from: pixelBuffer) {
+                    self.scheduleOrDeliverSyncedFrame(cg, timestampUs: self.activeDecodingTimestampUs, kioskGen: kioskGen, pipelineGen: gen)
+                }
+            }
+            self.multicastVideo.startReceiver(port: MulticastTransport.videoPort, ifaceIP: nil) { [weak self] data in
+                self?.ingestFrame(data)
+            }
+        }
+    }
+
+    func ingestFrame(_ frameData: Data, timestampUs explicitTimestampUs: UInt64 = 0) {
+        let queuedGen = currentGeneration().gen
+        let kioskGen = deliveryGenerationProvider()
+        decodeQueue.async { [weak self] in
+            guard let self, !frameData.isEmpty else { return }
+            let state = self.currentGeneration()
+            guard state.gen == queuedGen else { return }
+
+            // 若封包帶有 FZT2 標頭（單播／中繼／組播統一時間戳），自動拆包取得精準採集時間戳與內層 FZHV
+            let effectiveData: Data
+            let frameTimestampUs: UInt64
+            if let fzt2 = RelayFramePacket.unpack(frameData) {
+                effectiveData = fzt2.innerFZHV
+                frameTimestampUs = explicitTimestampUs > 0 ? explicitTimestampUs : fzt2.timestampUs
+            } else {
+                effectiveData = frameData
+                frameTimestampUs = explicitTimestampUs
+            }
+
+            let unpacked = MulticastTransport.unpackH264Frame(effectiveData)
+            let isJPEG = unpacked == nil && effectiveData.count > 2 &&
+                effectiveData[effectiveData.startIndex] == 0xFF && effectiveData[effectiveData.startIndex + 1] == 0xD8
+
+            // 容錯：若影格比 streamStart JSON 早幾毫秒抵達，僅在收到關鍵幀/獨立幀時自動啟動解碼器，防止停播後殘餘 P 幀誤重啟
+            if !self.isActive {
+                guard (unpacked?.key == true) || isJPEG else { return }
+                let gen = self.setAccepting(true)
+                self.activeMode = .unicast
+                self.isActive = true
+                self.hasValidReference = false
+                self.droppedPFramesWithoutRef = 0
+                self.lastKeyframeRequestTime = 0
+                self.decoder.start { [weak self] pixelBuffer in
+                    guard let self, self.currentGeneration().gen == gen else { return }
+                    if let cg = H264Decoder.makeCGImage(from: pixelBuffer) {
+                        self.scheduleOrDeliverSyncedFrame(cg, timestampUs: self.activeDecodingTimestampUs, kioskGen: kioskGen, pipelineGen: gen)
+                    }
+                }
+                self.onFirstFrameArrived?()
+            } else {
+                guard state.accepting else { return }
+            }
+
+            if let h264 = unpacked {
+                if !self.hasValidReference && !h264.key {
+                    self.droppedPFramesWithoutRef += 1
+                    if self.droppedPFramesWithoutRef >= 3 {
+                        self.maybeRequestKeyframe()
+                    }
+                    return
+                }
+                if h264.key {
+                    self.hasValidReference = true
+                    self.droppedPFramesWithoutRef = 0
+                }
+                self.activeDecodingTimestampUs = frameTimestampUs
+                self.decoder.decode(h264.annexB, isKeyframe: h264.key, sps: h264.sps, pps: h264.pps)
+            } else if isJPEG {
+                if let source = CGImageSourceCreateWithData(effectiveData as CFData, nil),
+                   let cg = CGImageSourceCreateImageAtIndex(source, 0, nil) {
+                    guard self.currentGeneration().accepting else { return }
+                    self.scheduleOrDeliverSyncedFrame(cg, timestampUs: frameTimestampUs, kioskGen: kioskGen, pipelineGen: queuedGen)
+                }
+            }
+        }
+    }
+
+    func stop() {
+        _ = bumpGeneration(accepting: false)
+        decodeQueue.async { [weak self] in
+            guard let self else { return }
+            self.clearSyncQueueLocked()
+            self.isActive = false
+            self.activeMode = .none
+            self.hasValidReference = false
+            self.droppedPFramesWithoutRef = 0
+            self.lastKeyframeRequestTime = 0
+            self.activeDecodingTimestampUs = 0
+            self.multicastVideo.stop()
+            self.decoder.stop()
+        }
+    }
+}
+
+struct StudentLaunchOptions {
+    let studentName: String?
+    let port: UInt16
+    let hasExplicitPort: Bool
+    let relayPort: UInt16?
+    let isRelay: Bool
+    let relayDualDisplay: Bool
+    let downstreamEndpoints: [(host: String, port: UInt16)]
+    let upstreamEndpoint: (host: String, port: UInt16)?
+
+    private static func value(for flag: String, in args: [String]) -> String? {
+        if let idx = args.firstIndex(of: flag), idx + 1 < args.count {
+            return args[idx + 1]
+        }
+        return nil
+    }
+
+    private static func parseHostPort(_ raw: String) -> (host: String, port: UInt16)? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if trimmed.hasPrefix("["), let closeIdx = trimmed.firstIndex(of: "]") {
+            let host = String(trimmed[trimmed.index(after: trimmed.startIndex)..<closeIdx])
+            let after = trimmed[trimmed.index(after: closeIdx)...]
+            if after.hasPrefix(":"), let port = UInt16(after.dropFirst()), port > 0 {
+                return (host, port)
+            }
+            return nil
+        }
+        guard let colon = trimmed.lastIndex(of: ":") else { return nil }
+        let host = String(trimmed[..<colon])
+        let portStr = String(trimmed[trimmed.index(after: colon)...])
+        guard !host.isEmpty, let port = UInt16(portStr), port > 0 else { return nil }
+        return (host, port)
+    }
+
+    static func fromCommandLine(_ args: [String] = CommandLine.arguments) -> StudentLaunchOptions {
+        let studentName = value(for: "--student-name", in: args).flatMap { $0.isEmpty ? nil : $0 }
+        let explicitPort = value(for: "--port", in: args).flatMap { UInt16($0) }
+        let relayPort = value(for: "--relay-port", in: args).flatMap { UInt16($0) }
+        let effectivePort = explicitPort ?? relayPort ?? PeerTransport.defaultPort
+        let isRelay = args.contains("--relay")
+        let dualDisplay = args.contains("--relay-dual-display")
+
+        var downstreams: [(host: String, port: UInt16)] = []
+        let downstreamRaw = value(for: "--relay-downstream", in: args) ?? value(for: "--downstream", in: args)
+        if let downstreamRaw {
+            for token in downstreamRaw.split(separator: ",") {
+                if let parsed = parseHostPort(String(token)) {
+                    downstreams.append(parsed)
+                }
+            }
+        }
+        let upstream = value(for: "--upstream", in: args).flatMap { parseHostPort($0) }
+
+        return StudentLaunchOptions(
+            studentName: studentName,
+            port: effectivePort,
+            hasExplicitPort: explicitPort != nil,
+            relayPort: relayPort,
+            isRelay: isRelay,
+            relayDualDisplay: dualDisplay,
+            downstreamEndpoints: downstreams,
+            upstreamEndpoint: upstream
+        )
+    }
+}
+
+private final class DualDisplayFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var enabled: Bool
+
+    init(_ initial: Bool) {
+        self.enabled = initial
+    }
+
+    func get() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return enabled
+    }
+
+    func set(_ value: Bool) {
+        lock.lock()
+        enabled = value
+        lock.unlock()
+    }
+}
 
 /// 學生端核心：公布 Bonjour 服務、接受教師連線、分發命令並觸發本機系統動作。
 @MainActor
@@ -22,35 +429,195 @@ final class CommandListener: ObservableObject {
     @Published var stagedUpdateAppURL: URL? = nil
     /// 自動更新檢查結果（非 nil 代表 GitHub 有新版本）。
     @Published var updateAvailable: UpdateChecker.UpdateInfo?
+    /// SoundCast v2 即時音訊接收與播放遙測
+    @Published var isReceivingAudio: Bool = false
+    @Published var audioOutputLevel: Float = 0
+    @Published var audioPacketsReceived: UInt64 = 0
+
+    // MARK: - 中繼模式狀態
+    @Published var isRelayMode: Bool = false
+    @Published var isRelayDualDisplay: Bool = false
+    @Published var hasUpstreamConnection: Bool = false
+    @Published var upstreamTeacherName: String? = nil
+    @Published var relayDownstreamCount: Int = 0
+    @Published var relayDownstreamNames: [String] = []
+    @Published var relayForwardedVideoCount: UInt64 = 0
+    @Published var relayForwardedAudioCount: UInt64 = 0
+    @Published var relayCachedIDRCount: Int = 0
+    @Published var activeStreamTier: StreamTier = .primary
+    @Published var listeningPort: UInt16 = PeerTransport.defaultPort
 
     private var advertiser: PeerAdvertiser?
+    private var relayDownstreamAdvertiser: PeerAdvertiser?
     private var connections: [PeerConnection] = []
+    private var explicitUpstreamPeer: PeerConnection?
     private var wiFiMonitor: WiFiMonitor?
-#if !FOCUSIN_STABLE
     /// 教師為廣播開闢的「音訊專屬通道」（hello payload = "audio"），不計入教師連線數。
     private var audioPeers: [PeerConnection] = []
     private let kiosk = KioskModeController.shared
     private let audio = BroadcastAudioPlayer()
-#else
-    private let kiosk = KioskModeController.shared
+#if !FOCUSIN_STABLE
+    private let soundCastPlayer = SoundCastPlayer()
 #endif
+    private let videoPipeline: StudentVideoPipeline
+    private let multicastAudio = MulticastTransport()
+    private let customPort: UInt16?
+    private let launchOptions: StudentLaunchOptions
+    private let relayEngine: RelayEngine
+    private let dualDisplayFlag: DualDisplayFlag
+    private var streamKeepAliveEngaged = false
 
     private var deviceID: String {
+        Self.resolveDeviceID(studentName: launchOptions.studentName)
+    }
+
+    private static func resolveDeviceID(studentName: String?) -> String {
+        if let customName = studentName, !customName.isEmpty {
+            return "sim-\(customName)"
+        }
         if let id = UserDefaults.standard.string(forKey: "student.deviceID") { return id }
         let id = UUID().uuidString
         UserDefaults.standard.set(id, forKey: "student.deviceID")
         return id
     }
 
+    private static func cliArgValue(_ flag: String) -> String? {
+        let args = CommandLine.arguments
+        if let idx = args.firstIndex(of: flag), idx + 1 < args.count {
+            return args[idx + 1]
+        }
+        return nil
+    }
+
     init() {
-        deviceName = Host.current().localizedName ?? "Mac"
+        let opts = StudentLaunchOptions.fromCommandLine()
+        self.launchOptions = opts
+
+        let resolvedName: String
+        if let customName = opts.studentName, !customName.isEmpty {
+            resolvedName = customName
+        } else {
+            resolvedName = Host.current().localizedName ?? "Mac"
+        }
+        self.deviceName = resolvedName
+        self.customPort = opts.port
+        self.listeningPort = opts.port
+        self.isRelayMode = opts.isRelay
+        self.isRelayDualDisplay = opts.relayDualDisplay
+        self.dualDisplayFlag = DualDisplayFlag(opts.relayDualDisplay)
+
+        let resolvedID = Self.resolveDeviceID(studentName: opts.studentName)
+        self.relayEngine = RelayEngine(nodeID: resolvedID, nodeName: resolvedName)
+
+        let kioskRef = kiosk
+#if !FOCUSIN_STABLE
+        let syncSoundCastRef = soundCastPlayer
+        self.videoPipeline = StudentVideoPipeline(
+            deliveryGenerationProvider: { kioskRef.currentDeliveryGeneration() },
+            audioClockProvider: { syncSoundCastRef.currentAudioClockUs() },
+            onDecodedImage: { cg, gen in
+                kioskRef.deliverDecodedCGImage(cg, generation: gen)
+            }
+        )
+#else
+        self.videoPipeline = StudentVideoPipeline(
+            deliveryGenerationProvider: { kioskRef.currentDeliveryGeneration() },
+            onDecodedImage: { cg, gen in
+                kioskRef.deliverDecodedCGImage(cg, generation: gen)
+            }
+        )
+#endif
+
         kiosk.onLockStateChanged = { [weak self] locked in
             Task { @MainActor in self?.isLocked = locked }
         }
         kiosk.onLog = { [weak self] msg in
             Task { @MainActor in self?.appendLog(msg) }
         }
+        videoPipeline.onFirstFrameArrived = { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.isBroadcasting = true
+                self.engageStreamKeepAliveIfNeeded()
+            }
+        }
+        videoPipeline.onKeyframeNeeded = { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.sendKeyframeRequestToTeacher()
+            }
+        }
+#if !FOCUSIN_STABLE
+        soundCastPlayer.onTelemetry = { [weak self] active, peak, packets in
+            Task { @MainActor in
+                guard let self else { return }
+                self.isReceivingAudio = active
+                self.audioOutputLevel = peak
+                self.audioPacketsReceived = packets
+            }
+        }
+#endif
+
+        let pipelineRef = videoPipeline
+        let dualFlagRef = dualDisplayFlag
+#if !FOCUSIN_STABLE
+        let soundCastRef = soundCastPlayer
+#endif
+        relayEngine.onLocalFrame = { fzhvData in
+            guard dualFlagRef.get() else { return }
+            pipelineRef.ingestFrame(fzhvData)
+        }
+#if !FOCUSIN_STABLE
+        relayEngine.onLocalSoundCast = { packetData in
+            guard dualFlagRef.get() else { return }
+            soundCastRef.receive(packetData: packetData)
+        }
+#endif
+        relayEngine.onUpstreamCommand = { [weak self] message in
+            Task { @MainActor [weak self] in
+                guard let self, self.isRelayMode, self.isRelayDualDisplay else { return }
+                self.applyDualDisplayUpstreamCommand(message)
+            }
+        }
+        relayEngine.onTopologyChanged = { [weak self] _, _ in
+            Task { @MainActor [weak self] in
+                self?.refreshRelayPublishedState()
+            }
+        }
+        relayEngine.onTelemetry = { [weak self] snap in
+            Task { @MainActor [weak self] in
+                self?.refreshRelayPublishedState(from: snap)
+            }
+        }
+        relayEngine.onLog = { [weak self] text in
+            Task { @MainActor [weak self] in
+                self?.appendLog(text)
+            }
+        }
+
+        if opts.isRelay {
+            relayEngine.setListenPort(opts.port)
+            relayEngine.start()
+        }
+
         startService()
+
+        if let actual = advertiser?.actualPort {
+            listeningPort = actual
+            relayEngine.setListenPort(actual)
+        }
+
+        if opts.isRelay {
+            startSecondaryRelayAdvertiserIfNeeded()
+            for target in opts.downstreamEndpoints {
+                relayEngine.connectDownstream(host: target.host, port: target.port)
+            }
+            if let upstream = opts.upstreamEndpoint {
+                relayEngine.connectUpstream(host: upstream.host, port: upstream.port)
+            }
+        } else if let upstream = opts.upstreamEndpoint {
+            connectToExplicitUpstream(host: upstream.host, port: upstream.port)
+        }
+
         checkForUpdates()
         startWiFiMonitoring()
     }
@@ -70,7 +637,6 @@ final class CommandListener: ObservableObject {
         log.removeAll()
     }
 
-    /// 啟動時自動檢查 GitHub 新版本；偵測到更新時在狀態視窗提示。
     private func checkForUpdates() {
         UpdateChecker.checkForUpdate { [weak self] info, _ in
             guard let self, let info else { return }
@@ -79,7 +645,6 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    /// 手動重新檢查更新（UI 按鈕）。
     func checkForUpdatesManually() {
         isCheckingUpdate = true
         updateCheckStatusText = "正在檢查更新…"
@@ -101,7 +666,6 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    /// 開始下載更新並就地準備（無需手動拖拽安裝，重啟即可套用）
     func startInPlaceUpdate() {
         guard let info = updateAvailable, let url = URL(string: info.url), !isDownloadingUpdate else { return }
         isDownloadingUpdate = true
@@ -126,7 +690,6 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    /// 立即重啟套用更新
     func restartAndApplyUpdate() {
         guard let staged = stagedUpdateAppURL else { return }
         appendLog("正在啟動就地更新腳本並重啟...")
@@ -137,64 +700,264 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    // MARK: - 服務
+    // MARK: - 服務與中繼模式切換
 
     private func startService() {
         do {
-            let advertiser = PeerAdvertiser(serviceName: deviceName)
+            let role: PeerNodeRole = isRelayMode ? .relay : .student
+            let advertiser = PeerAdvertiser(
+                serviceName: deviceName,
+                preferredPort: customPort,
+                role: role,
+                nodeID: deviceID
+            )
             try advertiser.start { [weak self] rawConnection in
-                guard let self else {
-                    rawConnection.cancel()
-                    return
-                }
-                let peer = PeerConnection(accepted: rawConnection)
-                peer.onCommand = { message in
-                    Task { @MainActor in self.handle(message, from: peer) }
-                }
-                peer.onFrame = { [weak self] frameData in
-                    DispatchQueue.global(qos: .userInteractive).async {
-                        guard let self,
-                              let frame = MulticastTransport.unpackH264Frame(frameData) else { return }
-                        self.decodeH264(frame)
+                Task { @MainActor [weak self] in
+                    guard let self else {
+                        rawConnection.cancel()
+                        return
                     }
-                }
-#if !FOCUSIN_STABLE
-                peer.onAirPlayAudio = { [weak self] packet in
-                    self?.audio.playAirPlay(packet: packet)
-                }
-#endif
-                peer.onConnectionLost = {
-                    Task { @MainActor in
-#if !FOCUSIN_STABLE
-                        if self.audioPeers.contains(where: { $0 === peer }) {
-                            self.audioPeers.removeAll { $0 === peer }
-                        } else {
-                            self.connections.removeAll { $0 === peer }
-                            self.connectionCount = self.connections.count
-                            self.appendLog("教師連線已中斷")
-                        }
-#else
-                        self.connections.removeAll { $0 === peer }
-                        self.connectionCount = self.connections.count
-                        self.appendLog("教師連線已中斷")
-#endif
-                    }
-                }
-                peer.start()
-                Task { @MainActor in
-                    self.connections.append(peer)
-                    self.connectionCount = self.connections.count
-                    // 握手：學生先自我介紹
-                    peer.send(CommandMessage(type: .hello,
-                                             senderID: self.deviceID,
-                                             senderName: self.deviceName))
-                    self.appendLog("教師已連線（\(self.connectionCount) 台）")
+                    self.acceptPeerConnection(rawConnection)
                 }
             }
             self.advertiser = advertiser
-            appendLog("正在監聽 \(PeerTransport.serviceType)")
+            appendLog("正在監聽 \(PeerTransport.serviceType)（role=\(role.rawValue)）")
         } catch {
             appendLog("公布服務啟動失敗: \(error)")
+        }
+    }
+
+    private func startSecondaryRelayAdvertiserIfNeeded() {
+        guard isRelayMode,
+              let extraPort = launchOptions.relayPort,
+              extraPort > 0,
+              extraPort != listeningPort else {
+            return
+        }
+        do {
+            let extra = PeerAdvertiser(
+                serviceName: "\(deviceName)-Downlink",
+                preferredPort: extraPort,
+                role: .relay,
+                nodeID: deviceID
+            )
+            try extra.start { [weak self] rawConnection in
+                Task { @MainActor [weak self] in
+                    guard let self, self.isRelayMode else {
+                        rawConnection.cancel()
+                        return
+                    }
+                    self.relayEngine.acceptConnection(rawConnection)
+                }
+            }
+            self.relayDownstreamAdvertiser = extra
+            appendLog("中繼次要監聽埠已啟動（port=\(extraPort)）")
+        } catch {
+            appendLog("中繼次要監聽埠啟動失敗: \(error)")
+        }
+    }
+
+    private func connectToExplicitUpstream(host: String, port: UInt16) {
+        let pipelineRef = videoPipeline
+        let audioRef = audio
+#if !FOCUSIN_STABLE
+        let soundCastRef = soundCastPlayer
+#endif
+        let peer = PeerConnection(connectTo: host, port: port)
+        peer.onCommand = { [weak self, weak peer] message in
+            Task { @MainActor in
+                guard let self, let peer else { return }
+                self.handle(message, from: peer)
+            }
+        }
+        peer.onFrame = { frameData in
+            pipelineRef.ingestFrame(frameData)
+        }
+        peer.onFZT2 = { [weak self] fzt2Data in
+            guard let pkt = RelayFramePacket.unpack(fzt2Data) else { return }
+            pipelineRef.ingestFrame(pkt.innerFZHV, timestampUs: pkt.timestampUs)
+            Task { @MainActor [weak self] in
+                guard let self, self.activeStreamTier != pkt.tier else { return }
+                self.activeStreamTier = pkt.tier
+                let msg = "學生端串流層級切換 StreamTier=\(pkt.tier.label)"
+                DiagLog.log(msg)
+                self.appendLog(msg)
+            }
+        }
+#if !FOCUSIN_STABLE
+        peer.onSoundCast = { packetData in
+            soundCastRef.receive(packetData: packetData)
+        }
+#endif
+        peer.onAirPlayAudio = { packet in
+            audioRef.playAirPlay(packet: packet)
+        }
+        peer.onAudio = { pcm, format in
+            audioRef.play(pcm: pcm, format: format)
+        }
+        peer.onConnectionLost = { [weak self, weak peer] in
+            Task { @MainActor in
+                guard let self, let peer else { return }
+                self.connections.removeAll { $0 === peer }
+                if self.explicitUpstreamPeer === peer {
+                    self.explicitUpstreamPeer = nil
+                }
+                self.connectionCount = self.connections.count
+                if self.connections.isEmpty && self.isBroadcasting {
+                    self.stopAllStreams()
+                }
+            }
+        }
+        explicitUpstreamPeer = peer
+        connections.append(peer)
+        connectionCount = connections.count
+        peer.start()
+        peer.send(CommandMessage.hello(role: .student, senderID: deviceID, senderName: deviceName))
+    }
+
+    func setRelayMode(_ enabled: Bool, dualDisplay: Bool? = nil) {
+        if let dualDisplay {
+            setRelayDualDisplay(dualDisplay)
+        }
+        guard enabled != isRelayMode else { return }
+        isRelayMode = enabled
+
+        if enabled {
+            let oldConns = connections
+            let oldAudio = audioPeers
+            connections.removeAll()
+            audioPeers.removeAll()
+            connectionCount = 0
+            for c in oldConns {
+                c.onConnectionLost = nil
+                c.close()
+            }
+            for a in oldAudio {
+                a.onConnectionLost = nil
+                a.close()
+            }
+            if !isRelayDualDisplay {
+                stopAllStreams()
+            }
+            let effectivePort = advertiser?.actualPort ?? customPort ?? PeerTransport.defaultPort
+            listeningPort = effectivePort
+            relayEngine.setListenPort(effectivePort)
+            relayEngine.start()
+            advertiser?.updateRole(.relay, nodeID: deviceID)
+            startSecondaryRelayAdvertiserIfNeeded()
+            refreshRelayPublishedState()
+            appendLog("已切換為中繼節點模式（port=\(effectivePort)）")
+        } else {
+            relayDownstreamAdvertiser?.stop()
+            relayDownstreamAdvertiser = nil
+            relayEngine.stop()
+            hasUpstreamConnection = false
+            upstreamTeacherName = nil
+            relayDownstreamCount = 0
+            relayDownstreamNames = []
+            relayForwardedVideoCount = 0
+            relayForwardedAudioCount = 0
+            relayCachedIDRCount = 0
+            connectionCount = connections.count
+            advertiser?.updateRole(.student, nodeID: deviceID)
+            appendLog("已切回一般學生端模式")
+        }
+    }
+
+    func setRelayDualDisplay(_ enabled: Bool) {
+        isRelayDualDisplay = enabled
+        dualDisplayFlag.set(enabled)
+        if !enabled && isRelayMode {
+            stopAllStreams()
+        }
+    }
+
+    private func refreshRelayPublishedState(from snapshot: RelayEngine.TelemetrySnapshot? = nil) {
+        guard isRelayMode else { return }
+        let snap = snapshot ?? relayEngine.snapshotTelemetry()
+        let downs = relayEngine.downstreamSnapshot()
+        hasUpstreamConnection = snap.upstreamConnected
+        upstreamTeacherName = snap.upstreamConnected ? (relayEngine.currentUpstreamName() ?? "教師端") : nil
+        relayDownstreamCount = snap.downstreamCount
+        relayDownstreamNames = downs.map(\.name)
+        relayForwardedVideoCount = snap.videoFramesForwarded
+        relayForwardedAudioCount = snap.audioPacketsForwarded
+        relayCachedIDRCount = relayEngine.cachedIDRCount()
+        connectionCount = snap.upstreamConnected ? 1 : 0
+    }
+
+    func acceptPeerConnection(_ rawConnection: NWConnection) {
+        if isRelayMode {
+            relayEngine.acceptConnection(rawConnection)
+            return
+        }
+
+        let pipelineRef = videoPipeline
+        let audioRef = audio
+#if !FOCUSIN_STABLE
+        let soundCastRef = soundCastPlayer
+#endif
+        let peer = PeerConnection(accepted: rawConnection)
+        peer.onCommand = { [weak self, weak peer] message in
+            Task { @MainActor in
+                guard let self, let peer else { return }
+                self.handle(message, from: peer)
+            }
+        }
+        peer.onFrame = { frameData in
+            pipelineRef.ingestFrame(frameData)
+        }
+        peer.onFZT2 = { [weak self] fzt2Data in
+            guard let pkt = RelayFramePacket.unpack(fzt2Data) else { return }
+            pipelineRef.ingestFrame(pkt.innerFZHV, timestampUs: pkt.timestampUs)
+            Task { @MainActor [weak self] in
+                guard let self, self.activeStreamTier != pkt.tier else { return }
+                self.activeStreamTier = pkt.tier
+                let msg = "學生端串流層級切換 StreamTier=\(pkt.tier.label)"
+                DiagLog.log(msg)
+                self.appendLog(msg)
+            }
+        }
+#if !FOCUSIN_STABLE
+        peer.onSoundCast = { packetData in
+            soundCastRef.receive(packetData: packetData)
+        }
+#endif
+        peer.onAirPlayAudio = { packet in
+            audioRef.playAirPlay(packet: packet)
+        }
+        peer.onAudio = { pcm, format in
+            audioRef.play(pcm: pcm, format: format)
+        }
+        peer.onConnectionLost = { [weak self, weak peer] in
+            Task { @MainActor in
+                guard let self, let peer else { return }
+                let wasAudio = self.audioPeers.contains(where: { $0 === peer })
+                self.audioPeers.removeAll { $0 === peer }
+                self.connections.removeAll { $0 === peer }
+                self.connectionCount = self.connections.count
+                if !wasAudio {
+                    if self.connections.isEmpty && self.isBroadcasting {
+                        self.stopAllStreams()
+                    }
+                    self.appendLog("教師連線已中斷")
+                }
+            }
+        }
+        self.connections.append(peer)
+        self.connectionCount = self.connections.count
+        peer.start()
+        peer.send(CommandMessage.hello(role: .student, senderID: self.deviceID, senderName: self.deviceName))
+        self.appendLog("教師已連線（\(self.connectionCount) 台）")
+    }
+
+    private func sendKeyframeRequestToTeacher() {
+        guard isBroadcasting else { return }
+        let targets = connections.filter { !$0.isClosedState }
+        guard !targets.isEmpty else { return }
+        let msg = CommandMessage(type: .requestKeyframe, senderID: deviceID, senderName: deviceName)
+        for peer in targets {
+            peer.send(msg)
         }
     }
 
@@ -203,27 +966,30 @@ final class CommandListener: ObservableObject {
     private func handle(_ message: CommandMessage, from peer: PeerConnection) {
         switch message.type {
         case .hello:
-            // 教師端開闢音訊專屬通道：hello + "audio"，移出常規連線計數，僅用於廣播音訊
             if message.payload == "audio" {
-#if !FOCUSIN_STABLE
                 connections.removeAll { $0 === peer }
                 connectionCount = connections.count
                 if !audioPeers.contains(where: { $0 === peer }) {
                     audioPeers.append(peer)
                 }
                 appendLog("音訊通道已建立")
-#endif
             } else {
-                appendLog("收到握手（教師）")
-                peer.send(CommandMessage(type: .helloAck))
+                appendLog("收到握手（\(message.declaredRole?.rawValue ?? "教師")）")
+                peer.send(CommandMessage.helloAck(role: .student, senderID: deviceID, senderName: deviceName))
             }
 
         case .helloAck:
             break
 
+        case .relayAssign:
+            if let assign = CommandMessage.decodeJSONPayload(RelayAssignPayload.self, from: message.payload),
+               let firstTarget = assign.targets.first(where: { $0.host != nil && $0.port != nil }),
+               let host = firstTarget.host, let port = firstTarget.port {
+                connectToExplicitUpstream(host: host, port: port)
+            }
+
         case .ping:
-            // 即時延遲測量：原樣回傳時間戳
-            peer.send(CommandMessage(type: .pong, payload: message.payload))
+            peer.send(CommandMessage(type: .pong, senderID: deviceID, senderName: deviceName, payload: message.payload))
 
         case .lock:
             appendLog("收到鎖定指令")
@@ -279,7 +1045,7 @@ final class CommandListener: ObservableObject {
             }
 
         case .wipeResult:
-            break   // 教師端使用
+            break
 
         case .switchDisplay:
             if let payload = message.payload {
@@ -288,41 +1054,38 @@ final class CommandListener: ObservableObject {
 
         case .streamStart:
             isBroadcasting = true
-            kiosk.clearBroadcastImage()
-            // 防熄屏：廣播接收期間停用 idle display/system sleep，避免被投影的學生機自動熄屏
-            DisplayKeepAlive.shared.engage()
+            engageStreamKeepAliveIfNeeded()
             if message.payload == "multicast" {
-                startMulticastVideo()
-#if !FOCUSIN_STABLE
+                videoPipeline.startMulticast()
                 startMulticastAudio()
-#endif
+                appendLog("組播畫面與音訊接收已啟動（\(MulticastTransport.group):\(MulticastTransport.videoPort)）")
             } else {
-                startUnicastVideo()
-#if !FOCUSIN_STABLE
+                videoPipeline.startUnicast()
                 startUnicastAudio()
-#endif
+                appendLog("單播高清畫面接收已啟動（H.264 硬解 over WebSocket）")
             }
 
-        // 廣播幀改走二進位通道（PeerConnection.onFrame），此處不再處理 JSON 幀
         case .streamFrame:
             break
 
         case .streamStop:
-            isBroadcasting = false
-            kiosk.clearBroadcastImage()
-            DisplayKeepAlive.shared.release()
-            stopUnicastVideo()
-            stopMulticastVideo()
-#if !FOCUSIN_STABLE
-            stopUnicastAudio()
-            stopMulticastAudio()
-#endif
+            stopAllStreams()
 
-        // —— AP 組播探測 ——
+        case .requestKeyframe:
+            break
+
+        case .relayDegrade:
+            if let degrade = RelayDegradePayload.decode(from: message.payload) {
+                activeStreamTier = degrade.targetTier
+                let msg = "收到 relayDegrade 通知：StreamTier=\(degrade.targetTier.label)"
+                DiagLog.log(msg)
+                appendLog(msg)
+            }
+
         case .multicastProbeStart:
             startMulticastProbe(params: message.payload)
         case .multicastProbeReport:
-            break   // 教師端使用
+            break
         case .multicastProbeStop:
             stopMulticastProbe()
 
@@ -331,110 +1094,100 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    // MARK: - 組播畫面接收
-
-    private let multicastVideo = MulticastTransport()
-    /// 組播音訊接收（UDP 組播模式）
-    private let multicastAudio = MulticastTransport()
-    private let h264Decoder = H264Decoder()
-    private var hasDecodedFrame = false
-
-    private func startMulticastVideo() {
-        multicastVideo.stop()
-        hasDecodedFrame = false
-        h264Decoder.start { [weak self] pixelBuffer in
-            let image = Self.image(from: pixelBuffer)
-            guard let image else { return }
-            Task { @MainActor in
-                self?.kiosk.setBroadcastImage(image)
+    private func applyDualDisplayUpstreamCommand(_ message: CommandMessage) {
+        switch message.type {
+        case .lock:
+            kiosk.enterKiosk()
+        case .unlock:
+            kiosk.exitKiosk()
+        case .setBrightness:
+            if let payload = message.payload, let value = Float(payload) {
+                BrightnessManager.shared.set(value)
             }
+        case .streamStart:
+            isBroadcasting = true
+            engageStreamKeepAliveIfNeeded()
+            videoPipeline.startUnicast()
+            startUnicastAudio()
+        case .streamStop:
+            stopAllStreams()
+        default:
+            break
         }
-        multicastVideo.startReceiver(port: MulticastTransport.videoPort, ifaceIP: nil) { [weak self] data in
-            guard let self,
-                  let frame = MulticastTransport.unpackH264Frame(data) else { return }
-            if !self.hasDecodedFrame && !frame.key { return }
-            self.hasDecodedFrame = true
-            self.h264Decoder.decode(frame.annexB, isKeyframe: frame.key,
-                                    sps: frame.sps, pps: frame.pps)
-        }
-        appendLog("組播畫面接收已啟動（\(MulticastTransport.group):\(MulticastTransport.videoPort)）")
     }
 
-    private func stopMulticastVideo() {
-        multicastVideo.stop()
-        h264Decoder.stop()
-        hasDecodedFrame = false
+    private func engageStreamKeepAliveIfNeeded() {
+        guard !streamKeepAliveEngaged else { return }
+        streamKeepAliveEngaged = true
+        DisplayKeepAlive.shared.engage()
     }
 
-#if !FOCUSIN_STABLE
-    /// 啟動組播音訊接收：解包 FZAU / APAU → 餵給播放器。
+    private func releaseStreamKeepAliveIfNeeded() {
+        guard streamKeepAliveEngaged else { return }
+        streamKeepAliveEngaged = false
+        DisplayKeepAlive.shared.release()
+    }
+
+    private func stopAllStreams() {
+        isBroadcasting = false
+        isReceivingAudio = false
+        audioOutputLevel = 0
+        activeStreamTier = .primary
+        videoPipeline.stop()
+        stopMulticastAudio()
+        stopUnicastAudio()
+        kiosk.clearBroadcastImage()
+        releaseStreamKeepAliveIfNeeded()
+    }
+
+    // MARK: - 組播 / 單播音訊控制
+
     private func startMulticastAudio() {
         multicastAudio.stop()
-        multicastAudio.startReceiver(port: MulticastTransport.audioPort, ifaceIP: nil) { [weak self] data in
-            guard let self else { return }
+        let audioRef = audio
+#if !FOCUSIN_STABLE
+        soundCastPlayer.ensureStarted()
+        let soundCastRef = soundCastPlayer
+#else
+        audio.start()
+#endif
+        multicastAudio.startReceiver(port: MulticastTransport.audioPort, ifaceIP: nil) { data in
+#if !FOCUSIN_STABLE
+            if data.count >= PeerConnection.soundCastHeaderSize && data.prefix(4).elementsEqual(PeerConnection.soundCastMagic) {
+                soundCastRef.receive(packetData: data)
+                return
+            }
+#endif
             if let packet = MulticastTransport.unpackAirPlayAudio(data) {
-                self.audio.playAirPlay(packet: packet)
-            } else if let audio = MulticastTransport.unpackAudio(data) {
-                self.audio.play(pcm: audio.pcm, format: audio.format)
+                audioRef.playAirPlay(packet: packet)
+            } else if let legacy = MulticastTransport.unpackAudio(data) {
+                audioRef.play(pcm: legacy.pcm, format: legacy.format)
             }
         }
-        appendLog("組播音訊接收已啟動（\(MulticastTransport.group):\(MulticastTransport.audioPort)）")
     }
 
     private func stopMulticastAudio() {
         multicastAudio.stop()
         audio.stop()
-    }
-#endif
-
-    // MARK: - 單播畫面接收（H.264 幀走 WebSocket）
-
-    private func startUnicastVideo() {
-        multicastVideo.stop()
-        hasDecodedFrame = false
-        h264Decoder.start { [weak self] pixelBuffer in
-            let image = Self.image(from: pixelBuffer)
-            guard let image else { return }
-            Task { @MainActor in
-                self?.kiosk.setBroadcastImage(image)
-            }
-        }
-        appendLog("單播畫面接收已啟動（H.264 over WebSocket）")
-    }
-
-    private func stopUnicastVideo() {
-        h264Decoder.stop()
-        hasDecodedFrame = false
-    }
-
 #if !FOCUSIN_STABLE
+        soundCastPlayer.stopSession()
+#endif
+    }
+
     private func startUnicastAudio() {
-        audio.stop()
-        appendLog("單播音訊通道已就緒（WebSocket）")
+#if !FOCUSIN_STABLE
+        soundCastPlayer.ensureStarted()
+#endif
     }
 
     private func stopUnicastAudio() {
         audio.stop()
-    }
+#if !FOCUSIN_STABLE
+        soundCastPlayer.stopSession()
 #endif
-
-    private func decodeH264(_ frame: (annexB: Data, key: Bool, sps: Data?, pps: Data?)) {
-        if !hasDecodedFrame && !frame.key { return }
-        hasDecodedFrame = true
-        h264Decoder.decode(frame.annexB, isKeyframe: frame.key,
-                           sps: frame.sps, pps: frame.pps)
     }
 
-    /// CVPixelBuffer → NSImage（BGRA）。
-    /// 用 CIContext 同步渲染成 CGImage（拷貝像素），避免解碼 session 重用 buffer 導致引用失效。
-    private static let imageContext = CIContext(options: [.cacheIntermediates: false])
-    static func image(from pixelBuffer: CVPixelBuffer) -> NSImage? {
-        let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
-        guard let cgImage = Self.imageContext.createCGImage(ciImage, from: ciImage.extent) else { return nil }
-        return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
-    }
-
-    // MARK: - v1.5-beta AP 組播探測
+    // MARK: - AP 組播探測
 
     private let probeReceiver = MulticastTransport()
     private let probeStats = MulticastProbeStats()
@@ -444,8 +1197,9 @@ final class CommandListener: ObservableObject {
     private func startMulticastProbe(params: String?) {
         probeStats.resetForProbe()
         probeSendingPeer = connections.first
-        probeReceiver.startReceiver(port: MulticastTransport.probePort, ifaceIP: nil) { [weak self] data in
-            self?.probeStats.record(packet: data)
+        let statsRef = probeStats
+        probeReceiver.startReceiver(port: MulticastTransport.probePort, ifaceIP: nil) { data in
+            statsRef.record(packet: data)
         }
         appendLog("組播探測統計已啟動（\(MulticastTransport.group):\(MulticastTransport.probePort)）")
         probeReportTimer?.invalidate()
@@ -485,14 +1239,11 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    /// 透過 System Events 觸發關機/重新啟動（首次會彈出自動化授權；部分環境需管理員權限）。
-    /// 若 System Events 失敗，嘗試用 `shutdown` 指令（需 sudo，通常失敗），最後回報錯誤。
     private func runSystemEventScript(_ source: String) {
         var error: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&error)
         if let error {
             appendLog("系統命令執行失敗 (System Events): \(error)")
-            // Fallback 1: 嘗試透過 Finder 觸發關機/重啟
             let isShutDown = source.contains("shut down")
             let finderScript = isShutDown
                 ? "tell application \"Finder\" to shut down"
@@ -501,7 +1252,6 @@ final class CommandListener: ObservableObject {
             NSAppleScript(source: finderScript)?.executeAndReturnError(&finderError)
             if let finderError {
                 appendLog("系統命令執行失敗 (Finder): \(finderError)")
-                // Fallback 2: do shell script
                 let fallbackScript = isShutDown
                     ? "do shell script \"shutdown -h now\" with administrator privileges"
                     : "do shell script \"shutdown -r now\" with administrator privileges"
@@ -514,5 +1264,10 @@ final class CommandListener: ObservableObject {
         }
     }
 
-    private func appendLog(_ text: String) { log.append(text) }
+    private func appendLog(_ text: String) {
+        log.append(text)
+        if log.count > 200 {
+            log.removeFirst(log.count - 200)
+        }
+    }
 }

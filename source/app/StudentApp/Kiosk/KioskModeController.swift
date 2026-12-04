@@ -1,32 +1,43 @@
 import AppKit
+import QuartzCore
 import SwiftUI
 
-/// Kiosk 鎖屏控制器：
+/// Kiosk 鎖屏與高清廣播畫面控制器：
 /// - 全屏無邊框視窗覆蓋所有顯示器，層級高於選單列與 Dock
 /// - 系統級停用快捷鍵（presentationOptions）+ 事件級攔截（CGEventTap）
 /// - 緊急解鎖流程（本地管理員輸密碼，⌘⇧U 喚起）
+/// - 原生 CoreAnimation GPU 圖層直推（`CALayer.contents = CGImage`），消除每幀 SwiftUI 視圖樹重算開銷
 @MainActor
 final class KioskModeController: ObservableObject {
     static let shared = KioskModeController()
 
     @Published var isLocked = false
     @Published var unlockRequested = false
+    /// 是否目前已收到有效廣播畫面（僅在首幀到達與串流結束時切換，避免每幀觸發 SwiftUI 全量重繪）。
+    @Published var hasBroadcastFrame = false
+    /// 向下相容屬性（低頻保留首幀/清空狀態）。
     @Published var broadcastImage: NSImage?
     /// 目前是否正由 CGEventTap 攔截輸入（決定鎖屏是否提示輔助功能授權）。
     @Published var isInputBlocked = false
     /// 鎖屏上的瞬時提示訊息（如「密碼錯誤」「未設定密碼」）。
     @Published var unlockHint: String?
 
-    /// 鎖屏狀態變化通知（供 CommandListener 更新 UI）。
     var onLockStateChanged: ((Bool) -> Void)?
-    /// 日誌回呼（供 CommandListener 記錄事件）。
     var onLog: ((String) -> Void)?
 
     private var lockWindows: [NSWindow] = []
     private var relockTimer: Timer?
     private let interceptor = InputInterceptor.shared
-    /// 鎖定期間註冊的系統通知觀察者（螢幕參數變化 / 失去焦點），用於鎖屏自愈。
     private var observers: [NSObjectProtocol] = []
+
+    // MARK: - 零 SwiftUI 重繪之 GPU 圖層直推管線
+    private(set) var latestCGImage: CGImage?
+    private let videoLayers = NSHashTable<CALayer>.weakObjects()
+    private nonisolated let frameDeliveryLock = NSLock()
+    private nonisolated(unsafe) var pendingDecodedCGImage: CGImage?
+    private nonisolated(unsafe) var pendingImageGeneration: UInt64 = 0
+    private nonisolated(unsafe) var deliveryGeneration: UInt64 = 0
+    private nonisolated(unsafe) var frameDeliveryScheduled = false
 
     private init() {
         interceptor.onEmergencyUnlockRequested = { [weak self] in
@@ -43,21 +54,16 @@ final class KioskModeController: ObservableObject {
     func enterKiosk() {
         guard !isLocked else { return }
 
-        // 1) 系統級：隱藏 Dock/選單列，停用快捷鍵與系統入口。
-        //    較新的 macOS 上還可加 .disableScreenCapture/.disableSpotlight/
-        //    .disableControlCenter/.disableNotificationCenter；這裡保持最小
-        //    相容集合，其餘快捷鍵由 InputInterceptor 在 HID 層兜底攔截。
         NSApp.presentationOptions = [
             .hideDock, .hideMenuBar,
-            .disableProcessSwitching,      // ⌘⇥ 應用程式切換
-            .disableForceQuit,             // ⌘⌥⎋ 強制結束
-            .disableAppleMenu,             // 蘋果選單
-            .disableHideApplication,       // ⌘H
+            .disableProcessSwitching,
+            .disableForceQuit,
+            .disableAppleMenu,
+            .disableHideApplication,
             .disableSessionTermination
         ]
         NSApp.activate(ignoringOtherApps: true)
 
-        // 2) 事件級：吞掉本機鍵盤/滑鼠輸入（必須成功，否則不進入鎖定）
         guard interceptor.install() else {
             isInputBlocked = false
             NSApp.presentationOptions = []
@@ -69,13 +75,11 @@ final class KioskModeController: ObservableObject {
 
         isLocked = true
         unlockRequested = false
-        broadcastImage = nil
         unlockHint = nil
+        // 注意：保留正在進行中的 latestCGImage / hasBroadcastFrame，讓廣播中鎖屏瞬間無黑屏銜接！
 
-        // 防熄屏：鎖定期間停用 idle display/system sleep，避免全屏鎖窗自動熄屏
         DisplayKeepAlive.shared.engage()
 
-        // 3) 全屏鎖窗覆蓋所有顯示器（並註冊自愈機制）
         showLockWindows()
         registerLockObservers()
         onLockStateChanged?(true)
@@ -100,28 +104,29 @@ final class KioskModeController: ObservableObject {
 
     // MARK: - 緊急解鎖（⌘⇧U）
 
+    func requestEmergencyUnlock() {
+        beginUnlockFlow()
+    }
+
     private func beginUnlockFlow() {
         guard isLocked, !unlockRequested else { return }
 
-        // 從未設定管理員密碼：沒有可用的緊急解鎖途徑，保持鎖定並明確提示
         guard KioskConfig.hasAdminPassword else {
             flashHint("未設定本地管理員密碼，無法緊急解鎖；請由教師下發解鎖指令。")
             return
         }
 
         unlockRequested = true
-        interceptor.uninstall()          // 暫時放行輸入，允許管理員在鎖窗內輸入密碼
+        interceptor.uninstall()
         isInputBlocked = false
         flashHint("請輸入本地管理員密碼（60 秒內未輸入將自動重新鎖定）")
 
-        // 60 秒內未輸入正確密碼則自動重新鎖死
         relockTimer?.invalidate()
         relockTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.abortUnlock() }
         }
     }
 
-    /// 校驗密碼。正確 → 解鎖；錯誤 → 保持鎖定並立即恢復輸入攔截。
     @discardableResult
     func submitUnlock(_ password: String) -> Bool {
         guard KioskConfig.verify(password) else {
@@ -155,7 +160,6 @@ final class KioskModeController: ObservableObject {
         }
     }
 
-    /// 在鎖屏顯示一條瞬時提示，5 秒後自動清除。
     private func flashHint(_ text: String) {
         unlockHint = text
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
@@ -180,9 +184,13 @@ final class KioskModeController: ObservableObject {
     // MARK: - 全屏鎖窗
 
     private func showLockWindows() {
-        let screens = NSScreen.screens.isEmpty ? [NSScreen.main!] : NSScreen.screens
+        let screens = NSScreen.screens
+        guard !screens.isEmpty else {
+            lockWindows.forEach { $0.orderOut(nil) }
+            lockWindows.removeAll()
+            return
+        }
 
-        // 先移除舊鎖窗，避免「螢幕參數變化」觸發重建時重複疊加
         lockWindows.forEach { $0.orderOut(nil) }
         lockWindows.removeAll()
 
@@ -193,7 +201,7 @@ final class KioskModeController: ObservableObject {
                 backing: .buffered,
                 defer: false
             )
-            window.level = .screenSaver                    // 高於選單列/Dock
+            window.level = .screenSaver
             window.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
             window.isOpaque = true
             window.backgroundColor = .black
@@ -201,13 +209,10 @@ final class KioskModeController: ObservableObject {
             window.isReleasedWhenClosed = false
             window.contentView = NSHostingView(rootView: KioskLockView(controller: self))
             window.makeKeyAndOrderFront(nil)
-            // 關鍵：即使本 App 不是前臺應用（例如學生機正處於其他 App 的全屏模式/全屏 Space），
-            // orderFrontRegardless 也會強制把鎖窗抬到最上層。
             window.orderFrontRegardless()
             return window
         }
 
-        // 啟動後再抬升一次，確保蓋過全屏 App 與全屏 Space
         NSApp.activate(ignoringOtherApps: true)
         for window in lockWindows {
             window.makeKey()
@@ -219,7 +224,6 @@ final class KioskModeController: ObservableObject {
 
     private func registerLockObservers() {
         let center = NotificationCenter.default
-        // 螢幕參數變化（接上/喚醒外接顯示器、解析度改變）：重建鎖窗，避免出現未覆蓋的縫隙
         observers.append(center.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil, queue: .main
@@ -229,8 +233,6 @@ final class KioskModeController: ObservableObject {
                 self.showLockWindows()
             }
         })
-        // 被其他 App 搶走焦點（例如尚未授予輔助功能權限時）：
-        // 奪回焦點、把鎖窗抬回最上層，並嘗試補裝輸入攔截。
         observers.append(center.addObserver(
             forName: NSApplication.didResignActiveNotification,
             object: nil, queue: .main
@@ -257,15 +259,108 @@ final class KioskModeController: ObservableObject {
         observers.removeAll()
     }
 
-    // MARK: - 廣播畫面
+    // MARK: - 高速 GPU 廣播畫面直推
+
+    func registerVideoLayer(_ layer: CALayer) {
+        videoLayers.add(layer)
+        if let cg = latestCGImage {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.contents = cg
+            CATransaction.commit()
+        }
+    }
+
+    func unregisterVideoLayer(_ layer: CALayer) {
+        videoLayers.remove(layer)
+    }
+
+    nonisolated func currentDeliveryGeneration() -> UInt64 {
+        frameDeliveryLock.lock()
+        let gen = deliveryGeneration
+        frameDeliveryLock.unlock()
+        return gen
+    }
+
+    /// 供背景解碼佇列直接投遞 `CGImage`：自動合併主執行緒未消化的舊幀，只渲染最新幀，延遲最低且絕不堆積。
+    nonisolated func deliverDecodedCGImage(_ cgImage: CGImage, generation: UInt64? = nil) {
+        frameDeliveryLock.lock()
+        if let generation, generation != deliveryGeneration {
+            frameDeliveryLock.unlock()
+            return
+        }
+        pendingDecodedCGImage = cgImage
+        pendingImageGeneration = deliveryGeneration
+        let shouldSchedule = !frameDeliveryScheduled
+        if shouldSchedule {
+            frameDeliveryScheduled = true
+        }
+        frameDeliveryLock.unlock()
+
+        if shouldSchedule {
+            DispatchQueue.main.async { [weak self] in
+                self?.flushPendingCGImageOnMain()
+            }
+        }
+    }
+
+    private func flushPendingCGImageOnMain() {
+        frameDeliveryLock.lock()
+        let cg = pendingDecodedCGImage
+        let gen = pendingImageGeneration
+        let currentGen = deliveryGeneration
+        pendingDecodedCGImage = nil
+        frameDeliveryScheduled = false
+        frameDeliveryLock.unlock()
+
+        guard let cg, gen == currentGen else { return }
+        applyCGImage(cg)
+    }
+
+    private func applyCGImage(_ cgImage: CGImage) {
+        latestCGImage = cgImage
+        if !hasBroadcastFrame {
+            hasBroadcastFrame = true
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for layer in videoLayers.allObjects {
+            layer.contents = cgImage
+        }
+        CATransaction.commit()
+    }
 
     func setBroadcastImage(_ image: NSImage?) {
-        broadcastImage = image
-        DiagLog.log("setBroadcastImage: \(image == nil ? "nil" : "圖像")")
+        guard let image else {
+            clearBroadcastImage()
+            return
+        }
+        var rect = CGRect(origin: .zero, size: image.size)
+        if let cg = image.cgImage(forProposedRect: &rect, context: nil, hints: nil) {
+            applyCGImage(cg)
+        } else {
+            broadcastImage = image
+            hasBroadcastFrame = true
+        }
     }
 
     func clearBroadcastImage() {
+        frameDeliveryLock.lock()
+        deliveryGeneration &+= 1
+        pendingDecodedCGImage = nil
+        frameDeliveryLock.unlock()
+
+        latestCGImage = nil
         broadcastImage = nil
+        if hasBroadcastFrame {
+            hasBroadcastFrame = false
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for layer in videoLayers.allObjects {
+            layer.contents = nil
+        }
+        CATransaction.commit()
     }
 }
 

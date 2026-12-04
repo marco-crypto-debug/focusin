@@ -1,0 +1,8 @@
+diff --git a/source/web/site-apple/styles.css b/source/web/site-apple/styles.css
+--- a/source/web/site-apple/styles.css
++++ b/source/web/site-apple/styles.css
+@@ -21,3 +21,3 @@
+-  --accent: #e0416a;
++  --accent: #D71920;
++  --accent-soft: #ff3b45;
++  --accent-deep: #b8141a;

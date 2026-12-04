@@ -1,0 +1,5 @@
+
+diff --git a/source/app/Shared/Networking/AirPlayAudioStream.swift
++struct AirPlayAudioPacket { ... }
+diff --git a/source/app/Shared/Protocol/MultiDisplayDescriptor.swift
++struct MultiDisplayStreamPacket { ... }

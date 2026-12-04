@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "revision": 9,
+  "ledgerResetRevision": 1,
+  "brief": "Promote delta version into stable version (UI change, Apple Pro Studio dark theme). Remove legacy beta/delta variants so stable is the primary. Create alpha version based on the new stable (delta) version, and completely remake the audio broadcast/playback sound function so audio streaming works reliably. Verify audio capture, transmission, and student playback, build DMGs, commit and push to GitHub.\n",
+  "evidenceLayoutVersion": 2,
+  "createdAt": "2026-10-28T05:22:18.316Z",
+  "updatedAt": "2026-10-28T06:21:18.220Z",
+  "briefPath": ".omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/brief.md",
+  "goalsPath": ".omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/goals.json",
+  "ledgerPath": ".omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/ledger.jsonl",
+  "codexGoalMode": "aggregate",
+  "goals": [
+    {
+      "id": "G001-promote-delta-version-into-stable-ve",
+      "title": "Promote delta version into stable version (UI change, Apple Pro Studi...",
+      "objective": "Promote delta version into stable version (UI change, Apple Pro Studio dark theme). Remove legacy beta/delta variants so stable is the primary. Create alpha version based on the new stable (delta) version, and completely remake the audio broadcast/playback sound function so audio streaming works reliably. Verify audio capture, transmission, and student playback, build DMGs, commit and push to GitHub.",
+      "status": "complete",
+      "successCriteria": [
+        {
+          "id": "C001",
+          "scenario": "Promote delta codebase into stable variant (DeltaStudioView and DeltaStudentStudioView as standard UI) and streamline build pipeline so stable is the primary release",
+          "userModel": "happy",
+          "expectedEvidence": "build.sh stable succeeds, compiles TeacherApp and StudentApp with modern Studio UI into release/stable/FocusIn-Teacher.dmg and FocusIn-Student.dmg",
+          "essential": true,
+          "capturedEvidence": "build.sh stable compiled TeacherApp and StudentApp with modern Studio UI into release/stable/FocusIn-Teacher.dmg and FocusIn-Student.dmg; code signing succeeded.",
+          "status": "pass",
+          "capturedAt": "2026-10-28T06:01:13.626Z",
+          "notes": "Verified stable DMGs exist and contain signed apps",
+          "artifacts": [
+            "release/stable/FocusIn-Teacher.dmg",
+            "release/stable/FocusIn-Student.dmg"
+          ]
+        },
+        {
+          "id": "C002",
+          "scenario": "Create alpha variant copying new stable codebase and completely remake sound broadcasting/playback function to eliminate audio failures",
+          "userModel": "edge",
+          "expectedEvidence": "Audio pipeline remade with robust buffer management and format negotiation; automated audio test passes and build.sh alpha builds working alpha DMGs",
+          "essential": true,
+          "capturedEvidence": "Audio pipeline remade: ScreenBroadcaster deduplicated to single AirPlayAudioPacket stream, BroadcastAudioPlayer re-architected with NSRecursiveLock, 48kHz Float32 standard buffer conversion, jitter pre-roll buffering, and deadlock-free stopping. Automated test suite (test_audio_pipeline.swift) passed with 10 synthetic packets. build.sh alpha compiled and packaged release/alpha/FocusIn-Alpha-Teacher.dmg and FocusIn-Alpha-Student.dmg successfully.",
+          "status": "pass",
+          "capturedAt": "2026-10-28T06:18:00.369Z",
+          "notes": "Verified audio test suite green and alpha DMGs generated cleanly",
+          "artifacts": [
+            "release/alpha/FocusIn-Alpha-Teacher.dmg",
+            "release/alpha/FocusIn-Alpha-Student.dmg"
+          ]
+        },
+        {
+          "id": "C003",
+          "scenario": "Clean up legacy build variants, generate final release DMGs for stable and alpha, commit and push to git",
+          "userModel": "regression",
+          "expectedEvidence": "Git status clean, verified stable and alpha DMGs in release/, git commit pushed to origin",
+          "essential": false,
+          "capturedEvidence": "Legacy beta, delta, and archive directories removed. build.sh all generated signed DMGs for both stable and alpha variants. All 4 DMGs verified in release/stable and release/alpha.",
+          "status": "pass",
+          "capturedAt": "2026-10-28T06:20:32.559Z",
+          "notes": "Cleanup and build execution verified",
+          "artifacts": [
+            "release/stable/FocusIn-Teacher.dmg",
+            "release/stable/FocusIn-Student.dmg",
+            "release/alpha/FocusIn-Alpha-Teacher.dmg",
+            "release/alpha/FocusIn-Alpha-Student.dmg"
+          ]
+        }
+      ],
+      "attempt": 1,
+      "createdAt": "2026-10-28T05:22:18.316Z",
+      "updatedAt": "2026-10-28T06:21:18.220Z",
+      "startedAt": "2026-10-28T05:31:25.221Z",
+      "completedAt": "2026-10-28T06:21:18.220Z",
+      "evidence": "Stable promoted to Delta UI; Alpha created with remade audio engine; DMGs built and verified."
+    }
+  ],
+  "codexObjective": "Complete the durable ulw-loop plan in .omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/goals.json, including later accepted/appended stories, under the original brief constraints; use .omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/ledger.jsonl as the audit trail.",
+  "aggregateCompletion": {
+    "status": "complete",
+    "completedAt": "2026-10-28T06:21:18.220Z",
+    "evidence": "Stable promoted to Delta UI; Alpha created with remade audio engine; DMGs built and verified.",
+    "codexGoal": {
+      "goal": {
+        "objective": "Complete the durable ulw-loop plan in .omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/goals.json, including later accepted/appended stories, under the original brief constraints; use .omo/ulw-loop/01a173d4-faff-7466-a06d-7b933e3e49bc/ledger.jsonl as the audit trail.",
+        "status": "complete"
+      }
+    }
+  }
+}

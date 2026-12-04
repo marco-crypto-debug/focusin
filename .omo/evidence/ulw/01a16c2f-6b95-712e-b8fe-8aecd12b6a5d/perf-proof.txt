@@ -1,0 +1,10 @@
+=== GOAL 1 EVIDENCE: FIRST-LOAD LAG FIX ===
+1. Artificial delays removed:
+   - index.html markup checked: 0 occurrences of animate__delay-1s, 2s, 3s on hero content
+2. CSS animation-play-state:
+   - styles.css: .orb has animation-play-state: paused; will-change: transform; filter: blur(42px);
+   - styles.css: .orb.orb-play has animation-play-state: running;
+3. Viewport-gated animation activation:
+   - app.js: IntersectionObserver on .hero toggles .orb-play only while hero is intersecting viewport
+   - Parallax pointermove only active when cursor is over hero
+Verified on disk: source/web/site-apple/styles.css and source/web/site-apple/app.js

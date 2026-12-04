@@ -2,40 +2,75 @@ name: FocusIn
 options:
   bundleIdPrefix: com.classroom
   deploymentTarget:
-    macOS: "13.0"
+    macOS: "14.0"
   xcodeVersion: "15.0"
+configs:
+  Debug: debug
+  Release: release
+  AlphaDebug: debug
+  AlphaRelease: release
 targets:
   TeacherApp:
     type: application
     platform: macOS
     sources:
       - path: TeacherApp
+        excludes:
+          - "**/AGENTS.md"
+          - "**/*.entitlements"
+          - "**/Info.plist"
       - path: Shared
-    info:
-      path: TeacherApp/Info.plist
-    entitlements:
-      path: TeacherApp/TeacherApp.entitlements
+        excludes:
+          - "**/AGENTS.md"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.classroom.teacher
         PRODUCT_NAME: TeacherApp
+        INFOPLIST_FILE: TeacherApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: TeacherApp/TeacherApp.entitlements
+        GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: "5.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: FOCUSIN_STABLE
         CODE_SIGN_STYLE: Automatic
-        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+      configs:
+        AlphaDebug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.classroom.teacher.alpha
+          PRODUCT_NAME: TeacherAppAlpha
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: FOCUSIN_ALPHA
+        AlphaRelease:
+          PRODUCT_BUNDLE_IDENTIFIER: com.classroom.teacher.alpha
+          PRODUCT_NAME: TeacherAppAlpha
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: FOCUSIN_ALPHA
   StudentApp:
     type: application
     platform: macOS
     sources:
       - path: StudentApp
+        excludes:
+          - "**/AGENTS.md"
+          - "**/*.entitlements"
+          - "**/Info.plist"
       - path: Shared
-    info:
-      path: StudentApp/Info.plist
-    entitlements:
-      path: StudentApp/StudentApp.entitlements
+        excludes:
+          - "**/AGENTS.md"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.classroom.student
         PRODUCT_NAME: StudentApp
+        INFOPLIST_FILE: StudentApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: StudentApp/StudentApp.entitlements
+        GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: "5.0"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: FOCUSIN_STABLE
         CODE_SIGN_STYLE: Automatic
-        MACOSX_DEPLOYMENT_TARGET: "13.0"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+      configs:
+        AlphaDebug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.classroom.student.alpha
+          PRODUCT_NAME: StudentAppAlpha
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: FOCUSIN_ALPHA
+        AlphaRelease:
+          PRODUCT_BUNDLE_IDENTIFIER: com.classroom.student.alpha
+          PRODUCT_NAME: StudentAppAlpha
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: FOCUSIN_ALPHA

@@ -280,6 +280,13 @@ final class StressTestManager: ObservableObject {
         lastFrameTime = Date()
     }
 
+    func recordFrameBatch(frames: Int, bytes: Int) {
+        guard state == .running, frames > 0 else { return }
+        totalFrames += UInt64(frames)
+        totalBytes += UInt64(max(0, bytes))
+        lastFrameTime = Date()
+    }
+
     func recordDisconnect(peerName: String) {
         guard state == .running else { return }
         disconnectCount += 1

@@ -36,10 +36,16 @@ fi
 # ---------- 2. 移除 quarantine + 加入白名單 ----------
 FIXED=0
 for app in \
+  "/Applications/TeacherApp.app" \
+  "/Applications/StudentApp.app" \
   "/Applications/FocusIn Teacher.app" \
   "/Applications/FocusIn Student.app" \
   "/Applications/FocusIn Alpha Teacher.app" \
   "/Applications/FocusIn Alpha Student.app" \
+  "/Applications/FocusIn Delta Teacher.app" \
+  "/Applications/FocusIn Delta Student.app" \
+  "$HOME/Applications/TeacherApp.app" \
+  "$HOME/Applications/StudentApp.app" \
   "$HOME/Applications/FocusIn Teacher.app" \
   "$HOME/Applications/FocusIn Student.app"; do
 

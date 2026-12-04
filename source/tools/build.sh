@@ -22,14 +22,17 @@ BUILD_SHA="$(git -C "$ROOT" rev-parse --short HEAD)"
 VERSION_BASE="${FOCUSIN_VERSION:-1.5.12}"
 
 SHARED_SRC=(
+  "$ROOT/source/app/Shared/Audio/SoundCastEngine.swift"
   "$ROOT/source/app/Shared/Networking/PeerConnection.swift"
   "$ROOT/source/app/Shared/Networking/PeerDiscovery.swift"
   "$ROOT/source/app/Shared/Networking/PeerTransport.swift"
   "$ROOT/source/app/Shared/Networking/MulticastTransport.swift"
   "$ROOT/source/app/Shared/Networking/AirPlayAudioStream.swift"
+  "$ROOT/source/app/Shared/Networking/RelayEngine.swift"
   "$ROOT/source/app/Shared/Protocol/CommandMessage.swift"
   "$ROOT/source/app/Shared/Protocol/CommandType.swift"
   "$ROOT/source/app/Shared/Protocol/MultiDisplayDescriptor.swift"
+  "$ROOT/source/app/Shared/Protocol/RelayProtocol.swift"
   "$ROOT/source/app/Shared/Utility/DiagLog.swift"
   "$ROOT/source/app/Shared/Utility/LicenseManager.swift"
   "$ROOT/source/app/Shared/Utility/DeviceLimit.swift"
@@ -167,6 +170,9 @@ build_variant() {
   rm -rf "$OUTDIR/TeacherApp.app" "$OUTDIR/StudentApp.app"
   cp -R "$STAGE/TeacherApp.app" "$OUTDIR/"
   cp -R "$STAGE/StudentApp.app" "$OUTDIR/"
+  if [ "$VARIANT" = "alpha" ] && [ -f "$ROOT/docs/FocusIn_AV_Relay_Evaluation_Report.md" ]; then
+    cp "$ROOT/docs/FocusIn_AV_Relay_Evaluation_Report.md" "$OUTDIR/FocusIn_AV_Relay_Evaluation_Report.md"
+  fi
 
   echo "✓ $VARIANT 版完成"
 }

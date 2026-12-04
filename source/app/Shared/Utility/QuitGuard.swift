@@ -56,7 +56,7 @@ enum QuitGuard {
         var bytes: [UInt8] = []
         var index = s.startIndex
         while index < s.endIndex {
-            let next = s.index(index, offsetBy: 2)
+            guard let next = s.index(index, offsetBy: 2, limitedBy: s.endIndex) else { break }
             if let byte = UInt8(s[index..<next], radix: 16) { bytes.append(byte) }
             index = next
         }
@@ -110,8 +110,15 @@ enum QuitGuard {
         return ok
     }
 
-    enum QuitError: Swift.Error {
+    enum QuitError: Swift.Error, LocalizedError {
         case weakPassword
         case oldPasswordMismatch
+
+        var errorDescription: String? {
+            switch self {
+            case .weakPassword: return "密碼至少需要 4 個字元"
+            case .oldPasswordMismatch: return "舊密碼不正確"
+            }
+        }
     }
 }

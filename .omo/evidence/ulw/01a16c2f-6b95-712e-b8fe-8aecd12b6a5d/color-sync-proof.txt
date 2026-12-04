@@ -1,0 +1,11 @@
+=== GOAL 3 EVIDENCE: BRAND COLOR & TITLE SYNC ===
+1. FocusInTheme.swift matching:
+   - FocusInTheme.accent: #D71920 (MoodLab Red)
+   - FocusInTheme.canvas: #F6F6F7
+   - FocusInTheme.sectionLabel: 11px, weight 600, kerning 1.4, uppercase
+2. Website sync:
+   - styles.css --accent: #D71920;
+   - styles.css --accent-soft: #ff3b45;
+   - styles.css --accent-deep: #b8141a;
+   - .eyebrow, .bento-kicker, .compare-tag, .pcard-tag synced to 11px, 600, 0.12em uppercase
+   - Grep verification: 0 occurrences of #e0416a or rgba(224, 65, 106)

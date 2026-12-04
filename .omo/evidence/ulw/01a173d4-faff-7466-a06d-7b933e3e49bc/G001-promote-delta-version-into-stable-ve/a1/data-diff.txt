@@ -1,0 +1,5 @@
+=== RELEASE ARTIFACTS ===
+release/stable/FocusIn-Teacher.dmg: 974K
+release/stable/FocusIn-Student.dmg: 842K
+release/alpha/FocusIn-Alpha-Teacher.dmg: 980K
+release/alpha/FocusIn-Alpha-Student.dmg: 846K

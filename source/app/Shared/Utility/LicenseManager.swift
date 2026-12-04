@@ -44,6 +44,7 @@ final class LicenseManager {
 
     /// 目前授權狀態（啟動時從持久化 Key 還原）。
     private(set) var status: LicenseStatus = .free
+    private var autoCheckTimer: Timer?
 
     /// Pro 是否有效（供 UI / 功能開關查詢）。
     var isProActive: Bool { status.isProActive }
@@ -112,7 +113,8 @@ final class LicenseManager {
 
     /// 每 6 小時自動重查到期（由 App 啟動時呼叫一次，內部持 Timer）。
     func startAutoCheck() {
-        Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
+        autoCheckTimer?.invalidate()
+        autoCheckTimer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
             self?.checkExpiry()
         }
     }

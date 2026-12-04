@@ -56,7 +56,7 @@
 
     <div class="mobile-menu" id="mobileMenu">
       <div class="mobile-lang-row">
-        <span>Language:</span>
+        <span data-i18n="nav.langLabel">Language:</span>
         <div class="lang-switch" role="group" aria-label="Language selector">
           <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
           <button type="button" class="lang-btn" data-lang="zh-Hant">繁體</button>
@@ -64,14 +64,14 @@
         </div>
       </div>
       <nav aria-label="Mobile">
-        <a href="#demo">Live demo <span>→</span></a>
-        <a href="#features">Features <span>→</span></a>
-        <a href="#focus">Focus lock <span>→</span></a>
-        <a href="#pricing">Pricing <span>→</span></a>
-        <a href="#faq">FAQ <span>→</span></a>
-        <a href="#download">Download <span>→</span></a>
+        <a href="#demo"><b style="font-weight:inherit" data-i18n="nav.demo">Live demo</b> <span>→</span></a>
+        <a href="#features"><b style="font-weight:inherit" data-i18n="nav.features">Features</b> <span>→</span></a>
+        <a href="#focus"><b style="font-weight:inherit" data-i18n="nav.focus">Focus lock</b> <span>→</span></a>
+        <a href="#pricing"><b style="font-weight:inherit" data-i18n="nav.pricing">Pricing</b> <span>→</span></a>
+        <a href="#faq"><b style="font-weight:inherit" data-i18n="nav.faq">FAQ</b> <span>→</span></a>
+        <a href="#download"><b style="font-weight:inherit" data-i18n="nav.download">Download</b> <span>→</span></a>
       </nav>
-      <a class="mobile-github" href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener">View on GitHub ↗</a>
+      <a class="mobile-github" href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener" data-i18n="nav.github">View on GitHub ↗</a>
     </div>
   </header>
 
@@ -90,7 +90,7 @@
       <div class="container hero-copy">
         <a class="announce animate__animated animate__fadeIn" href="#download">
           <span class="announce-dot"></span>
-          <span data-i18n="hero.announce">FocusIn Delta 1.5.12 is here</span>
+          <span data-i18n="hero.announce">FocusIn 1.5.12 · Stable &amp; Alpha Audio</span>
           <span class="announce-arrow" aria-hidden="true">→</span>
         </a>
 
@@ -111,7 +111,7 @@
           </a>
         </div>
 
-        <p class="hero-note animate__animated animate__fadeIn" data-i18n="hero.note">Free · macOS 14+ · Apple silicon &amp; Intel</p>
+        <p class="hero-note animate__animated animate__fadeIn" data-i18n="hero.note">Free · macOS 14+ · Apple silicon</p>
       </div>
 
       <div class="hero-visual animate__animated animate__fadeIn">
@@ -246,7 +246,7 @@
                   <span class="room-name">iMac Lab</span>
                   <span class="room-sub">Room 204 · Local network</span>
                 </div>
-                <span class="online-pill"><i></i><span id="onlineCount">6</span> online</span>
+                <span class="online-pill"><i></i><span id="onlineCount">6</span> <span data-i18n="demo.online">online</span></span>
               </div>
 
               <label class="select-all">
@@ -332,7 +332,7 @@
                         <span class="btn-icon" aria-hidden="true">
                           <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
                         </span>
-                        <span id="audioLabel">Audio</span>
+                        <span id="audioLabel" data-i18n="demo.audio">Audio</span>
                       </button>
                     </div>
                     <span class="preview-hint" id="selectedHint">Ready to broadcast to 6 Macs</span>
@@ -360,7 +360,7 @@
                     </svg>
                   </div>
                   <div class="side-stat side-stat--list">
-                    <span class="side-stat-label">Stream</span>
+                    <span class="side-stat-label" data-i18n="demo.streamHead">Stream</span>
                     <span class="stream-row"><span data-i18n="demo.res">Resolution</span><strong id="resolutionReadout">Native</strong></span>
                     <span class="stream-row"><span data-i18n="demo.trans">Transport</span><strong>WebSocket</strong></span>
                     <span class="stream-row"><span data-i18n="demo.net">Network</span><strong data-i18n="demo.local">Local</strong></span>
@@ -654,9 +654,9 @@
 
         <div class="setup-note" data-reveal="up">
           <span class="setup-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
           </span>
-          <p><strong>About two minutes to set up.</strong> Grant Screen Recording to Teacher and Accessibility to Student on first launch. Then the room is ready.</p>
+          <p><strong>About two minutes to set up.</strong> Grant Screen &amp; System Audio Recording to Teacher and Accessibility to Student on first launch. Then the room is ready.</p>
           <a href="#faq">Permissions &amp; FAQ <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -679,11 +679,11 @@
             <p class="pcard-desc" data-i18n="price.freeDesc">Everything you need to broadcast</p>
             <div class="pcard-price">$0<span class="pcard-per" data-i18n="price.freePer">· Free forever</span></div>
             <ul class="pcard-list">
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.f1">Real-time screen broadcast (HD)</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.f2">One-to-many streaming</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.f3">Focus lock &amp; remote commands</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.f4">File cleanup (DELETE confirm)</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.f5">Auto update &amp; Homebrew</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.f1">Real-time screen broadcast (HD)</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.f2">One-to-many streaming</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.f3">Focus lock &amp; remote commands</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.f4">File cleanup (DELETE confirm)</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.f5">Auto update &amp; Homebrew</span></li>
             </ul>
             <a class="btn btn-ghost" href="#download" data-i18n="price.freeBtn">Download Free</a>
           </div>
@@ -695,11 +695,11 @@
             <div class="pcard-price">$12.99<span class="pcard-per" data-i18n="price.monthly">/ month</span></div>
             <div class="pcard-trial" data-i18n="price.trial">7-day free trial · cancel anytime</div>
             <ul class="pcard-list">
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.p1">Everything in Free</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.p2">Stable &amp; lightweight core</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.p3">Early access to new features</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.p4">Priority support</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.p5">Monthly License Key, unlock all Pro</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.p1">Everything in Free</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.p2">Stable &amp; lightweight core</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.p3">Early access to new features</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.p4">Priority support</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.p5">Monthly License Key, unlock all Pro</span></li>
             </ul>
             <a class="btn btn-brand" href="#license-box" data-i18n="price.proBtn">Buy Pro</a>
           </div>
@@ -710,10 +710,10 @@
             <div class="pcard-price" data-i18n="price.custom">Custom</div>
             <div class="pcard-trial" data-i18n="price.schoolPer">Volume pricing · contact us</div>
             <ul class="pcard-list">
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.s1">Everything in Pro</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.s2">Unlimited teachers</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.s3">Multi-room management</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg><span data-i18n="price.s4">Priority support</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.s1">Everything in Pro</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.s2">Unlimited teachers</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.s3">Multi-room management</span></li>
+              <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span data-i18n="price.s4">Priority support</span></li>
             </ul>
             <a class="btn btn-ghost" href="https://instagram.com/marco.tsk_smile" target="_blank" rel="noopener" data-i18n="price.schoolBtn">Contact</a>
           </div>
@@ -725,13 +725,13 @@
           <h3 data-i18n="key.title">Get your Pro License Key</h3>
           <p class="license-sub" data-i18n="key.sub">Enter your email to generate a License Key instantly. Paste it into FocusIn to unlock Pro.</p>
           <div class="license-fields">
-            <input type="password" id="license-admin" placeholder="Admin key (developers)" aria-label="Admin key">
+            <input type="password" id="license-admin" placeholder="Admin key (developers)" data-i18n-placeholder="key.adminPlaceholder" aria-label="Admin key">
             <input type="email" id="license-email" placeholder="you@example.com" data-i18n-placeholder="key.emailPlaceholder" aria-label="Email">
             <select id="license-months" aria-label="Months">
-              <option value="1">1 month</option>
-              <option value="3">3 months</option>
-              <option value="6">6 months</option>
-              <option value="12">12 months</option>
+              <option value="1" data-i18n="key.m1">1 month</option>
+              <option value="3" data-i18n="key.m3">3 months</option>
+              <option value="6" data-i18n="key.m6">6 months</option>
+              <option value="12" data-i18n="key.m12">12 months</option>
             </select>
             <button class="btn btn-brand" id="license-gen" data-i18n="key.genBtn">Generate License Key</button>
           </div>
@@ -752,10 +752,24 @@
       <div class="download-glow" aria-hidden="true"></div>
       <div class="container">
         <header class="section-head" data-reveal="up">
-          <span class="eyebrow">Download</span>
-          <h2>Ready when you are.</h2>
-          <p>Two apps. One classroom. Download the latest Delta build and put every Mac on the same page.</p>
+          <span class="eyebrow" data-i18n="dl.eyebrow">Download</span>
+          <h2 data-i18n="dl.title">Ready when you are.</h2>
+          <p data-i18n="dl.sub">Two apps. One classroom. Choose Stable for rock-solid video or Alpha for 48 kHz audio + 1→2 relay broadcasting.</p>
         </header>
+
+        <div class="download-channel-wrap" data-reveal="up">
+          <div class="download-channel" id="downloadChannel" role="group" aria-label="Release channel">
+            <button type="button" class="download-channel-btn is-active" data-channel="stable" aria-pressed="true">
+              <span data-i18n="dl.channelStable">Stable · Video</span>
+              <span class="download-channel-tag download-channel-tag--stable">v1.5.12</span>
+            </button>
+            <button type="button" class="download-channel-btn" data-channel="alpha" aria-pressed="false">
+              <span data-i18n="dl.channelAlpha">Alpha · Audio + 1→2 Relay</span>
+              <span class="download-channel-tag">v1.5.12-alpha</span>
+            </button>
+          </div>
+          <p class="download-channel-desc" id="downloadChannelDesc">Recommended for classrooms · Video broadcast, Focus Lock &amp; remote commands</p>
+        </div>
 
         <div class="download-grid">
           <article class="download-card" data-reveal="up">
@@ -763,20 +777,24 @@
               <div class="app-icon app-icon--teacher" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h6M7 11h9"/></svg>
               </div>
-              <span class="download-badge">For teachers</span>
+              <span class="download-badge" data-i18n="dl.forTeachers">For teachers</span>
             </div>
             <h3>FocusIn Teacher</h3>
-            <p>The control room. Discover students, broadcast your screen, and send commands from one window.</p>
+            <p data-i18n="dl.teacherDesc">The control room. Discover students, broadcast your screen, and send commands from one window.</p>
             <ul class="download-list">
-              <li><span>✓</span>Screen broadcast &amp; quality modes</li>
-              <li><span>✓</span>Kiosk lock and remote commands</li>
-              <li><span>✓</span>Bonjour auto-discovery</li>
+              <li><span>✓</span><b style="font-weight:inherit" data-i18n="dl.tf1">Screen broadcast &amp; quality modes</b></li>
+              <li><span>✓</span><b style="font-weight:inherit" data-i18n="dl.tf2">Kiosk lock and remote commands</b></li>
+              <li><span>✓</span><b style="font-weight:inherit" id="dlTeacherFeature3" data-i18n="dl.tf3">Bonjour auto-discovery</b></li>
             </ul>
-            <a class="btn btn-primary btn-block" href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Delta-Teacher.dmg">
-              Download Teacher
-              <span class="btn-file">DMG</span>
+            <a class="btn btn-primary btn-block" id="dlTeacherBtn" href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Teacher.dmg">
+              <span id="dlTeacherLabel">Download Teacher</span>
+              <span class="btn-file" id="dlTeacherFile">DMG</span>
             </a>
-            <span class="download-meta">v1.5.12 · Universal · macOS 14+</span>
+            <span class="download-meta" id="dlTeacherMeta">v1.5.12 · Stable · Apple silicon · macOS 14+</span>
+            <div class="download-alt" id="dlTeacherAlt">
+              <span data-i18n="dl.altAudioPrefix">Need system audio?</span>
+              <a href="https://github.com/marco-crypto-debug/focusin/releases/download/v1.5.12-alpha/FocusIn-Alpha-Teacher.dmg" data-i18n="dl.altTeacherAlpha">Get Teacher Alpha (DMG) →</a>
+            </div>
           </article>
 
           <article class="download-card" data-reveal="up" style="--d:.08s">
@@ -784,20 +802,24 @@
               <div class="app-icon app-icon--student" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 8h6M9 11h4"/></svg>
               </div>
-              <span class="download-badge download-badge--alt">For students</span>
+              <span class="download-badge download-badge--alt" data-i18n="dl.forStudents">For students</span>
             </div>
             <h3>FocusIn Student</h3>
-            <p>The receiving end. Shows the live broadcast, follows remote commands, and keeps the screen focused.</p>
+            <p data-i18n="dl.studentDesc">The receiving end. Shows the live broadcast, follows remote commands, and keeps the screen focused.</p>
             <ul class="download-list">
-              <li><span>✓</span>Full-screen broadcast view</li>
-              <li><span>✓</span>Kiosk lock &amp; emergency unlock</li>
-              <li><span>✓</span>Launch at login</li>
+              <li><span>✓</span><b style="font-weight:inherit" data-i18n="dl.sf1">Full-screen broadcast view</b></li>
+              <li><span>✓</span><b style="font-weight:inherit" data-i18n="dl.sf2">Kiosk lock &amp; emergency unlock</b></li>
+              <li><span>✓</span><b style="font-weight:inherit" id="dlStudentFeature3" data-i18n="dl.sf3">Launch at login</b></li>
             </ul>
-            <a class="btn btn-secondary btn-block" href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Delta-Student.dmg">
-              Download Student
-              <span class="btn-file">DMG</span>
+            <a class="btn btn-secondary btn-block" id="dlStudentBtn" href="https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Student.dmg">
+              <span id="dlStudentLabel">Download Student</span>
+              <span class="btn-file" id="dlStudentFile">DMG</span>
             </a>
-            <span class="download-meta">v1.5.12 · Universal · macOS 14+</span>
+            <span class="download-meta" id="dlStudentMeta">v1.5.12 · Stable · Apple silicon · macOS 14+</span>
+            <div class="download-alt" id="dlStudentAlt">
+              <span data-i18n="dl.altAudioPrefix">Need system audio?</span>
+              <a href="https://github.com/marco-crypto-debug/focusin/releases/download/v1.5.12-alpha/FocusIn-Alpha-Student.dmg" data-i18n="dl.altStudentAlpha">Get Student Alpha (DMG) →</a>
+            </div>
           </article>
         </div>
 
@@ -808,25 +830,42 @@
             <span class="brew-title">Terminal · Homebrew</span>
             <button type="button" class="brew-copy-btn" id="copyBrewBtn" aria-label="Copy brew command">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span>Copy</span>
+              <span data-i18n="dl.copy">Copy</span>
             </button>
           </div>
-          <pre class="brew-cmd"><code>brew install --cask marco-crypto-debug/focusin/focusin-teacher focusin-student</code></pre>
+          <pre class="brew-cmd"><code>brew tap marco-crypto-debug/focusin &amp;&amp; brew install --cask focusin-teacher focusin-student</code></pre>
         </div>
 
         <div class="download-notes" data-reveal="up">
           <div>
-            <strong>First launch</strong>
-            <span>macOS may ask you to confirm. Right-click the app → Open, then allow the requested permission.</span>
+            <strong data-i18n="dl.note1Title">First launch</strong>
+            <span data-i18n="dl.note1Body">macOS may ask you to confirm. Right-click the app → Open, then allow the requested permission.</span>
           </div>
           <div>
-            <strong>Permissions</strong>
-            <span>Teacher needs Screen Recording. Student needs Accessibility for focus lock and input blocking.</span>
+            <strong data-i18n="dl.note2Title">Permissions</strong>
+            <span data-i18n="dl.note2Body">Teacher needs Screen &amp; System Audio Recording. Student needs Accessibility for focus lock and input blocking.</span>
           </div>
           <div>
-            <strong>Also available</strong>
-            <span><a href="https://github.com/marco-crypto-debug/focusin/releases/tag/v1.4.3" target="_blank" rel="noopener">Stable v1.4.3</a> · <a href="https://github.com/marco-crypto-debug/focusin/releases" target="_blank" rel="noopener">All releases</a> · <a href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener">GitHub</a></span>
+            <strong data-i18n="dl.note3Title">Also available</strong>
+            <span><a href="https://github.com/marco-crypto-debug/focusin/releases/latest" target="_blank" rel="noopener">Stable v1.5.12</a> · <a href="https://github.com/marco-crypto-debug/focusin/releases/tag/v1.5.12-alpha" target="_blank" rel="noopener">Alpha v1.5.12-alpha</a> · <a href="#version-history" data-i18n="dl.allReleases">All releases</a> · <a href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener">GitHub</a></span>
           </div>
+        </div>
+
+        <div class="release-history" id="version-history" data-reveal="up">
+          <div class="release-history-head">
+            <div>
+              <h3 data-i18n="dl.historyTitle">Version History</h3>
+              <p data-i18n="dl.historySub">Browse and download any release across Alpha, Stable, Delta, and Beta channels.</p>
+            </div>
+            <div class="release-filters" id="releaseFilters" role="group" aria-label="Filter releases by channel">
+              <button type="button" class="release-filter-btn is-active" data-filter="all" data-i18n="dl.filterAll">All</button>
+              <button type="button" class="release-filter-btn" data-filter="alpha">Alpha</button>
+              <button type="button" class="release-filter-btn" data-filter="stable">Stable</button>
+              <button type="button" class="release-filter-btn" data-filter="delta">Delta</button>
+              <button type="button" class="release-filter-btn" data-filter="beta">Beta</button>
+            </div>
+          </div>
+          <div class="release-list" id="releaseHistoryList"></div>
         </div>
       </div>
     </section>
@@ -850,7 +889,7 @@
               <span class="faq-icon" aria-hidden="true"></span>
             </button>
             <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
-              <div class="faq-a-inner"><p>Teacher needs <strong>Screen Recording</strong> to capture your display. Student needs <strong>Accessibility</strong> to intercept input during focus lock. On first shutdown or restart, macOS may also ask for <strong>Automation</strong> permission. All of these live in System Settings → Privacy &amp; Security.</p></div>
+              <div class="faq-a-inner"><p>Teacher needs <strong>Screen &amp; System Audio Recording</strong> to capture your display (and system audio on the Alpha build). Student needs <strong>Accessibility</strong> to intercept input during focus lock. On first shutdown or restart, macOS may also ask for <strong>Automation</strong> permission. All of these live in System Settings → Privacy &amp; Security.</p></div>
             </div>
           </div>
 
@@ -890,17 +929,17 @@
               <span class="faq-icon" aria-hidden="true"></span>
             </button>
             <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5">
-              <div class="faq-a-inner"><p>Audio broadcasting is available on the Alpha build: 48 kHz stereo, sent on a dedicated channel with a jitter buffer. The stable build is video-only by design, which avoids the audio path entirely. Use the Alpha build to test audio and report issues.</p></div>
+              <div class="faq-a-inner"><p>Yes — system audio broadcasting is built into the <strong>Alpha edition (v1.5.12-alpha)</strong>: 48 kHz stereo PCM streamed via SoundCast v2 with an adaptive ring buffer. Select <strong>Alpha · Video + Audio</strong> in the <a href="#download" data-select-channel="alpha" style="color:var(--accent);font-weight:600">Download section</a> on both Teacher and Student Macs, or choose the Stable edition if you want a video-only setup.</p></div>
             </div>
           </div>
 
           <div class="faq-item">
             <button class="faq-q" type="button" aria-expanded="false" aria-controls="faq-a6" id="faq-q6">
-              <span>Does it run on Apple silicon and Intel Macs?</span>
+              <span>What Macs are supported?</span>
               <span class="faq-icon" aria-hidden="true"></span>
             </button>
             <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6">
-              <div class="faq-a-inner"><p>Yes. FocusIn is a universal macOS app and runs on macOS 14 or later. It is built with Swift, SwiftUI, Network.framework, and ScreenCaptureKit — no browser engine, no Electron.</p></div>
+              <div class="faq-a-inner"><p>Prebuilt DMG downloads run natively on <strong>Apple silicon Macs (M1, M2, M3, M4)</strong> with macOS 14 Sonoma or later. FocusIn is written in pure Swift with SwiftUI, Network.framework, VideoToolbox, and ScreenCaptureKit — no browser engine, no Electron — and can also be compiled from source in Xcode.</p></div>
             </div>
           </div>
 
@@ -931,11 +970,11 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-cta" data-reveal="up">
-        <p>One screen. Every Mac.</p>
-        <a class="btn btn-primary btn-lg" href="#download">Download FocusIn</a>
+        <p data-i18n="footer.ctaTitle">One screen. Every Mac.</p>
+        <a class="btn btn-primary btn-lg" href="#download" data-i18n="footer.ctaBtn">Download FocusIn</a>
       </div>
 
-      <div class="footer-grid scroll-animate" data-animate="fadeInUp">
+      <div class="footer-grid" data-reveal="up">
         <div class="footer-brand">
           <a class="brand" href="#top" aria-label="FocusIn home">
             <img src="assets/focusin-icon.svg" alt="" width="30" height="30">
@@ -945,17 +984,17 @@
         </div>
         <div class="footer-col">
           <h4>Product</h4>
-          <a href="#demo">Live demo</a>
-          <a href="#features">Features</a>
-          <a href="#focus">Focus lock</a>
-          <a href="#download">Download</a>
+          <a href="#demo" data-i18n="nav.demo">Live demo</a>
+          <a href="#features" data-i18n="nav.features">Features</a>
+          <a href="#focus" data-i18n="nav.focus">Focus lock</a>
+          <a href="#download" data-i18n="nav.download">Download</a>
         </div>
         <div class="footer-col">
           <h4>Resources</h4>
           <a href="https://github.com/marco-crypto-debug/focusin" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://github.com/marco-crypto-debug/focusin/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/marco-crypto-debug/focusin/releases" target="_blank" rel="noopener" data-i18n="dl.allReleases">Releases</a>
           <a href="https://github.com/marco-crypto-debug/focusin/issues" target="_blank" rel="noopener">Issues</a>
-          <a href="#faq">FAQ</a>
+          <a href="#faq" data-i18n="nav.faq">FAQ</a>
         </div>
         <div class="footer-col">
           <h4>Contact</h4>
@@ -965,7 +1004,7 @@
         </div>
       </div>
 
-      <div class="footer-bottom scroll-animate" data-animate="fadeInUp" data-threshold="0.5">
+      <div class="footer-bottom" data-reveal="fade">
         <span>© 2026 Marco TSK. All rights reserved.</span>
         <span class="footer-fine">FocusIn is an independent project. Not affiliated with Apple Inc. macOS is a trademark of Apple Inc.</span>
         <span>Made for Mac. Built for classrooms.</span>
@@ -976,38 +1015,5 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
-  <script>
-  /* FocusIn — Animate.css scroll trigger */
-  (function () {
-    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var isRtl = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl';
-    var rtlFlip = {
-      fadeInLeft: 'fadeInRight', fadeInRight: 'fadeInLeft',
-      slideInLeft: 'slideInRight', slideInRight: 'slideInLeft',
-      backInLeft: 'backInRight', backInRight: 'backInLeft',
-      bounceInLeft: 'bounceInRight', bounceInRight: 'bounceInLeft',
-      lightSpeedInLeft: 'lightSpeedInRight', lightSpeedInRight: 'lightSpeedInLeft'
-    };
-    document.querySelectorAll('.scroll-animate').forEach(function (el) {
-      var threshold = parseFloat(el.dataset.threshold || 0.15);
-      var observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          var anim = el.dataset.animate;
-          if (isRtl && rtlFlip[anim]) anim = rtlFlip[anim];
-          if (reducedMotion) {
-            el.style.opacity = 1;
-          } else {
-            setTimeout(function () {
-              el.classList.add('animate__animated', 'animate__' + anim, 'animate__fast');
-            }, parseInt(el.dataset.delay || 0));
-          }
-          observer.unobserve(el);
-        });
-      }, { threshold: threshold });
-      observer.observe(el);
-    });
-  })();
-  </script>
 </body>
 </html>

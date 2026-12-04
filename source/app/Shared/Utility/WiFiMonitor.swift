@@ -38,7 +38,11 @@ final class WiFiMonitor: NSObject, CWEventDelegate {
             if let ssid = iface.ssid(), !ssid.isEmpty, ssid != "<redacted>" {
                 return ssid
             }
-            if let lastProfile = iface.value(forKey: "lastPreferredNetworkJoined") as? NSObject,
+            let profileSel = NSSelectorFromString("lastPreferredNetworkJoined")
+            let ssidSel = NSSelectorFromString("ssid")
+            if iface.responds(to: profileSel),
+               let lastProfile = iface.value(forKey: "lastPreferredNetworkJoined") as? NSObject,
+               lastProfile.responds(to: ssidSel),
                let ssid = lastProfile.value(forKey: "ssid") as? String,
                !ssid.isEmpty, ssid != "<redacted>" {
                 return ssid
@@ -48,7 +52,13 @@ final class WiFiMonitor: NSObject, CWEventDelegate {
     }
 
     static func fetchSSIDFromIPConfig() -> String? {
-        let ifaces = [CWWiFiClient.shared().interface()?.interfaceName ?? "en0", "en0", "en1"]
+        var ifaces: [String] = []
+        if let current = CWWiFiClient.shared().interface()?.interfaceName {
+            ifaces.append(current)
+        }
+        for fallback in ["en0", "en1"] where !ifaces.contains(fallback) {
+            ifaces.append(fallback)
+        }
         for iface in ifaces {
             let task = Process()
             task.executableURL = URL(fileURLWithPath: "/usr/sbin/ipconfig")
@@ -83,14 +93,16 @@ final class WiFiMonitor: NSObject, CWEventDelegate {
 
         for ptr in sequence(first: firstAddr, next: { $0.pointee.ifa_next }) {
             let flags = Int32(ptr.pointee.ifa_flags)
-            let addr = ptr.pointee.ifa_addr.pointee
+            guard let ifaAddr = ptr.pointee.ifa_addr else { continue }
+            let addr = ifaAddr.pointee
             if (flags & (IFF_UP | IFF_RUNNING | IFF_LOOPBACK)) == (IFF_UP | IFF_RUNNING) {
                 if addr.sa_family == UInt8(AF_INET) {
                     var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-                    if getnameinfo(ptr.pointee.ifa_addr, socklen_t(addr.sa_len),
+                    if getnameinfo(ifaAddr, socklen_t(addr.sa_len),
                                    &hostname, socklen_t(hostname.count),
                                    nil, 0, NI_NUMERICHOST) == 0 {
                         let ip = String(cString: hostname)
+                        if ip.hasPrefix("169.254.") { continue }
                         let ifName = String(cString: ptr.pointee.ifa_name)
                         if ifName == "en0" || ifName.starts(with: "en") {
                             return ip

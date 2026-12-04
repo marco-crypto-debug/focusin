@@ -1,0 +1,17 @@
+=== GOAL 5 EVIDENCE: CLOUDFLARE PAGES DEPLOY ===
+Wrangler Pages Deployment:
+URL: https://focusin.pages.dev
+Preview: https://46b7ca8a.focusin.pages.dev
+Headers:
+HTTP/2 200 
+date: Sat, 24 Oct 2026 16:31:00 GMT
+content-type: text/html; charset=utf-8
+access-control-allow-origin: *
+cache-control: public, max-age=0, must-revalidate
+referrer-policy: strict-origin-when-cross-origin
+x-content-type-options: nosniff
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=VS%2BlMbbj3pa5CvnadaoKY%2Fxh8WI0MMjzOe1FWsuMJBJm9oGtCWDHk7a5ep3o6SJcbj%2BUomN2bvLpLyhEnkI9A8zPWbS65CLZ3%2BXNIzbC%2BTfPWaQA2uItUeJdEG2qhjnlOLSY6Q%3D%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a4fa5e8b6856ae4c-EWR
+alt-svc: h3=":443"; ma=86400

@@ -27,11 +27,25 @@ struct TeacherApp: App {
 final class TeacherAppDelegate: NSObject, NSApplicationDelegate {
     private var viewModel: TeacherViewModel?
     private var appState: FocusInAppState?
+    private var didInstallPowerOffObserver = false
 
     func attach(viewModel: TeacherViewModel, appState: FocusInAppState) {
         self.viewModel = viewModel
         self.appState = appState
         installMenuBar()
+        installPowerOffObserver()
+    }
+
+    private func installPowerOffObserver() {
+        guard !didInstallPowerOffObserver else { return }
+        didInstallPowerOffObserver = true
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willPowerOffNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            QuitGuard.authorizeQuit()
+        }
     }
 
     private func installMenuBar() {
@@ -102,11 +116,17 @@ final class TeacherAppDelegate: NSObject, NSApplicationDelegate {
             verifier: QuitGuard.verify,
             notConfiguredHint: "尚未設定管理員密碼。\n請先在主視窗「進階設定 → 管理員密碼」設定，才能退出。"
         )
-        if allow { NSApp.terminate(nil) }
+        if allow {
+            QuitGuard.authorizeQuit()
+            NSApp.terminate(nil)
+        }
     }
 
-    /// 退出保護：⌘Q / Dock / 選單一律需要管理員密碼。
+    /// 退出保護：⌘Q / Dock / 選單一律需要管理員密碼。若已授權（選單列驗證通過、就地更新重啟或系統關機）則直接放行。
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if QuitGuard.isAuthorizedToQuit {
+            return .terminateNow
+        }
         let allow = QuitGuard.shouldAllowQuit(
             appName: "FocusIn 教師端",
             hasConfigured: QuitGuard.hasPassword,

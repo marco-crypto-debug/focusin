@@ -1,0 +1,29 @@
+commit 3dc0beb92eafa8d8c60b0794669c900d26e74c27 (HEAD -> main, origin/main, origin/HEAD)
+Author: marco <181680905+marco-crypto-debug@users.noreply.github.com>
+Date:   Sat Oct 24 23:20:22 2026 +0800
+
+    chore: add .wrangler/ to .gitignore
+
+ .gitignore | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 0133f8a9481d4116db39e82ab663519c82091687
+Author: marco <181680905+marco-crypto-debug@users.noreply.github.com>
+Date:   Sat Oct 24 23:16:07 2026 +0800
+
+    feat(web): 優化首屏載入效能，同步 App #D71920 品牌色與標題樣式，發布 Cloudflare Pages 靜態構建
+    
+    - 首屏效能優化：移除 1s-3s 人工動畫延遲，背景 orb 設置預設 paused 及 will-change，加入 IntersectionObserver 視口按需播放
+    - 品牌色彩同步：全面統一為 FocusIn 原生紅色系 #D71920，替換舊有粉紅及藍色覆蓋
+    - 標題與字體風格：eyebrow、bento-kicker、tag 等對齊 FocusInTheme.sectionLabel() 規範（11px、字重 600、1.4 kerning）
+    - 視覺美化：提升 Bento 卡片微立體陰影與懸浮狀態，精緻化 Live demo 監控台及排版層次
+    - 構建與部署：更新 build-site-apple.py 輸出至 site/ 及 public/，支援 Cloudflare Pages
+
+ source/tools/build-site-apple.py                       |   62 +-
+ source/web/public/assets/focusin-icon.svg              |   23 +
+ source/web/public/index.html                           | 5990 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ source/web/site-apple/app.js                           |   15 +
+ source/web/site-apple/index.html                       |   20 +-
+ source/web/site-apple/styles.css                       |  188 +-
+ "source/web/site/FocusIn\345\256\230\347\266\262.html" |  227 ++-
+ 7 files changed, 6297 insertions(+), 228 deletions(-)

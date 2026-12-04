@@ -49,9 +49,18 @@ enum KioskConfig {
         return digest.map { String(format: "%02x", $0) }.joined()
     }
 
-    enum KioskError: Swift.Error {
+    enum KioskError: LocalizedError {
         case weakPassword
         case oldPasswordMismatch
+
+        var errorDescription: String? {
+            switch self {
+            case .weakPassword:
+                return "管理員密碼需至少 4 個字元"
+            case .oldPasswordMismatch:
+                return "目前密碼不正確，無法變更"
+            }
+        }
     }
 }
 
@@ -61,11 +70,21 @@ extension Data {
     }
 
     init(hex: String) {
+        let trimmed = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count % 2 == 0 else {
+            self = Data()
+            return
+        }
         var bytes: [UInt8] = []
-        var index = hex.startIndex
-        while index < hex.endIndex {
-            let next = hex.index(index, offsetBy: 2)
-            if let byte = UInt8(hex[index..<next], radix: 16) { bytes.append(byte) }
+        bytes.reserveCapacity(trimmed.count / 2)
+        var index = trimmed.startIndex
+        while index < trimmed.endIndex {
+            guard let next = trimmed.index(index, offsetBy: 2, limitedBy: trimmed.endIndex),
+                  let byte = UInt8(trimmed[index..<next], radix: 16) else {
+                self = Data()
+                return
+            }
+            bytes.append(byte)
             index = next
         }
         self = Data(bytes)

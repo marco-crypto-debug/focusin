@@ -43,6 +43,7 @@ else
   security import /tmp/focusin-cert.pem -k "$LOGIN_KEYCHAIN"
   security import /tmp/focusin-key.pem -k "$LOGIN_KEYCHAIN"
   security add-trusted-cert -d -r trustRoot -k "$LOGIN_KEYCHAIN" /tmp/focusin-cert.pem
+  rm -f /tmp/focusin-key.pem /tmp/focusin-cert.pem
   echo "✓ 證書已創建並導入鑰匙圈"
 fi
 
@@ -56,10 +57,17 @@ if [ ${#APPS[@]} -eq 0 ]; then
   APPS=( "$STAGING"/*.app )
 fi
 
+APP_SRC_ROOT="$(cd "$SCRIPT_DIR/../app" && pwd)"
+
 for app in "${APPS[@]}"; do
   [ -d "$app" ] || { echo "⚠ 找不到：$app"; continue; }
   echo "→ 簽名：$app"
-  codesign --force --sign "$CERT_NAME" "$app"
+  ENT_ARGS=()
+  case "$(basename "$app")" in
+    *Teacher*) [ -f "$APP_SRC_ROOT/TeacherApp/TeacherApp.entitlements" ] && ENT_ARGS=(--entitlements "$APP_SRC_ROOT/TeacherApp/TeacherApp.entitlements") ;;
+    *Student*) [ -f "$APP_SRC_ROOT/StudentApp/StudentApp.entitlements" ] && ENT_ARGS=(--entitlements "$APP_SRC_ROOT/StudentApp/StudentApp.entitlements") ;;
+  esac
+  codesign --force "${ENT_ARGS[@]}" --sign "$CERT_NAME" "$app"
   codesign -dv "$app" 2>&1 | grep -E "Signature|Identifier" | sed 's/^/   /'
 done
 

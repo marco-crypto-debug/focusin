@@ -23,6 +23,13 @@ enum CommandType: String, Codable {
     case streamFrame    // 歷史：JSON 幀（base64 JPEG）；現行幀走二進位通道
     case streamStop     // 教師端停止廣播
     case switchDisplay  // 教師端切換廣播顯示器，payload = DisplayDescriptor JSON 或 "displayIndex,displayID"
+    case requestKeyframe // 學生端 → 教師端：解碼錯誤或缺少參考幀時請求補發 IDR 關鍵幀
+
+    // —— v1.6：兩級中繼拓撲、遙測與降規 ——
+    case relayRegister  // 節點向中繼註冊角色 / 拓撲（payload: RelayRegisterPayload JSON 或 "teacher"/"relay"/"student"）
+    case relayAssign    // 教師端 → 中繼端：下發負責分發之下游學生目標清單（RelayAssignPayload）
+    case relayTelemetry // 中繼端 → 教師端：回報轉發與佇列遙測（RelayTelemetryPayload）
+    case relayDegrade   // 教師端 ↔ 中繼端：觸發或切換分級串流降規（RelayDegradePayload 或 "secondary"/"primary"）
 
     // —— v1.5-beta：AP 組播探測 ——
     case multicastProbeStart    // 教師端 → 學生端：開始組播統計，payload = "rate,maxRate,step,stageSeconds"

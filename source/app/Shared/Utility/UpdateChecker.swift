@@ -15,6 +15,25 @@ import Foundation
 enum UpdateChecker {
     static let repo = "marco-crypto-debug/focusin"
     static let repoPage = "https://github.com/\(repo)"
+    static let channelDefaultsKey = "focusin.updateChannel"
+
+    enum Channel: String {
+        case stable = "stable"
+        case preview = "preview"
+    }
+
+    static var preferredChannel: Channel? {
+        guard let raw = UserDefaults.standard.string(forKey: channelDefaultsKey) else { return nil }
+        return Channel(rawValue: raw)
+    }
+
+    static func setPreferredChannel(_ channel: Channel?) {
+        if let channel {
+            UserDefaults.standard.set(channel.rawValue, forKey: channelDefaultsKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: channelDefaultsKey)
+        }
+    }
 
     /// 更新資訊：版本標記 + 下載/頁面網址。
     struct UpdateInfo {
@@ -87,6 +106,24 @@ enum UpdateChecker {
 
     /// 查詢遠端最新版本。網路失敗或無更新時 completion 收到 nil。
     static func check(completion: @escaping (UpdateInfo?) -> Void) {
+        if let overrideChannel = preferredChannel {
+            switch overrideChannel {
+            case .stable:
+                checkLatestRelease(completion: completion)
+                return
+            case .preview:
+                if isAlpha {
+                    checkAlphaRelease(completion: completion)
+                } else if isDelta {
+                    checkDeltaRelease(completion: completion)
+                } else if isBeta {
+                    checkBetaRelease(completion: completion)
+                } else {
+                    checkAnyPreviewRelease(completion: completion)
+                }
+                return
+            }
+        }
         if isAlpha {
             checkAlphaRelease(completion: completion)
         } else if isDelta {
@@ -177,6 +214,19 @@ enum UpdateChecker {
         }
     }
 
+    /// 使用者在穩定版手動切換為「預覽版」通道時，取最新一筆發行版（含預覽版）。
+    private static func checkAnyPreviewRelease(completion: @escaping (UpdateInfo?) -> Void) {
+        fetchJSON("releases?per_page=10") { json in
+            guard let array = json as? [[String: Any]],
+                  let latest = array.first,
+                  let tag = latest["tag_name"] as? String else {
+                completion(nil)
+                return
+            }
+            completion(makeInfo(from: latest, tag: tag))
+        }
+    }
+
     // MARK: - 通用
 
     /// 組裝 UpdateInfo：自動匹配「本端別」的 DMG 資產直鏈（teacher/student × stable/alpha）。
@@ -194,9 +244,20 @@ enum UpdateChecker {
             let lower = name.lowercased()
             let matches = isDelta
                 ? lower.contains("delta") && lower.contains("teacher") == isTeacher
-                : lower.contains("alpha") == isAlpha && lower.contains("beta") == isBeta
+                : !lower.contains("delta")
+                    && lower.contains("alpha") == isAlpha
+                    && lower.contains("beta") == isBeta
                     && lower.contains("teacher") == isTeacher
             if matches,
+               let url = asset["browser_download_url"] as? String {
+                return url
+            }
+        }
+        // Fallback：若目標預覽版 release 僅提供單一端別 DMG（如切換至預覽通道時）
+        for asset in assets {
+            guard let name = asset["name"] as? String, name.lowercased().hasSuffix(".dmg") else { continue }
+            let lower = name.lowercased()
+            if lower.contains("teacher") == isTeacher,
                let url = asset["browser_download_url"] as? String {
                 return url
             }
@@ -271,16 +332,32 @@ enum UpdateChecker {
     }
 
     enum UpdateError: LocalizedError {
+        case downloadFailed(Int)
+        case invalidAssetType
         case mountFailed
         case noAppBundleFound
         case scriptExecutionFailed
 
         var errorDescription: String? {
             switch self {
+            case .downloadFailed(let status): return "下載更新檔失敗（HTTP \(status)）"
+            case .invalidAssetType: return "此版本未提供自動安裝映像檔，請前往發布頁面下載"
             case .mountFailed: return "無法掛載磁碟映像檔"
             case .noAppBundleFound: return "磁碟映像檔內未找到應用程式套件"
             case .scriptExecutionFailed: return "更新重啟腳本啟動失敗"
             }
+        }
+    }
+
+    private final class AtomicDoneFlag {
+        private let lock = NSLock()
+        private var _done = false
+        var isDone: Bool {
+            lock.lock(); defer { lock.unlock() }
+            return _done
+        }
+        func markDone() {
+            lock.lock(); _done = true; lock.unlock()
         }
     }
 
@@ -289,10 +366,31 @@ enum UpdateChecker {
         progressHandler: @escaping (Double, String) -> Void,
         completion: @escaping (Result<URL, Error>) -> Void
     ) {
-        let task = URLSession.shared.downloadTask(with: url) { tmpURL, _, error in
+        guard url.pathExtension.lowercased() == "dmg" else {
+            DispatchQueue.main.async {
+                NSWorkspace.shared.open(url)
+                completion(.failure(UpdateError.invalidAssetType))
+            }
+            return
+        }
+        let doneFlag = AtomicDoneFlag()
+        let task = URLSession.shared.downloadTask(with: url) { tmpURL, response, error in
+            doneFlag.markDone()
             if let error = error {
                 DispatchQueue.main.async {
                     completion(.failure(error))
+                }
+                return
+            }
+            if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+                DispatchQueue.main.async {
+                    completion(.failure(UpdateError.downloadFailed(http.statusCode)))
+                }
+                return
+            }
+            if let mime = response?.mimeType?.lowercased(), mime.contains("html") {
+                DispatchQueue.main.async {
+                    completion(.failure(UpdateError.invalidAssetType))
                 }
                 return
             }
@@ -303,20 +401,29 @@ enum UpdateChecker {
                 return
             }
 
+            // 必須在 URLSession 回呼返回前複製 tmpURL，否則系統會在回呼結束後立即刪除暫存檔！
+            let fm = FileManager.default
+            let uniqueID = UUID().uuidString
+            let tempDir = fm.temporaryDirectory.appendingPathComponent("focusin_update_\(uniqueID)")
+            let mountDir = tempDir.appendingPathComponent("mount")
+            let dmgCopy = tempDir.appendingPathComponent("update.dmg")
+            do {
+                try fm.createDirectory(at: mountDir, withIntermediateDirectories: true)
+                try fm.copyItem(at: tmpURL, to: dmgCopy)
+            } catch {
+                try? fm.removeItem(at: tempDir)
+                DispatchQueue.main.async {
+                    completion(.failure(error))
+                }
+                return
+            }
+
             DispatchQueue.main.async {
                 progressHandler(0.9, "正在解壓並準備更新...")
             }
 
             DispatchQueue.global(qos: .userInitiated).async {
-                let fm = FileManager.default
-                let uniqueID = UUID().uuidString
-                let tempDir = fm.temporaryDirectory.appendingPathComponent("focusin_update_\(uniqueID)")
-                let mountDir = tempDir.appendingPathComponent("mount")
-                let dmgCopy = tempDir.appendingPathComponent("update.dmg")
-
                 do {
-                    try fm.createDirectory(at: mountDir, withIntermediateDirectories: true)
-                    try fm.copyItem(at: tmpURL, to: dmgCopy)
 
                     let attachProc = Process()
                     attachProc.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
@@ -386,11 +493,14 @@ enum UpdateChecker {
 
         let progress = task.progress
         DispatchQueue.global(qos: .utility).async {
-            while !progress.isFinished && !progress.isCancelled {
-                let f = min(0.85, progress.fractionCompleted * 0.85)
+            while !doneFlag.isDone && !progress.isFinished && !progress.isCancelled {
+                let raw = progress.totalUnitCount > 0 ? progress.fractionCompleted : 0
+                let f = min(0.85, max(0, raw) * 0.85)
                 let pct = Int(f * 100)
                 DispatchQueue.main.async {
-                    progressHandler(f, "正在下載更新 (\(pct)%)...")
+                    if !doneFlag.isDone {
+                        progressHandler(f, "正在下載更新 (\(pct)%)...")
+                    }
                 }
                 Thread.sleep(forTimeInterval: 0.2)
             }
@@ -446,10 +556,17 @@ enum UpdateChecker {
     /// - 下載期間 UI 顯示進度文字（progressHandler 回呼主執行緒）。
     /// - 完成後用 Finder 掛載 DMG，用戶拖入 Applications 即完成安裝。
     static func downloadAndOpen(_ url: URL, progressHandler: ((Float) -> Void)? = nil) {
-        let task = URLSession.shared.downloadTask(with: url) { tmpURL, _, error in
-            guard let tmpURL, error == nil else {
+        guard url.pathExtension.lowercased() == "dmg" else {
+            NSWorkspace.shared.open(url)
+            return
+        }
+        let doneFlag = AtomicDoneFlag()
+        let task = URLSession.shared.downloadTask(with: url) { tmpURL, response, error in
+            doneFlag.markDone()
+            let httpOK = (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? true
+            guard let tmpURL, error == nil, httpOK else {
                 DispatchQueue.main.async {
-                    DiagLog.log("更新下載失敗：\(error?.localizedDescription ?? "未知錯誤")")
+                    DiagLog.log("更新下載失敗：\(error?.localizedDescription ?? "HTTP 狀態異常")")
                     NSSound.beep()
                 }
                 return
@@ -487,9 +604,11 @@ enum UpdateChecker {
         if let handler = progressHandler {
             let progress = task.progress
             DispatchQueue.global(qos: .utility).async {
-                while !task.progress.isFinished && !task.progress.isCancelled {
-                    let f = Float(progress.fractionCompleted)
-                    DispatchQueue.main.async { handler(f) }
+                while !doneFlag.isDone && !task.progress.isFinished && !task.progress.isCancelled {
+                    let f = progress.totalUnitCount > 0 ? Float(progress.fractionCompleted) : 0
+                    DispatchQueue.main.async {
+                        if !doneFlag.isDone { handler(f) }
+                    }
                     Thread.sleep(forTimeInterval: 0.2)
                 }
                 DispatchQueue.main.async { handler(1) }

@@ -1,0 +1,10 @@
+$ bunx wrangler pages deploy source/web/public --project-name focusin
+✨ Success! Uploaded 1 files (1 already uploaded) (1.25 sec)
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://46b7ca8a.focusin.pages.dev
+
+$ curl -sI https://focusin.pages.dev
+HTTP/2 200 
+date: Sat, 24 Oct 2026 15:18:28 GMT
+content-type: text/html; charset=utf-8
+server: cloudflare

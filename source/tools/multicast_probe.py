@@ -84,12 +84,12 @@ def cmd_send(args):
     group = args.group
     port = args.port
     iface_ip = args.iface if args.iface else resolve_iface_ip()
-    payload_size = args.payload
+    payload_size = max(0, args.payload)
     packet_total = HEADER_SIZE + payload_size
-    rate_mbps = args.rate
-    max_rate = args.max_rate or args.rate
-    step = args.step or 0
-    stage = args.stage or 10
+    rate_mbps = max(0.1, args.rate)
+    max_rate = max(rate_mbps, args.max_rate) if args.max_rate is not None else rate_mbps
+    step = args.step if (args.step and args.step > 0) else 1.0
+    stage = max(0.5, args.stage or 10)
 
     sock = make_sender_socket(iface_ip)
     addr = (group, port)
@@ -130,7 +130,7 @@ def cmd_send(args):
     except KeyboardInterrupt:
         pass
     finally:
-        elapsed = time.time() - start
+        elapsed = max(time.time() - start, 1e-6)
         mbps = (seq * packet_total * 8) / 1_000_000 / elapsed
         print(f"\n✔ 結束: {seq} 包 / {elapsed:.1f}s / 平均 {mbps:.1f} Mbps")
         sock.close()
@@ -197,7 +197,7 @@ def cmd_recv(args):
             if time.time() - window_start >= window:
                 flush_window()
         flush_window("結束")
-        elapsed = time.time() - start
+        elapsed = max(time.time() - start, 1e-6)
         if grand_packets > 0:
             print(f"\n✔ 總計: {grand_packets} 包 / {elapsed:.0f}s "
                   f"/ 平均 {(grand_bytes * 8) / 1_000_000 / elapsed:.2f} Mbps")

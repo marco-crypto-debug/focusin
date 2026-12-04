@@ -29,6 +29,7 @@ struct StudentApp: App {
 final class StudentAppDelegate: NSObject, NSApplicationDelegate {
     private var listener: CommandListener?
     private var appState: FocusInAppState?
+    private var didInstallPowerOffObserver = false
 
     func attach(listener: CommandListener, appState: FocusInAppState) {
         self.listener = listener
@@ -38,6 +39,8 @@ final class StudentAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func installPowerOffObserver() {
+        guard !didInstallPowerOffObserver else { return }
+        didInstallPowerOffObserver = true
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willPowerOffNotification,
             object: nil,
@@ -52,15 +55,29 @@ final class StudentAppDelegate: NSObject, NSApplicationDelegate {
             let menu = NSMenu()
             guard let self = self, let ls = self.listener else { return menu }
 
-            let state = NSMenuItem(title: ls.connectionCount > 0
-                                   ? "● \(ls.connectionCount) 位教師已連線"
-                                   : "○ 等待教師連線…", action: nil, keyEquivalent: "")
+            let stateTitle: String
+            if ls.isRelayMode {
+                stateTitle = "● 中繼模式：上行 \(ls.hasUpstreamConnection ? "已連線" : "待命") · 下游 \(ls.relayDownstreamCount) 台"
+            } else {
+                stateTitle = ls.connectionCount > 0
+                    ? "● \(ls.connectionCount) 位教師已連線"
+                    : "○ 等待教師連線…"
+            }
+            let state = NSMenuItem(title: stateTitle, action: nil, keyEquivalent: "")
             state.isEnabled = false
             menu.addItem(state)
 
             let lock = NSMenuItem(title: ls.isLocked ? "屏幕已鎖定" : "屏幕未鎖定", action: nil, keyEquivalent: "")
             lock.isEnabled = false
             menu.addItem(lock)
+
+            let relayToggle = NSMenuItem(
+                title: ls.isRelayMode ? "關閉中繼節點模式" : "啟用中繼節點模式",
+                action: #selector(self.mbToggleRelayMode),
+                keyEquivalent: ""
+            )
+            relayToggle.target = self
+            menu.addItem(relayToggle)
             menu.addItem(.separator())
 
             let w = NSMenuItem(title: "開啟主視窗", action: #selector(self.mbShowMainWindow), keyEquivalent: "o")
@@ -93,6 +110,11 @@ final class StudentAppDelegate: NSObject, NSApplicationDelegate {
         mbShowMainWindow()
     }
 
+    @objc private func mbToggleRelayMode() {
+        guard let ls = listener else { return }
+        ls.setRelayMode(!ls.isRelayMode)
+    }
+
     @objc private func mbQuit() {
         let allow = QuitGuard.shouldAllowQuit(
             appName: "FocusIn 學生端",
@@ -100,7 +122,10 @@ final class StudentAppDelegate: NSObject, NSApplicationDelegate {
             verifier: KioskConfig.verify,
             notConfiguredHint: "尚未設定管理員密碼。\n請先在「狀態視窗 → 進階設定 → 管理員密碼」設定，才能退出。"
         )
-        if allow { NSApp.terminate(nil) }
+        if allow {
+            QuitGuard.authorizeQuit()
+            NSApp.terminate(nil)
+        }
     }
 
     /// 退出保護：⌘Q / Dock / 選單一律需要管理員密碼。若為遠端或系統關機則允許直接退出。

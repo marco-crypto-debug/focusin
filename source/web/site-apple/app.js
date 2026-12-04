@@ -15,6 +15,408 @@
   const prefersReduced = () => reduceMotion.matches;
 
   /* ------------------------------------------------------------------
+     Trilingual Localization Dictionary (en, zh-Hant, zh-Hans)
+     Captured before dynamic UI mutations so English defaults stay pure.
+  ------------------------------------------------------------------ */
+  const DICT = {
+    "zh-Hant": {
+      "nav.langLabel": "語言：",
+      "nav.demo": "即時示範",
+      "nav.features": "功能",
+      "nav.focus": "專注鎖定",
+      "nav.pricing": "定價",
+      "nav.faq": "常見問題",
+      "nav.download": "下載",
+      "nav.cta": "下載",
+      "nav.github": "前往 GitHub ↗",
+      "hero.announce": "FocusIn 1.5.12 · 穩定版與 Alpha 聲音廣播版同步推出",
+      "hero.title": "一個畫面，<br><span class=\"text-gradient\">送達每一部 Mac。</span>",
+      "hero.sub": "FocusIn 把你的 Mac 變成即時課堂廣播工作室。在同一 Wi-Fi 下將屏幕即時串流到每一部學生機，鎖定屏幕並下發指令 —— 零硬件、零帳號、零雲端。",
+      "hero.dl": "下載 Mac 版",
+      "hero.demo": "體驗即時示範",
+      "hero.note": "免費 · macOS 14 或以上 · 原生支援 Apple 晶片",
+      "demo.eyebrow": "即時示範",
+      "demo.h2": "整個課室。<br><span class=\"text-gradient\">一鍵掌控。</span>",
+      "demo.sub": "這是一個可操作的 FocusIn 教師端模擬環境。點擊開始廣播、切換畫質、開啟聲音或鎖定屏幕 —— 全部即時響應，無需安裝。",
+      "demo.online": "在線",
+      "demo.all": "全部學生",
+      "demo.bonjour": "Bonjour 自動發現已啟動",
+      "demo.quality": "畫質",
+      "demo.latency": "延遲",
+      "demo.bitrate": "碼率",
+      "demo.previewTitle": "屏幕預覽",
+      "demo.lessonLabel": "今日課程",
+      "demo.lessonTitle": "水循環",
+      "demo.lessonSub": "蒸發 · 凝結 · 降水",
+      "demo.start": "開始廣播",
+      "demo.stop": "停止廣播",
+      "demo.lock": "鎖定屏幕",
+      "demo.unlock": "解鎖屏幕",
+      "demo.audio": "聲音",
+      "demo.connected": "已連線",
+      "demo.connectedSub": "台區域網內的 Mac",
+      "demo.avgLatency": "平均延遲",
+      "demo.streamHead": "串流狀態",
+      "demo.res": "解析度",
+      "demo.trans": "傳輸",
+      "demo.net": "網路",
+      "demo.local": "本地區域網",
+      "demo.students": "學生端",
+      "demo.clickHint": "點擊任何屏幕以加入或移出廣播",
+      "demo.activity": "即時紀錄",
+      "demo.reset": "重設示範",
+      "demo.caption": "即時模擬運作，非錄製影片。每個控制元件均可實際操作。",
+      "demo.statusReady": "就緒",
+      "demo.statusLive": "廣播中",
+      "demo.statusLocked": "已鎖定",
+      "demo.statusLiveLocked": "廣播中 · 已鎖定",
+      "demo.previewBadge": "預覽",
+      "demo.liveBadge": "直播",
+      "demo.tileReady": "就緒",
+      "demo.tileLive": "直播",
+      "demo.tileLocked": "已鎖定",
+      "demo.tileOff": "未選",
+      "demo.selectedFmt": "已選 {n} 台",
+      "demo.hintEmpty": "請先選擇至少一部 Mac",
+      "demo.hintReadyFmt": "準備廣播至 {n} 部 Mac",
+      "demo.hintLiveFmt": "正在廣播至 {n} 部 Mac",
+      "demo.hintLockedFmt": "已鎖定 {n} 部屏幕",
+      "demo.hintLiveLockedFmt": "正在廣播至 {n} 部 Mac · 已鎖定 {n} 部屏幕",
+      "price.eyebrow": "定價",
+      "price.title": "簡單定價，沒有驚喜。",
+      "price.sub": "在本頁即時取得 License Key，於 App 輸入即可解鎖 Pro。附送 7 天免費試用。",
+      "price.freeName": "免費版",
+      "price.freeDesc": "廣播所需的一切",
+      "price.freePer": "· 永久免費",
+      "price.popular": "熱門",
+      "price.freeBtn": "免費下載",
+      "price.f1": "即時屏幕廣播（高清）",
+      "price.f2": "一對多串流（支援多達 50 台）",
+      "price.f3": "專注鎖定與遠端指令",
+      "price.f4": "檔案清理（DELETE 確認保護）",
+      "price.f5": "一鍵自動更新與 Homebrew",
+      "price.proName": "Pro",
+      "price.proDesc": "解鎖全部功能",
+      "price.monthly": "/ 月",
+      "price.trial": "7 天免費試用 · 隨時取消",
+      "price.p1": "包含免費版全部功能",
+      "price.p2": "穩定輕量化原生核心",
+      "price.p3": "新功能優先體驗",
+      "price.p4": "優先技術支援",
+      "price.p5": "每月 License Key，離線驗證解鎖",
+      "price.proBtn": "取得 Pro",
+      "price.schoolName": "學校",
+      "price.schoolDesc": "全校部署方案",
+      "price.custom": "自訂",
+      "price.schoolPer": "批量定價 · 聯絡我們",
+      "price.s1": "包含 Pro 全部功能",
+      "price.s2": "不限教師人數",
+      "price.s3": "多課室部署支援",
+      "price.s4": "專屬部署與技術支援",
+      "price.schoolBtn": "聯絡我們",
+      "price.note": "Pro 每月 US$12.99，附 7 天免費試用。付款渠道即將上線；目前可於本頁即時生成測試 License Key。",
+      "key.title": "取得你的 Pro License Key",
+      "key.sub": "輸入管理員 Key 與電郵，即時生成 License Key。貼到 App 即可解鎖 Pro。",
+      "key.emailPlaceholder": "you@example.com",
+      "key.adminPlaceholder": "管理員 Key（開發者）",
+      "key.m1": "1 個月",
+      "key.m3": "3 個月",
+      "key.m6": "6 個月",
+      "key.m12": "12 個月",
+      "key.genBtn": "生成 License Key",
+      "key.err": "請輸入有效電郵地址。",
+      "key.errAdmin": "需要管理員 Key 才能生成。",
+      "key.errServer": "生成失敗，請稍後再試。",
+      "key.resultLabel": "你的 License Key",
+      "key.copy": "複製",
+      "key.copied": "已複製！",
+      "dl.eyebrow": "下載",
+      "dl.title": "隨時就緒，立即開課。",
+      "dl.sub": "兩個輕巧 App，串起整個課室。選擇「穩定版」享受純畫面廣播，或選擇「Alpha 版」啟用 48 kHz 系統聲音與 1→2 兩級中繼廣播。",
+      "dl.channelStable": "穩定版 · 純畫面",
+      "dl.channelAlpha": "Alpha 版 · 聲音 + 1→2 中繼",
+      "dl.descStable": "課室首選 · 高清螢幕廣播、專注鎖屏與遠端管理指令",
+      "dl.descAlpha": "SoundCast v2 48 kHz 音訊 + 1→2 兩級中繼分發（主通道鎖定 ≥1080p，次通道智慧降規 720p）",
+      "dl.forTeachers": "教師端",
+      "dl.teacherDesc": "課室主控台。自動探索學生機、即時廣播畫面與聲音，並從單一視窗下發指令。",
+      "dl.tf1": "即時螢幕廣播與多段畫質切換",
+      "dl.tf2": "全螢幕專注鎖定與遠端控制指令",
+      "dl.tf3": "Bonjour 零設定自動發現",
+      "dl.tf3Alpha": "48 kHz SoundCast v2 聲音 + 1→2 雙流中繼",
+      "dl.forStudents": "學生端",
+      "dl.studentDesc": "課室接收端。自動全螢幕呈現廣播內容、執行遠端指令並維持課堂專注。",
+      "dl.sf1": "全螢幕硬體解碼廣播接收",
+      "dl.sf2": "Kiosk 專注鎖屏與 ⌘⇧U 緊急解鎖",
+      "dl.sf3": "支援開機自動啟動",
+      "dl.sf3Alpha": "48 kHz 音畫同步 + 支援 --relay 中繼分發模式",
+      "dl.teacherBtnStable": "下載教師端（穩定版）",
+      "dl.teacherBtnAlpha": "下載教師端（Alpha 聲音版）",
+      "dl.studentBtnStable": "下載學生端（穩定版）",
+      "dl.studentBtnAlpha": "下載學生端（Alpha 聲音版）",
+      "dl.metaStable": "v1.5.12 · 穩定版 · Apple 晶片 · macOS 14+",
+      "dl.metaAlpha": "v1.5.12-alpha · 含聲音 + 1→2 中繼 · Apple 晶片 · macOS 14+",
+      "dl.historyTitle": "歷史版本與下載紀錄",
+      "dl.historySub": "瀏覽並下載所有 Alpha、Stable、Delta 與 Beta 歷史發行版本。",
+      "dl.filterAll": "全部",
+      "dl.teacherDmg": "教師端 DMG",
+      "dl.studentDmg": "學生端 DMG",
+      "dl.releaseNotes": "版本說明",
+      "dl.altAudioPrefix": "需要同步廣播系統聲音？",
+      "dl.altTeacherAlpha": "下載教師端 Alpha 版 (DMG) →",
+      "dl.altStudentAlpha": "下載學生端 Alpha 版 (DMG) →",
+      "dl.altVideoPrefix": "只需要純畫面廣播？",
+      "dl.altTeacherStable": "下載教師端穩定版 (DMG) →",
+      "dl.altStudentStable": "下載學生端穩定版 (DMG) →",
+      "dl.copy": "複製",
+      "dl.copied": "已複製！",
+      "dl.note1Title": "首次開啟",
+      "dl.note1Body": "macOS 首次啟動可能詢問安全性確認：對 App 按右鍵 →「打開」，並允許所需權限即可。",
+      "dl.note2Title": "系統權限",
+      "dl.note2Body": "教師端需授權「螢幕與系統音訊錄製」；學生端需授權「輔助使用」以支援鎖屏與攔截快捷鍵。",
+      "dl.note3Title": "其他連結",
+      "dl.allReleases": "所有版本",
+      "footer.ctaTitle": "一個畫面，送達每一部 Mac。",
+      "footer.ctaBtn": "下載 FocusIn"
+    },
+    "zh-Hans": {
+      "nav.langLabel": "语言：",
+      "nav.demo": "在线演示",
+      "nav.features": "功能",
+      "nav.focus": "专注锁定",
+      "nav.pricing": "定价",
+      "nav.faq": "常见问题",
+      "nav.download": "下载",
+      "nav.cta": "下载",
+      "nav.github": "访问 GitHub ↗",
+      "hero.announce": "FocusIn 1.5.12 · 稳定版与 Alpha 音频广播版同步发布",
+      "hero.title": "一个屏幕，<br><span class=\"text-gradient\">广播到每台 Mac。</span>",
+      "hero.sub": "FocusIn 将你的 Mac 变成实时课堂广播工作室。在局域网内将屏幕瞬间广播给所有学生机，一键锁定全屏并下发指令 —— 无需外接硬件、无需账号、无需云端。",
+      "hero.dl": "下载 Mac 版",
+      "hero.demo": "体验在线演示",
+      "hero.note": "免费 · macOS 14 或更高 · 原生支持 Apple 芯片",
+      "demo.eyebrow": "在线演示",
+      "demo.h2": "整个教室。<br><span class=\"text-gradient\">触手可及。</span>",
+      "demo.sub": "这是一个真实的 FocusIn 教师端模拟环境。点击开始广播、切换画质、开启音频或锁定屏幕 —— 一切即时响应，无需安装。",
+      "demo.online": "在线",
+      "demo.all": "全部学生",
+      "demo.bonjour": "Bonjour 自动发现已就绪",
+      "demo.quality": "画质",
+      "demo.latency": "延迟",
+      "demo.bitrate": "码率",
+      "demo.previewTitle": "屏幕预览",
+      "demo.lessonLabel": "今日课程",
+      "demo.lessonTitle": "水循环",
+      "demo.lessonSub": "蒸发 · 凝结 · 降水",
+      "demo.start": "开始广播",
+      "demo.stop": "停止广播",
+      "demo.lock": "锁定屏幕",
+      "demo.unlock": "解锁屏幕",
+      "demo.audio": "音频",
+      "demo.connected": "已连接",
+      "demo.connectedSub": "台局域网内的 Mac",
+      "demo.avgLatency": "平均延迟",
+      "demo.streamHead": "串流状态",
+      "demo.res": "分辨率",
+      "demo.trans": "传输",
+      "demo.net": "网络",
+      "demo.local": "本地局域网",
+      "demo.students": "学生端",
+      "demo.clickHint": "点击任意屏幕以加入或移出广播",
+      "demo.activity": "动态日志",
+      "demo.reset": "重置演示",
+      "demo.caption": "真实交互模拟，非录屏视频。所有控件均可实时操作。",
+      "demo.statusReady": "就绪",
+      "demo.statusLive": "广播中",
+      "demo.statusLocked": "已锁定",
+      "demo.statusLiveLocked": "广播中 · 已锁定",
+      "demo.previewBadge": "预览",
+      "demo.liveBadge": "直播",
+      "demo.tileReady": "就绪",
+      "demo.tileLive": "直播",
+      "demo.tileLocked": "已锁定",
+      "demo.tileOff": "未选",
+      "demo.selectedFmt": "已选 {n} 台",
+      "demo.hintEmpty": "请先选择至少一台 Mac",
+      "demo.hintReadyFmt": "准备广播至 {n} 台 Mac",
+      "demo.hintLiveFmt": "正在广播至 {n} 台 Mac",
+      "demo.hintLockedFmt": "已锁定 {n} 台屏幕",
+      "demo.hintLiveLockedFmt": "正在广播至 {n} 台 Mac · 已锁定 {n} 台屏幕",
+      "price.eyebrow": "定价",
+      "price.title": "简单定价，没有意外。",
+      "price.sub": "在本页即时获取 License Key，在 App 中输入即可解锁 Pro。附赠 7 天免费试用。",
+      "price.freeName": "免费版",
+      "price.freeDesc": "广播所需的一切",
+      "price.freePer": "· 永久免费",
+      "price.popular": "热门",
+      "price.freeBtn": "免费下载",
+      "price.f1": "实时屏幕广播（高清）",
+      "price.f2": "一对多串流（支持多达 50 台）",
+      "price.f3": "专注锁定与远程指令",
+      "price.f4": "文件清理（DELETE 确认保护）",
+      "price.f5": "一键自动更新与 Homebrew",
+      "price.proName": "Pro",
+      "price.proDesc": "解锁全部功能",
+      "price.monthly": "/ 月",
+      "price.trial": "7 天免费试用 · 随时取消",
+      "price.p1": "包含免费版全部功能",
+      "price.p2": "稳定轻量化原生核心",
+      "price.p3": "新功能优先体验",
+      "price.p4": "优先技术支持",
+      "price.p5": "每月 License Key，离线验证解锁",
+      "price.proBtn": "获取 Pro",
+      "price.schoolName": "学校",
+      "price.schoolDesc": "全校部署方案",
+      "price.custom": "自定义",
+      "price.schoolPer": "批量定价 · 联系我们",
+      "price.s1": "包含 Pro 全部功能",
+      "price.s2": "不限教师人数",
+      "price.s3": "多教室部署支持",
+      "price.s4": "专属部署与技术支持",
+      "price.schoolBtn": "联系我们",
+      "price.note": "Pro 每月 US$12.99，附 7 天免费试用。支付渠道即将上线；目前可在本页即时生成测试 License Key。",
+      "key.title": "获取你的 Pro License Key",
+      "key.sub": "输入管理员 Key 与邮箱，即时生成 License Key。粘贴到 App 即可解锁 Pro。",
+      "key.emailPlaceholder": "you@example.com",
+      "key.adminPlaceholder": "管理员 Key（开发者）",
+      "key.m1": "1 个月",
+      "key.m3": "3 个月",
+      "key.m6": "6 个月",
+      "key.m12": "12 个月",
+      "key.genBtn": "生成 License Key",
+      "key.err": "请输入有效邮箱地址。",
+      "key.errAdmin": "需要管理员 Key 才能生成。",
+      "key.errServer": "生成失败，请稍后重试。",
+      "key.resultLabel": "你的 License Key",
+      "key.copy": "复制",
+      "key.copied": "已复制！",
+      "dl.eyebrow": "下载",
+      "dl.title": "随时就绪，即刻开课。",
+      "dl.sub": "两个轻巧 App，连接整间教室。选择「稳定版」体验纯净视频广播，或选择「Alpha 版」开启 48 kHz 系统音频与 1→2 两级中继广播。",
+      "dl.channelStable": "稳定版 · 纯画面",
+      "dl.channelAlpha": "Alpha 版 · 音频 + 1→2 中继",
+      "dl.descStable": "课堂首选 · 高清屏幕广播、专注锁屏与远程控制指令",
+      "dl.descAlpha": "SoundCast v2 48 kHz 音频 + 1→2 两级中继分发（主通道锁定 ≥1080p，次通道智能降规 720p）",
+      "dl.forTeachers": "教师端",
+      "dl.teacherDesc": "课堂主控台。自动发现学生机、实时广播画面与声音，并从单一窗口下发指令。",
+      "dl.tf1": "实时屏幕广播与多档画质切换",
+      "dl.tf2": "全屏专注锁定与远程控制指令",
+      "dl.tf3": "Bonjour 零配置自动发现",
+      "dl.tf3Alpha": "48 kHz SoundCast v2 音频 + 1→2 双流中继",
+      "dl.forStudents": "学生端",
+      "dl.studentDesc": "课堂接收端。自动全屏呈现广播内容、执行远程指令并保持课堂专注。",
+      "dl.sf1": "全屏硬件解码广播接收",
+      "dl.sf2": "Kiosk 专注锁屏与 ⌘⇧U 紧急解锁",
+      "dl.sf3": "支持开机自动启动",
+      "dl.sf3Alpha": "48 kHz 音画同步 + 支持 --relay 中继分发模式",
+      "dl.teacherBtnStable": "下载教师端（稳定版）",
+      "dl.teacherBtnAlpha": "下载教师端（Alpha 音频版）",
+      "dl.studentBtnStable": "下载学生端（稳定版）",
+      "dl.studentBtnAlpha": "下载学生端（Alpha 音频版）",
+      "dl.metaStable": "v1.5.12 · 稳定版 · Apple 芯片 · macOS 14+",
+      "dl.metaAlpha": "v1.5.12-alpha · 含音频 + 1→2 中继 · Apple 芯片 · macOS 14+",
+      "dl.historyTitle": "历史版本与下载记录",
+      "dl.historySub": "浏览并下载所有 Alpha、Stable、Delta 与 Beta 历史发行版本。",
+      "dl.filterAll": "全部",
+      "dl.teacherDmg": "教师端 DMG",
+      "dl.studentDmg": "学生端 DMG",
+      "dl.releaseNotes": "版本说明",
+      "dl.altAudioPrefix": "需要同步广播系统声音？",
+      "dl.altTeacherAlpha": "下载教师端 Alpha 版 (DMG) →",
+      "dl.altStudentAlpha": "下载学生端 Alpha 版 (DMG) →",
+      "dl.altVideoPrefix": "只需要纯画面广播？",
+      "dl.altTeacherStable": "下载教师端稳定版 (DMG) →",
+      "dl.altStudentStable": "下载学生端稳定版 (DMG) →",
+      "dl.copy": "复制",
+      "dl.copied": "已复制！",
+      "dl.note1Title": "首次启动",
+      "dl.note1Body": "macOS 首次打开可能提示安全性确认：右键点击 App →「打开」，并允许所需权限即可。",
+      "dl.note2Title": "系统权限",
+      "dl.note2Body": "教师端需授权「录屏与系统录音」；学生端需授权「辅助功能」以支持锁屏与快捷键拦截。",
+      "dl.note3Title": "更多链接",
+      "dl.allReleases": "所有版本",
+      "footer.ctaTitle": "一个屏幕，广播到每台 Mac。",
+      "footer.ctaBtn": "下载 FocusIn"
+    }
+  };
+
+  const defaultStrings = {
+    "demo.start": "Start broadcast",
+    "demo.stop": "Stop broadcast",
+    "demo.lock": "Lock screens",
+    "demo.unlock": "Unlock screens",
+    "demo.statusReady": "Ready",
+    "demo.statusLive": "Broadcasting",
+    "demo.statusLocked": "Locked",
+    "demo.statusLiveLocked": "Broadcasting · Locked",
+    "demo.previewBadge": "Preview",
+    "demo.liveBadge": "LIVE",
+    "demo.tileReady": "Ready",
+    "demo.tileLive": "Live",
+    "demo.tileLocked": "Locked",
+    "demo.tileOff": "Off",
+    "demo.selectedFmt": "{n} selected",
+    "demo.hintEmpty": "Select a Mac to begin",
+    "demo.hintReadyFmt": "Ready to broadcast to {macs}",
+    "demo.hintLiveFmt": "Broadcasting to {macs}",
+    "demo.hintLockedFmt": "{screens} locked",
+    "demo.hintLiveLockedFmt": "Broadcasting to {macs} · {screens} locked",
+    "key.err": "Please enter a valid email address.",
+    "key.errAdmin": "Admin key is required to generate a license.",
+    "key.errServer": "Failed to generate key. Please try again later.",
+    "key.copied": "Copied!",
+    "dl.descStable": "Recommended for classrooms · Video broadcast, Focus Lock & remote commands",
+    "dl.descAlpha": "SoundCast v2 48 kHz Audio + 1→2 Relay Distribution (Primary ≥1080p protected, Secondary 720p adaptive)",
+    "dl.tf3": "Bonjour auto-discovery",
+    "dl.tf3Alpha": "48 kHz SoundCast v2 audio + 1→2 dual-stream relay",
+    "dl.sf3": "Launch at login",
+    "dl.sf3Alpha": "48 kHz audio sync & --relay forwarding mode",
+    "dl.teacherBtnStable": "Download Teacher",
+    "dl.teacherBtnAlpha": "Download Teacher Alpha",
+    "dl.studentBtnStable": "Download Student",
+    "dl.studentBtnAlpha": "Download Student Alpha",
+    "dl.metaStable": "v1.5.12 · Stable · Apple silicon · macOS 14+",
+    "dl.metaAlpha": "v1.5.12-alpha · Audio + 1→2 Relay · Apple silicon · macOS 14+",
+    "dl.historyTitle": "Version History",
+    "dl.historySub": "Browse and download any release across Alpha, Stable, Delta, and Beta channels.",
+    "dl.filterAll": "All",
+    "dl.teacherDmg": "Teacher DMG",
+    "dl.studentDmg": "Student DMG",
+    "dl.releaseNotes": "Notes",
+    "dl.altAudioPrefix": "Need system audio?",
+    "dl.altTeacherAlpha": "Get Teacher Alpha (DMG) →",
+    "dl.altStudentAlpha": "Get Student Alpha (DMG) →",
+    "dl.altVideoPrefix": "Video-only classroom?",
+    "dl.altTeacherStable": "Get Teacher Stable (DMG) →",
+    "dl.altStudentStable": "Get Student Stable (DMG) →",
+    "dl.copy": "Copy",
+    "dl.copied": "Copied!"
+  };
+
+  $$('[data-i18n]').forEach((el) => {
+    defaultStrings[el.dataset.i18n] = el.innerHTML;
+  });
+  $$('[data-i18n-placeholder]').forEach((el) => {
+    defaultStrings[el.dataset.i18nPlaceholder] = el.getAttribute('placeholder') || '';
+  });
+
+  function currentLang() {
+    const lang = document.documentElement.lang;
+    return (lang === 'zh-Hant' || lang === 'zh-Hans') ? lang : 'en';
+  }
+
+  function i18nOf(key) {
+    const lang = currentLang();
+    if (lang !== 'en' && DICT[lang] && DICT[lang][key] !== undefined) {
+      return DICT[lang][key];
+    }
+    return defaultStrings[key] !== undefined ? defaultStrings[key] : key;
+  }
+
+  let refreshDemoUI = null;
+  let refreshDownloadUI = null;
+  let refreshHistoryUI = null;
+
+  /* ------------------------------------------------------------------
      Header: scroll state, progress bar, mobile menu
   ------------------------------------------------------------------ */
   const header = $('#siteHeader');
@@ -134,7 +536,6 @@
   if (spySections.length && 'IntersectionObserver' in window) {
     const visibleIds = new Set();
     const updateActiveNav = () => {
-      // Find the first section in document order that is currently visible
       let currentId = null;
       for (const section of spySections) {
         if (visibleIds.has(section.id)) {
@@ -279,6 +680,20 @@
   });
 
   /* ------------------------------------------------------------------
+     Shared Toast Helper
+  ------------------------------------------------------------------ */
+  const toast = $('#toast');
+  let toastTimer = 0;
+
+  function toastMessage(message) {
+    if (!toast) return;
+    window.clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2400);
+  }
+
+  /* ------------------------------------------------------------------
      Live Demo State Machine
   ------------------------------------------------------------------ */
   const demoApp = $('#demoApp');
@@ -294,7 +709,6 @@
   const lockToggle = $('#lockToggle');
   const lockLabel = $('#lockLabel');
   const audioToggle = $('#audioToggle');
-  const audioLabel = $('#audioLabel');
   const qualityGroup = $('#qualityGroup');
   const avgLatency = $('#avgLatency');
   const latencyStat = $('#latencyStat');
@@ -307,7 +721,6 @@
   const demoLiveBadge = $('#demoLiveBadge');
   const demoLog = $('#demoLog');
   const resetDemo = $('#resetDemo');
-  const toast = $('#toast');
 
   if (demoApp && deviceList && studentGrid) {
     const DEVICES = [
@@ -339,18 +752,15 @@
       latencyId: 0
     };
 
-    let toastTimer = 0;
-
-    function toastMessage(message) {
-      if (!toast) return;
-      window.clearTimeout(toastTimer);
-      toast.textContent = message;
-      toast.classList.add('is-visible');
-      toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2400);
-    }
-
     function plural(n, singular, pluralForm) {
       return `${n} ${n === 1 ? singular : (pluralForm || `${singular}s`)}`;
+    }
+
+    function formatDemoHint(key, count) {
+      return i18nOf(key)
+        .replace(/\{n\}/g, String(count))
+        .replace(/\{macs\}/g, plural(count, 'Mac'))
+        .replace(/\{screens\}/g, plural(count, 'screen'));
     }
 
     function formatTime(seconds) {
@@ -392,7 +802,7 @@
           </span>
           <span class="tile-screen">
             <span class="tile-mirror" aria-hidden="true"></span>
-            <span class="tile-lock" aria-hidden="true">${lockIcon}<span>Locked</span></span>
+            <span class="tile-lock" aria-hidden="true">${lockIcon}<span class="tile-lock-text">Locked</span></span>
           </span>
           <span class="tile-foot">
             <span class="tile-latency">${device.latency} ms</span>
@@ -426,13 +836,13 @@
         broadcastToggle.classList.toggle('is-on', state.broadcasting);
         broadcastToggle.setAttribute('aria-pressed', String(state.broadcasting));
       }
-      if (broadcastLabel) broadcastLabel.textContent = state.broadcasting ? 'Stop broadcast' : 'Start broadcast';
+      if (broadcastLabel) broadcastLabel.textContent = i18nOf(state.broadcasting ? 'demo.stop' : 'demo.start');
       if (broadcastIcon) broadcastIcon.innerHTML = iconMarkup(state.broadcasting ? 'stop' : 'play');
       if (lockToggle) {
         lockToggle.classList.toggle('is-on', state.locked);
         lockToggle.setAttribute('aria-pressed', String(state.locked));
       }
-      if (lockLabel) lockLabel.textContent = state.locked ? 'Unlock screens' : 'Lock screens';
+      if (lockLabel) lockLabel.textContent = i18nOf(state.locked ? 'demo.unlock' : 'demo.lock');
       if (audioToggle) {
         audioToggle.classList.toggle('is-on', state.audio);
         audioToggle.setAttribute('aria-pressed', String(state.audio));
@@ -465,11 +875,13 @@
 
         const stateLabel = $('.tile-state', tile);
         if (stateLabel) {
-          if (isLocked) stateLabel.textContent = 'Locked';
-          else if (isLive) stateLabel.textContent = 'Live';
-          else if (device.selected) stateLabel.textContent = 'Ready';
-          else stateLabel.textContent = 'Off';
+          if (isLocked) stateLabel.textContent = i18nOf('demo.tileLocked');
+          else if (isLive) stateLabel.textContent = i18nOf('demo.tileLive');
+          else if (device.selected) stateLabel.textContent = i18nOf('demo.tileReady');
+          else stateLabel.textContent = i18nOf('demo.tileOff');
         }
+        const lockText = $('.tile-lock-text', tile);
+        if (lockText) lockText.textContent = i18nOf('demo.tileLocked');
         const latencyLabel = $('.tile-latency', tile);
         if (latencyLabel) latencyLabel.textContent = `${device.latency} ms`;
         const qualityLabel = $('.tile-quality', tile);
@@ -527,36 +939,37 @@
       if (latencyStat) latencyStat.textContent = state.broadcasting ? `${avg} ms` : '— ms';
       if (connectedStat) connectedStat.textContent = String(state.devices.length);
       if (onlineCount) onlineCount.textContent = String(state.devices.length);
-      if (selectedCountLabel) selectedCountLabel.textContent = `${selected.length} selected`;
+      if (selectedCountLabel) {
+        selectedCountLabel.textContent = formatDemoHint('demo.selectedFmt', selected.length);
+      }
       if (selectAll) {
         selectAll.checked = selected.length === state.devices.length;
         selectAll.indeterminate = selected.length > 0 && selected.length < state.devices.length;
       }
 
       if (selectedHint) {
-        if (!selected.length) selectedHint.textContent = 'Select a Mac to begin';
-        else if (state.locked && state.broadcasting) selectedHint.textContent = `Broadcasting to ${plural(selected.length, 'Mac')} · ${plural(selected.length, 'screen')} locked`;
-        else if (state.locked) selectedHint.textContent = `${plural(selected.length, 'screen')} locked`;
-        else if (state.broadcasting) selectedHint.textContent = `Broadcasting to ${plural(selected.length, 'Mac')}`;
-        else selectedHint.textContent = `Ready to broadcast to ${plural(selected.length, 'Mac')}`;
+        if (!selected.length) selectedHint.textContent = i18nOf('demo.hintEmpty');
+        else if (state.locked && state.broadcasting) selectedHint.textContent = formatDemoHint('demo.hintLiveLockedFmt', selected.length);
+        else if (state.locked) selectedHint.textContent = formatDemoHint('demo.hintLockedFmt', selected.length);
+        else if (state.broadcasting) selectedHint.textContent = formatDemoHint('demo.hintLiveFmt', selected.length);
+        else selectedHint.textContent = formatDemoHint('demo.hintReadyFmt', selected.length);
       }
 
       if (demoStatus) {
-        if (state.broadcasting && state.locked) demoStatus.textContent = 'Broadcasting · Locked';
-        else if (state.broadcasting) demoStatus.textContent = 'Broadcasting';
-        else if (state.locked) demoStatus.textContent = 'Locked';
-        else demoStatus.textContent = 'Ready';
+        if (state.broadcasting && state.locked) demoStatus.textContent = i18nOf('demo.statusLiveLocked');
+        else if (state.broadcasting) demoStatus.textContent = i18nOf('demo.statusLive');
+        else if (state.locked) demoStatus.textContent = i18nOf('demo.statusLocked');
+        else demoStatus.textContent = i18nOf('demo.statusReady');
       }
 
       if (demoTimer) demoTimer.textContent = formatTime(state.elapsed);
       if (demoLiveBadge) {
         const label = $('span', demoLiveBadge);
-        if (label) label.textContent = state.broadcasting ? 'LIVE' : 'Preview';
+        if (label) label.textContent = i18nOf(state.broadcasting ? 'demo.liveBadge' : 'demo.previewBadge');
       }
 
       demoApp.classList.toggle('is-live', state.broadcasting);
 
-      // EQ bars animation state
       const eq = $('#previewEq');
       if (eq) {
         eq.style.opacity = state.audio ? '1' : '0.25';
@@ -568,6 +981,8 @@
       updateDeviceRows();
       updateSparkline();
     }
+
+    refreshDemoUI = updateMetrics;
 
     function updateLatencies() {
       selectedDevices().forEach((device) => {
@@ -624,7 +1039,7 @@
         addLog(`${device.name} ${device.selected ? 'joined' : 'left'} the broadcast`, device.selected ? 'good' : '');
       }
       if (!state.devices.some((item) => item.selected)) {
-        toastMessage('Select at least one Mac to keep broadcasting.');
+        toastMessage(i18nOf('demo.hintEmpty'));
       }
       updateMetrics();
     }
@@ -670,7 +1085,7 @@
     broadcastToggle?.addEventListener('click', () => {
       const selected = selectedDevices();
       if (!selected.length) {
-        toastMessage('Select at least one Mac first.');
+        toastMessage(i18nOf('demo.hintEmpty'));
         selectAll?.focus();
         return;
       }
@@ -692,7 +1107,7 @@
     lockToggle?.addEventListener('click', () => {
       const selected = selectedDevices();
       if (!selected.length) {
-        toastMessage('Select at least one Mac first.');
+        toastMessage(i18nOf('demo.hintEmpty'));
         return;
       }
       state.locked = !state.locked;
@@ -709,11 +1124,11 @@
       state.audio = !state.audio;
       addLog(
         state.audio
-          ? 'Audio stream enabled · 48 kHz stereo (Alpha)'
+          ? 'SoundCast v2 enabled · 48 kHz stereo (Alpha)'
           : 'Audio stream disabled · Video only',
         state.audio ? 'good' : ''
       );
-      toastMessage(state.audio ? 'Audio streaming enabled (Alpha)' : 'Audio streaming disabled');
+      toastMessage(state.audio ? 'Audio streaming enabled (48 kHz Alpha)' : 'Audio streaming disabled');
       updateMetrics();
     });
 
@@ -729,12 +1144,10 @@
 
     resetDemo?.addEventListener('click', () => resetState(false));
 
-    /* Build the demo */
     renderDevices();
     renderTiles();
     resetState(true);
 
-    /* Pause ambient updates when the tab is hidden */
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && state.broadcasting) {
         stopTimers();
@@ -745,186 +1158,101 @@
   }
 
   /* ------------------------------------------------------------------
-     Trilingual Localization (en, zh-Hant, zh-Hans)
+     Download Channel Switcher (Stable v1.5.12 vs Alpha v1.5.12-alpha Audio)
   ------------------------------------------------------------------ */
-  const DICT = {
-    "zh-Hant": {
-      "nav.demo": "即時示範",
-      "nav.features": "功能",
-      "nav.focus": "專注鎖定",
-      "nav.download": "下載",
-      "nav.cta": "下載",
-      "hero.announce": "FocusIn Delta 1.5.12 正式推出",
-      "hero.title": "一個畫面，<br><span class=\"text-gradient\">送達每一部 Mac。</span>",
-      "hero.sub": "FocusIn 把你的 Mac 變成即時課堂廣播工作室。在同一 Wi-Fi 下將屏幕即時串流到每一部學生機，鎖定屏幕並下發指令 —— 零硬件、零帳號、零雲端。",
-      "hero.dl": "下載 Mac 版",
-      "hero.demo": "體驗即時示範",
-      "hero.note": "免費 · macOS 14 或以上 · 支援 Apple 晶片與 Intel",
-      "demo.eyebrow": "即時示範",
-      "demo.h2": "整個課室。<br><span class=\"text-gradient\">一鍵掌控。</span>",
-      "demo.sub": "這是一個可操作的 FocusIn 教師端模擬環境。點擊開始廣播、切換畫質、鎖定屏幕 —— 全部即時響應，無需安裝。",
-      "demo.all": "全部學生",
-      "demo.bonjour": "Bonjour 發現已啟動",
-      "demo.quality": "畫質",
-      "demo.latency": "延遲",
-      "demo.bitrate": "碼率",
-      "demo.previewTitle": "屏幕預覽",
-      "demo.lessonLabel": "今日課程",
-      "demo.lessonTitle": "水循環",
-      "demo.lessonSub": "蒸發 · 凝結 · 降水",
-      "demo.start": "開始廣播",
-      "demo.lock": "鎖定屏幕",
-      "demo.connected": "已連線",
-      "demo.connectedSub": "台區域網內的 Mac",
-      "demo.avgLatency": "平均延遲",
-      "demo.res": "解析度",
-      "demo.trans": "傳輸",
-      "demo.net": "網路",
-      "demo.local": "本地區域網",
-      "demo.students": "學生端",
-      "demo.clickHint": "點擊任何屏幕以加入或移出廣播",
-      "demo.activity": "即時紀錄",
-      "demo.reset": "重設示範",
-      "demo.caption": "即時模擬運作，非錄製視頻。每個控制元件均可實際操作。",
-      "nav.pricing": "定價",
-      "price.eyebrow": "定價",
-      "price.title": "簡單定價，沒有驚喜。",
-      "price.sub": "在本頁即時取得 License Key，於 App 輸入即可解鎖 Pro。附送 7 天免費試用。",
-      "price.freeName": "免費版",
-      "price.freeDesc": "廣播所需的一切",
-      "price.freePer": "· 永久免費",
-      "price.popular": "熱門",
-      "price.freeBtn": "免費下載",
-      "price.f1": "即時屏幕廣播（高清）",
-      "price.f2": "一對多串流",
-      "price.f3": "專注鎖定與遠端指令",
-      "price.f4": "檔案清理（DELETE 確認）",
-      "price.f5": "自動更新與 Homebrew",
-      "price.proName": "Pro",
-      "price.proDesc": "解鎖全部功能",
-      "price.monthly": "/ 月",
-      "price.trial": "7 天免費試用 · 隨時取消",
-      "price.p1": "包含免費版全部功能",
-      "price.p2": "穩定輕量化核心",
-      "price.p3": "新功能優先體驗",
-      "price.p4": "優先支援",
-      "price.p5": "每月 License Key，解鎖全部 Pro",
-      "price.proBtn": "購買 Pro",
-      "price.schoolName": "學校",
-      "price.schoolDesc": "全校部署",
-      "price.custom": "自訂",
-      "price.schoolPer": "批量定價 · 聯絡我們",
-      "price.s1": "包含 Pro 全部功能",
-      "price.s2": "不限教師人數",
-      "price.s3": "多課室管理",
-      "price.s4": "優先支援",
-      "price.schoolBtn": "聯絡",
-      "price.note": "Pro 每月 US$12.99，7 天免費試用。付款渠道即將上線；目前本頁即時生成 License Key 供測試。",
-      "key.title": "取得你的 Pro License Key",
-      "key.sub": "輸入管理員 Key 與電郵，即時生成 License Key。貼到 App 即可解鎖 Pro。",
-      "key.emailPlaceholder": "you@example.com",
-      "key.adminPlaceholder": "管理員 Key（開發者）",
-      "key.months": "月數",
-      "key.genBtn": "生成 License Key",
-      "key.err": "請輸入有效電郵地址。",
-      "key.errAdmin": "需要管理員 Key 才能生成。",
-      "key.errServer": "生成失敗，請稍後再試。",
-      "key.resultLabel": "你的 License Key",
-      "key.copy": "複製",
-      "key.copied": "已複製！"
+  const DOWNLOAD_URLS = {
+    stable: {
+      teacher: 'https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Teacher.dmg',
+      student: 'https://github.com/marco-crypto-debug/focusin/releases/latest/download/FocusIn-Student.dmg',
+      fileTag: 'DMG'
     },
-    "zh-Hans": {
-      "nav.demo": "在线演示",
-      "nav.features": "功能",
-      "nav.focus": "专注锁定",
-      "nav.download": "下载",
-      "nav.cta": "下载",
-      "hero.announce": "FocusIn Delta 1.5.12 正式发布",
-      "hero.title": "一个屏幕，<br><span class=\"text-gradient\">广播到每台 Mac。</span>",
-      "hero.sub": "FocusIn 将你的 Mac 变成实时课堂广播工作室。在局域网内将屏幕瞬间广播给所有学生机，一键锁定全屏并下发指令 —— 无需外接硬件、无需账号、无需云端。",
-      "hero.dl": "下载 Mac 版",
-      "hero.demo": "体验在线演示",
-      "hero.note": "免费 · macOS 14 或更高 · 支持 Apple 芯片与 Intel",
-      "demo.eyebrow": "在线演示",
-      "demo.h2": "整个教室。<br><span class=\"text-gradient\">触手可及。</span>",
-      "demo.sub": "这是一个真实的 FocusIn 教师端模拟环境。点击开始广播、切换画质、锁定屏幕 —— 一切即时响应，无需安装。",
-      "demo.all": "全部学生",
-      "demo.bonjour": "Bonjour 发现已就绪",
-      "demo.quality": "画质",
-      "demo.latency": "延迟",
-      "demo.bitrate": "码率",
-      "demo.previewTitle": "屏幕预览",
-      "demo.lessonLabel": "今日课程",
-      "demo.lessonTitle": "水循环",
-      "demo.lessonSub": "蒸发 · 凝结 · 降水",
-      "demo.start": "开始广播",
-      "demo.lock": "锁定屏幕",
-      "demo.connected": "已连接",
-      "demo.connectedSub": "台局域网内的 Mac",
-      "demo.avgLatency": "平均延迟",
-      "demo.res": "分辨率",
-      "demo.trans": "传输",
-      "demo.net": "网络",
-      "demo.local": "本地局域网",
-      "demo.students": "学生端",
-      "demo.clickHint": "点击任意屏幕以加入或移出广播",
-      "demo.activity": "动态日志",
-      "demo.reset": "重置演示",
-      "demo.caption": "真实交互模拟，非录屏视频。所有控件均可实时操作。",
-      "nav.pricing": "定价",
-      "price.eyebrow": "定价",
-      "price.title": "简单定价，没有意外。",
-      "price.sub": "在本页即时获取 License Key，在 App 中输入即可解锁 Pro。附赠 7 天免费试用。",
-      "price.freeName": "免费版",
-      "price.freeDesc": "广播所需的一切",
-      "price.freePer": "· 永久免费",
-      "price.popular": "热门",
-      "price.freeBtn": "免费下载",
-      "price.f1": "实时屏幕广播（高清）",
-      "price.f2": "一对多串流",
-      "price.f3": "专注锁定与远程指令",
-      "price.f4": "文件清理（DELETE 确认）",
-      "price.f5": "自动更新与 Homebrew",
-      "price.proName": "Pro",
-      "price.proDesc": "解锁全部功能",
-      "price.monthly": "/ 月",
-      "price.trial": "7 天免费试用 · 随时取消",
-      "price.p1": "包含免费版全部功能",
-      "price.p2": "稳定轻量化核心",
-      "price.p3": "新功能优先体验",
-      "price.p4": "优先支持",
-      "price.p5": "每月 License Key，解锁全部 Pro",
-      "price.proBtn": "购买 Pro",
-      "price.schoolName": "学校",
-      "price.schoolDesc": "全校部署",
-      "price.custom": "自定义",
-      "price.schoolPer": "批量定价 · 联系我们",
-      "price.s1": "包含 Pro 全部功能",
-      "price.s2": "不限教师人数",
-      "price.s3": "多教室管理",
-      "price.s4": "优先支持",
-      "price.schoolBtn": "联系",
-      "price.note": "Pro 每月 US$12.99，7 天免费试用。支付渠道即将上线；目前本页即时生成 License Key 供测试。",
-      "key.title": "获取你的 Pro License Key",
-      "key.sub": "输入管理员 Key 与邮箱，即时生成 License Key。粘贴到 App 即可解锁 Pro。",
-      "key.emailPlaceholder": "you@example.com",
-      "key.adminPlaceholder": "管理员 Key（开发者）",
-      "key.months": "月数",
-      "key.genBtn": "生成 License Key",
-      "key.err": "请输入有效邮箱地址。",
-      "key.errAdmin": "需要管理员 Key 才能生成。",
-      "key.errServer": "生成失败，请稍后重试。",
-      "key.resultLabel": "你的 License Key",
-      "key.copy": "复制",
-      "key.copied": "已复制！"
+    alpha: {
+      teacher: 'https://github.com/marco-crypto-debug/focusin/releases/download/v1.5.12-alpha/FocusIn-Alpha-Teacher.dmg',
+      student: 'https://github.com/marco-crypto-debug/focusin/releases/download/v1.5.12-alpha/FocusIn-Alpha-Student.dmg',
+      fileTag: 'ALPHA DMG'
     }
   };
 
-  const defaultStrings = {};
-  $$('[data-i18n]').forEach((el) => {
-    defaultStrings[el.dataset.i18n] = el.innerHTML;
+  const downloadChannel = $('#downloadChannel');
+  const downloadChannelDesc = $('#downloadChannelDesc');
+  const dlTeacherBtn = $('#dlTeacherBtn');
+  const dlTeacherLabel = $('#dlTeacherLabel');
+  const dlTeacherFile = $('#dlTeacherFile');
+  const dlTeacherMeta = $('#dlTeacherMeta');
+  const dlTeacherFeature3 = $('#dlTeacherFeature3');
+  const dlTeacherAlt = $('#dlTeacherAlt');
+  const dlStudentBtn = $('#dlStudentBtn');
+  const dlStudentLabel = $('#dlStudentLabel');
+  const dlStudentFile = $('#dlStudentFile');
+  const dlStudentMeta = $('#dlStudentMeta');
+  const dlStudentFeature3 = $('#dlStudentFeature3');
+  const dlStudentAlt = $('#dlStudentAlt');
+
+  let activeChannel = 'stable';
+
+  function setDownloadChannel(channel) {
+    if (channel !== 'stable' && channel !== 'alpha') return;
+    activeChannel = channel;
+    const isAlpha = channel === 'alpha';
+    const urls = DOWNLOAD_URLS[channel];
+    const altUrls = DOWNLOAD_URLS[isAlpha ? 'stable' : 'alpha'];
+
+    $$('button[data-channel]', downloadChannel || document).forEach((btn) => {
+      const on = btn.dataset.channel === channel;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-pressed', String(on));
+    });
+
+    if (downloadChannelDesc) {
+      downloadChannelDesc.textContent = i18nOf(isAlpha ? 'dl.descAlpha' : 'dl.descStable');
+    }
+    if (dlTeacherBtn) dlTeacherBtn.href = urls.teacher;
+    if (dlStudentBtn) dlStudentBtn.href = urls.student;
+    if (dlTeacherLabel) dlTeacherLabel.textContent = i18nOf(isAlpha ? 'dl.teacherBtnAlpha' : 'dl.teacherBtnStable');
+    if (dlStudentLabel) dlStudentLabel.textContent = i18nOf(isAlpha ? 'dl.studentBtnAlpha' : 'dl.studentBtnStable');
+    if (dlTeacherFile) dlTeacherFile.textContent = urls.fileTag;
+    if (dlStudentFile) dlStudentFile.textContent = urls.fileTag;
+    if (dlTeacherMeta) dlTeacherMeta.textContent = i18nOf(isAlpha ? 'dl.metaAlpha' : 'dl.metaStable');
+    if (dlStudentMeta) dlStudentMeta.textContent = i18nOf(isAlpha ? 'dl.metaAlpha' : 'dl.metaStable');
+    if (dlTeacherFeature3) dlTeacherFeature3.textContent = i18nOf(isAlpha ? 'dl.tf3Alpha' : 'dl.tf3');
+    if (dlStudentFeature3) dlStudentFeature3.textContent = i18nOf(isAlpha ? 'dl.sf3Alpha' : 'dl.sf3');
+
+    if (dlTeacherAlt) {
+      const prefix = i18nOf(isAlpha ? 'dl.altVideoPrefix' : 'dl.altAudioPrefix');
+      const linkText = i18nOf(isAlpha ? 'dl.altTeacherStable' : 'dl.altTeacherAlpha');
+      dlTeacherAlt.innerHTML = `<span>${prefix}</span> <a href="${altUrls.teacher}">${linkText}</a>`;
+    }
+    if (dlStudentAlt) {
+      const prefix = i18nOf(isAlpha ? 'dl.altVideoPrefix' : 'dl.altAudioPrefix');
+      const linkText = i18nOf(isAlpha ? 'dl.altStudentStable' : 'dl.altStudentAlpha');
+      dlStudentAlt.innerHTML = `<span>${prefix}</span> <a href="${altUrls.student}">${linkText}</a>`;
+    }
+  }
+
+  refreshDownloadUI = () => setDownloadChannel(activeChannel);
+
+  downloadChannel?.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-channel]');
+    if (!btn) return;
+    setDownloadChannel(btn.dataset.channel);
   });
 
+  $$('[data-select-channel]').forEach((el) => {
+    el.addEventListener('click', () => {
+      setDownloadChannel(el.dataset.selectChannel);
+    });
+  });
+
+  if (window.location.hash === '#download-alpha') {
+    setDownloadChannel('alpha');
+    $('#download')?.scrollIntoView({ behavior: 'smooth' });
+  } else {
+    setDownloadChannel('stable');
+  }
+
+  /* ------------------------------------------------------------------
+     Language Switcher Wiring
+  ------------------------------------------------------------------ */
   function setLanguage(lang) {
     document.documentElement.lang = lang;
     $$('.lang-btn').forEach((btn) => {
@@ -934,20 +1262,24 @@
     $$('[data-i18n]').forEach((el) => {
       const key = el.dataset.i18n;
       if (lang === 'en') {
-        if (defaultStrings[key]) el.innerHTML = defaultStrings[key];
-      } else if (DICT[lang] && DICT[lang][key]) {
+        if (defaultStrings[key] !== undefined) el.innerHTML = defaultStrings[key];
+      } else if (DICT[lang] && DICT[lang][key] !== undefined) {
         el.innerHTML = DICT[lang][key];
       }
     });
 
     $$('[data-i18n-placeholder]').forEach((el) => {
       const key = el.dataset.i18nPlaceholder;
-      if (lang !== 'en' && DICT[lang] && DICT[lang][key]) {
+      if (lang !== 'en' && DICT[lang] && DICT[lang][key] !== undefined) {
         el.setAttribute('placeholder', DICT[lang][key]);
-      } else if (defaultStrings[key]) {
+      } else if (defaultStrings[key] !== undefined) {
         el.setAttribute('placeholder', defaultStrings[key]);
       }
     });
+
+    if (refreshDemoUI) refreshDemoUI();
+    if (refreshDownloadUI) refreshDownloadUI();
+    if (refreshHistoryUI) refreshHistoryUI();
   }
 
   $$('.lang-btn').forEach((btn) => {
@@ -959,13 +1291,13 @@
   ------------------------------------------------------------------ */
   const copyBrewBtn = $('#copyBrewBtn');
   copyBrewBtn?.addEventListener('click', () => {
-    const cmd = 'brew install --cask marco-crypto-debug/focusin/focusin-teacher focusin-student';
+    const cmd = 'brew tap marco-crypto-debug/focusin && brew install --cask focusin-teacher focusin-student';
     navigator.clipboard?.writeText(cmd).then(() => {
       const span = $('span', copyBrewBtn);
-      if (span) span.textContent = 'Copied!';
-      toastMessage('Copied Homebrew command to clipboard');
-      setTimeout(() => {
-        if (span) span.textContent = 'Copy';
+      if (span) span.textContent = i18nOf('dl.copied');
+      toastMessage(i18nOf('dl.copied'));
+      window.setTimeout(() => {
+        if (span) span.textContent = i18nOf('dl.copy');
       }, 2000);
     }).catch(() => {
       toastMessage('Command: ' + cmd);
@@ -981,24 +1313,23 @@
   const licenseKeyText = $('#license-key-text');
 
   function showLicenseErr(msg) {
+    if (!licenseErr) return;
     licenseErr.textContent = msg;
     licenseErr.style.display = msg ? 'block' : 'none';
   }
-  function i18nOf(key) {
-    const lang = document.documentElement.lang === 'zh-Hant' || document.documentElement.lang === 'zh-Hans'
-      ? document.documentElement.lang : 'en';
-    if (lang !== 'en') {
-      const v = DICT[lang] && DICT[lang][key];
-      if (v) return v;
-    }
-    return defaultStrings[key] || key;
-  }
 
   $('#license-gen')?.addEventListener('click', async () => {
-    const email = $('#license-email').value.trim();
-    const admin = $('#license-admin').value.trim();
-    const months = parseInt($('#license-months').value, 10) || 1;
-    licenseRes.hidden = true;
+    const emailEl = $('#license-email');
+    const adminEl = $('#license-admin');
+    const monthsEl = $('#license-months');
+    const btn = $('#license-gen');
+    if (!emailEl || !adminEl || !monthsEl || !btn) return;
+
+    const email = emailEl.value.trim();
+    const admin = adminEl.value.trim();
+    const months = parseInt(monthsEl.value, 10) || 1;
+    if (licenseRes) licenseRes.hidden = true;
+
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       showLicenseErr(i18nOf('key.err'));
       return;
@@ -1008,8 +1339,6 @@
       return;
     }
     showLicenseErr('');
-    const btn = $('#license-gen');
-    const original = btn.textContent;
     btn.disabled = true;
     btn.textContent = '...';
     try {
@@ -1020,25 +1349,318 @@
       });
       const data = await r.json();
       if (!r.ok || data.error) throw new Error(data.error || 'HTTP ' + r.status);
-      licenseKeyText.textContent = data.key;
-      licenseRes.hidden = false;
+      if (licenseKeyText) licenseKeyText.textContent = data.key;
+      if (licenseRes) {
+        licenseRes.hidden = false;
+        licenseRes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
       showLicenseErr('');
-      licenseRes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) {
       showLicenseErr(i18nOf('key.errServer') + ' (' + e.message + ')');
     } finally {
       btn.disabled = false;
-      btn.textContent = original;
+      btn.textContent = i18nOf('key.genBtn');
     }
   });
 
   $('#license-copy')?.addEventListener('click', () => {
-    const key = licenseKeyText.textContent;
+    const copyBtn = $('#license-copy');
+    const key = licenseKeyText ? licenseKeyText.textContent : '';
+    if (!key) return;
     navigator.clipboard?.writeText(key).then(() => {
       toastMessage(i18nOf('key.copied'));
-      $('#license-copy').textContent = i18nOf('key.copied');
-      setTimeout(() => { $('#license-copy').textContent = i18nOf('key.copy'); }, 2000);
+      if (copyBtn) copyBtn.textContent = i18nOf('key.copied');
+      window.setTimeout(() => {
+        if (copyBtn) copyBtn.textContent = i18nOf('key.copy');
+      }, 2000);
     }).catch(() => toastMessage(key));
   });
+
+  /* ------------------------------------------------------------------
+     Version History & All Releases Archive
+  ------------------------------------------------------------------ */
+  const REPO_BASE = 'https://github.com/marco-crypto-debug/focusin';
+  const CURATED_RELEASES = [
+    {
+      tag: 'v1.5.12-alpha',
+      channel: 'alpha',
+      date: '2026-12-02',
+      teacherDmg: 'FocusIn-Alpha-Teacher.dmg',
+      studentDmg: 'FocusIn-Alpha-Student.dmg',
+      summary: {
+        'zh-Hant': '1→2 兩級中繼分發引擎、FZT2 雙流同播（Primary ≥1080p 保護 + Secondary 720p 降規）、Non-HoL 48 kHz SoundCast v2 音訊與 80 項全量 E2E 驗證。',
+        'zh-Hans': '1→2 两级中继分发引擎、FZT2 双流同播（Primary ≥1080p 保护 + Secondary 720p 降规）、Non-HoL 48 kHz SoundCast v2 音频与 80 项全量 E2E 验证。',
+        en: '1→2 two-tier relay engine, FZT2 dual-stream simulcast (Primary ≥1080p protected + Secondary 720p degradation), non-HoL 48 kHz SoundCast v2 audio & full 80-test E2E verification.'
+      }
+    },
+    {
+      tag: 'v1.5.12',
+      channel: 'stable',
+      date: '2026-12-02',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': '穩定版純畫面廣播、1→2 中繼相容強化、多播 MTU 1472B 修正與執行緒安全補強。',
+        'zh-Hans': '稳定版纯画面广播、1→2 中继兼容强化、多播 MTU 1472B 修复与线程安全加固。',
+        en: 'Stable video broadcast with 1→2 relay support, multicast MTU 1472B compliance & concurrency hardening.'
+      }
+    },
+    {
+      tag: 'v1.5.12-delta',
+      channel: 'delta',
+      date: '2026-10-30',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': '24H/48H 長時間廣播壓測引擎與網站極致效能優化。',
+        'zh-Hans': '24H/48H 长时间广播压测引擎与网站极致性能优化。',
+        en: '24H/48H broadcast stress test engine and website performance optimization.'
+      }
+    },
+    {
+      tag: 'v1.5.11-delta',
+      channel: 'delta',
+      date: '2026-10-28',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': '遠端關機與系統重啟時正確繞過 QuitGuard 退出保護。',
+        'zh-Hans': '远程关机与系统重启时正确绕过 QuitGuard 退出保护。',
+        en: 'Bypass QuitGuard cleanly on remote or system shutdown.'
+      }
+    },
+    {
+      tag: 'v1.5.10-delta',
+      channel: 'delta',
+      date: '2026-10-25',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': '單播音訊廣播修復、無限制傳輸模式與新版 DMG 打包。',
+        'zh-Hans': '单播音频广播修复、无限制传输模式与新版 DMG 打包。',
+        en: 'Unicast audio broadcast fixes, unrestricted transport & updated DMG packaging.'
+      }
+    },
+    {
+      tag: 'v1.5.9-delta',
+      channel: 'delta',
+      date: '2026-10-22',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': '防熄屏保活、一鍵螢幕亮度調節與 1080p 級畫質優化。',
+        'zh-Hans': '防熄屏保活、一键屏幕亮度调节与 1080p 级画质优化。',
+        en: 'Display keep-alive, remote brightness control & 1080p quality tuning.'
+      }
+    },
+    {
+      tag: 'v1.5.8-delta',
+      channel: 'delta',
+      date: '2026-10-22',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': '螢幕廣播還原原始畫面、移除銳化後處理並提高目標碼率。',
+        'zh-Hans': '屏幕广播还原原始画面、移除锐化后处理并提高目标码率。',
+        en: 'Restore native display fidelity, remove post-sharpening & boost target bitrate.'
+      }
+    },
+    {
+      tag: 'v1.5.7-delta',
+      channel: 'delta',
+      date: '2026-10-15',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': 'AVCC 直傳、動態廣播目標同步與解碼緩衝區修復。',
+        'zh-Hans': 'AVCC 直传、动态广播目标同步与解码缓冲区修复。',
+        en: 'Direct AVCC framing, dynamic broadcast target sync & decoder buffer fixes.'
+      }
+    },
+    {
+      tag: 'v1.5.6-delta',
+      channel: 'delta',
+      date: '2026-10-11',
+      teacherDmg: 'FocusIn-Delta-Teacher.dmg',
+      studentDmg: 'FocusIn-Delta-Student.dmg',
+      summary: {
+        'zh-Hant': '修正條件編譯與音訊封包相容性。',
+        'zh-Hans': '修复条件编译与音频封包兼容性。',
+        en: 'Build flag and audio conditional compilation fixes.'
+      }
+    },
+    {
+      tag: 'v1.5.1-beta',
+      channel: 'beta',
+      date: '2026-10-10',
+      teacherDmg: 'FocusIn-Beta-Teacher.dmg',
+      studentDmg: 'FocusIn-Beta-Student.dmg',
+      summary: {
+        'zh-Hant': 'Beta 版套用 MoodLab 暗色現代風格介面。',
+        'zh-Hans': 'Beta 版套用 MoodLab 暗色现代风格界面。',
+        en: 'MoodLab dark modern UI theme for Beta channel.'
+      }
+    },
+    {
+      tag: 'v1.5.0-beta',
+      channel: 'beta',
+      date: '2026-10-10',
+      teacherDmg: 'FocusIn-Beta-Teacher.dmg',
+      studentDmg: 'FocusIn-Beta-Student.dmg',
+      summary: {
+        'zh-Hant': 'H.264 硬體編解碼搭配 UDP 組播單流架構（支援 30 台課室擴容）。',
+        'zh-Hans': 'H.264 硬件编解码搭配 UDP 组播单流架构（支持 30 台教室扩容）。',
+        en: 'Hardware H.264 VideoToolbox + UDP multicast single-stream architecture.'
+      }
+    },
+    {
+      tag: 'v1.4.3',
+      channel: 'stable',
+      date: '2026-10-11',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': '穩定版編譯與多版本相容修正。',
+        'zh-Hans': '稳定版编译与多版本兼容修复。',
+        en: 'Stable build and cross-variant compilation fixes.'
+      }
+    },
+    {
+      tag: 'v1.4.2-alpha',
+      channel: 'alpha',
+      date: '2026-10-09',
+      teacherDmg: 'FocusIn-Alpha-Teacher.dmg',
+      studentDmg: 'FocusIn-Alpha-Student.dmg',
+      summary: {
+        'zh-Hant': '加入管理員緊急解鎖密碼與音訊測試支援。',
+        'zh-Hans': '加入管理员紧急解锁密码与音频测试支持。',
+        en: 'Added admin emergency unlock password and audio support.'
+      }
+    },
+    {
+      tag: 'v1.4.1',
+      channel: 'stable',
+      date: '2026-10-09',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': 'TUTTI 風格簡潔介面重構、Menu Bar 常駐與主頁／進階設定分頁。',
+        'zh-Hans': 'TUTTI 风格简洁界面重构、Menu Bar 常驻与主页／高级设置分页。',
+        en: 'TUTTI UI redesign, Menu Bar integration & split home/settings tabs.'
+      }
+    },
+    {
+      tag: 'v1.3.9',
+      channel: 'stable',
+      date: '2026-10-08',
+      teacherDmg: 'FocusIn-Teacher.dmg',
+      studentDmg: 'FocusIn-Student.dmg',
+      summary: {
+        'zh-Hant': '整合 QuitGuard 退出保護與統一管理員密碼機制。',
+        'zh-Hans': '整合 QuitGuard 退出保护与统一管理员密码机制。',
+        en: 'Integrated QuitGuard termination protection and unified admin password.'
+      }
+    }
+  ];
+
+  let allReleases = CURATED_RELEASES.slice();
+  let activeReleaseFilter = 'all';
+
+  function detectChannel(tag) {
+    const t = String(tag || '').toLowerCase();
+    if (t.includes('alpha')) return 'alpha';
+    if (t.includes('delta')) return 'delta';
+    if (t.includes('beta')) return 'beta';
+    return 'stable';
+  }
+
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderReleaseHistory() {
+    const listEl = $('#releaseHistoryList');
+    if (!listEl) return;
+    const lang = currentLang();
+    const filtered = activeReleaseFilter === 'all'
+      ? allReleases
+      : allReleases.filter((r) => r.channel === activeReleaseFilter);
+
+    listEl.innerHTML = filtered.map((r) => {
+      const summaryText = typeof r.summary === 'string'
+        ? r.summary
+        : (r.summary[lang] || r.summary.en || '');
+      const teacherUrl = r.teacherUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.teacherDmg}`;
+      const studentUrl = r.studentUrl || `${REPO_BASE}/releases/download/${encodeURIComponent(r.tag)}/${r.studentDmg}`;
+      const notesUrl = r.notesUrl || `${REPO_BASE}/releases/tag/${encodeURIComponent(r.tag)}`;
+      return `
+        <div class="release-row">
+          <div class="release-meta-col">
+            <div class="release-ver-line">
+              <span class="release-ver">${escapeHTML(r.tag)}</span>
+              <span class="release-tag-badge release-tag-badge--${escapeHTML(r.channel)}">${escapeHTML(r.channel)}</span>
+            </div>
+            <span class="release-date">${escapeHTML(r.date)}</span>
+          </div>
+          <div class="release-summary">${escapeHTML(summaryText)}</div>
+          <div class="release-actions">
+            <a class="release-dl-btn release-dl-btn--primary" href="${escapeHTML(teacherUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.teacherDmg'))}</a>
+            <a class="release-dl-btn" href="${escapeHTML(studentUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.studentDmg'))}</a>
+            <a class="release-dl-btn" href="${escapeHTML(notesUrl)}" target="_blank" rel="noopener">${escapeHTML(i18nOf('dl.releaseNotes'))} ↗</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  refreshHistoryUI = renderReleaseHistory;
+
+  $$('.release-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeReleaseFilter = btn.dataset.filter || 'all';
+      $$('.release-filter-btn').forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+      });
+      renderReleaseHistory();
+    });
+  });
+
+  renderReleaseHistory();
+
+  // Merge live GitHub releases when publicly reachable (non-blocking)
+  if (typeof fetch === 'function') {
+    fetch('https://api.github.com/repos/marco-crypto-debug/focusin/releases?per_page=30', {
+      headers: { Accept: 'application/vnd.github+json' }
+    }).then((res) => (res.ok ? res.json() : null)).then((items) => {
+      if (!Array.isArray(items) || !items.length) return;
+      const byTag = new Map(allReleases.map((r) => [r.tag, r]));
+      items.forEach((rel) => {
+        const tag = rel && rel.tag_name;
+        if (!tag) return;
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const tAsset = assets.find((a) => /teacher.*\.dmg$/i.test(a.name || ''));
+        const sAsset = assets.find((a) => /student.*\.dmg$/i.test(a.name || ''));
+        const existing = byTag.get(tag);
+        const channel = detectChannel(tag);
+        const entry = {
+          tag,
+          channel,
+          date: (rel.published_at || rel.created_at || '').slice(0, 10) || (existing ? existing.date : ''),
+          teacherDmg: tAsset ? tAsset.name : (existing ? existing.teacherDmg : 'FocusIn-Teacher.dmg'),
+          studentDmg: sAsset ? sAsset.name : (existing ? existing.studentDmg : 'FocusIn-Student.dmg'),
+          teacherUrl: tAsset ? tAsset.browser_download_url : undefined,
+          studentUrl: sAsset ? sAsset.browser_download_url : undefined,
+          notesUrl: rel.html_url || undefined,
+          summary: existing ? existing.summary : (rel.name || rel.body || tag).split('\n')[0].slice(0, 160)
+        };
+        byTag.set(tag, entry);
+      });
+      allReleases = Array.from(byTag.values());
+      renderReleaseHistory();
+    }).catch(() => {});
+  }
 
 })();
