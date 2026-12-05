@@ -24,7 +24,7 @@ Built with **vanilla HTML, CSS, and JavaScript** — zero external dependencies,
    - Release channel switcher + direct one-click DMG links for both:
      - **Stable (`v1.5.12` — Video & Classroom Control)**: `FocusIn-Teacher.dmg` and `FocusIn-Student.dmg`
      - **Alpha (`v1.5.12-alpha` — Video + 48 kHz System Audio)**: `FocusIn-Alpha-Teacher.dmg` and `FocusIn-Alpha-Student.dmg`
-   - Verified Homebrew tap command (`brew tap marco-210/FocusIn && brew install --cask focusin-teacher focusin-student`).
+   - Verified Homebrew tap command (`brew tap marco-crypto-debug/focusin && brew install --cask focusin-teacher focusin-student`).
 
 ---
 

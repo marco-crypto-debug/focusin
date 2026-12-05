@@ -1398,7 +1398,7 @@
   /* ------------------------------------------------------------------
      Version History & All Releases Archive
   ------------------------------------------------------------------ */
-  const REPO_BASE = 'https://github.com/marco-210/FocusIn';
+  const REPO_BASE = 'https://github.com/marco-crypto-debug/focusin';
   const CURATED_RELEASES = [
     {
       tag: 'v1.5.14',
@@ -1748,7 +1748,7 @@
 
   // Merge live GitHub releases when publicly reachable (non-blocking)
   if (typeof fetch === 'function') {
-    fetch('https://api.github.com/repos/marco-210/FocusIn/releases?per_page=30', {
+    fetch('https://api.github.com/repos/marco-crypto-debug/focusin/releases?per_page=30', {
       headers: { Accept: 'application/vnd.github+json' }
     }).then((res) => (res.ok ? res.json() : null)).then((items) => {
       if (!Array.isArray(items) || !items.length) return;

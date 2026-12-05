@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-/// 自動更新檢查：App 啟動時查詢 GitHub（marco-210/FocusIn）是否有新版本。
+/// 自動更新檢查：App 啟動時查詢 GitHub（marco-crypto-debug/focusin）是否有新版本。
 ///
 /// 版本分流：
 /// - 穩定版（bundle id 不含 `.alpha`/`.beta`）：查 `releases/latest`，與本機顯示版本（如 1.3）比較。
@@ -12,7 +12,7 @@ import Foundation
 ///
 /// 兩端共用；教師端與學生端啟動時各呼叫一次 `checkForUpdate(notify:)`。
 enum UpdateChecker {
-    static let repo = "marco-210/FocusIn"
+    static let repo = "marco-crypto-debug/focusin"
     static let repoPage = "https://github.com/\(repo)"
     static let channelDefaultsKey = "focusin.updateChannel"
 
